@@ -31,6 +31,94 @@ const guide = (g: Omit<Guide, "blogSlug" | "path" | "category">): Guide => ({
 
 export const GUIDES: Guide[] = [
   guide({
+    postSlug: "day-trips-from-saigon-by-motorbike",
+    title: "Day Trips from Saigon by Motorbike",
+    subtitle: null,
+    date: "2026-12-01",
+    metaTitle: "Day Trips from Saigon by Motorbike | Red Lantern Bikes",
+    metaDescription:
+      "Easy motorbike rides from Saigon: the Cu Chi tunnels, Can Gio's mangroves, Vung Tau, the Ho Coc coast and the city at night, with distances and tips.",
+    cover: "/photos/covers/day-trips-from-saigon.webp",
+    trip: { href: "/book", label: "Rent a bike for a day" },
+    html: `<p class="lead">You don't need three weeks to ride in Vietnam. Pick up a bike in the morning and by lunch you can be in a mangrove forest, at the beach, or underground in the Cu Chi tunnels. Here are the best rides from our shop in District 1, from one evening to two days.</p>
+<div class="answer">
+<p><strong>The short answer</strong></p>
+<ul>
+<li>One evening: Saigon at night, about 25 km</li>
+<li>Nature close to town: Can Gio, about 60 km each way</li>
+<li>History: the Cu Chi tunnels, about 70 km each way</li>
+<li>The beach: Vung Tau, about 100 km each way</li>
+<li>Two days: the Ho Coc coast, about 130 km each way</li>
+</ul>
+</div>
+<h2>How far each ride is from District 1</h2>
+<ul class="bars">
+<li style="--w:19%"><span>Saigon at night</span><b>about 25 km</b></li>
+<li style="--w:46%"><span>Can Gio</span><b>about 60 km</b></li>
+<li style="--w:54%"><span>Cu Chi tunnels</span><b>about 70 km</b></li>
+<li style="--w:65%"><span>Ben Tre</span><b>about 85 km</b></li>
+<li style="--w:77%"><span>Vung Tau</span><b>about 100 km</b></li>
+<li style="--w:100%"><span>Ho Coc</span><b>about 130 km</b></li>
+</ul>
+<p class="small">One way, rounded. Google Maps has no motorbike mode, so turn on "avoid highways" and "avoid tolls" before you follow it.</p>
+<h2>The rides</h2>
+<ol class="stops">
+<li>
+<h3>Saigon at night</h3>
+<ul class="chips"><li>One evening</li><li>about 25 km</li><li>Any bike</li></ul>
+<p>Go out after dark, when it cools down. Cross the river to Thu Thiem through the tunnel, come back over the bridge for the skyline, then ride up to Landmark 81 and back along the river. Finish with a late dinner in District 4, just across the canal from our shop.</p>
+</li>
+<li>
+<h3>Can Gio mangroves</h3>
+<ul class="chips"><li>Full day</li><li>about 60 km</li><li>Flat, one short ferry</li></ul>
+<p>Ride south through Nha Be and cross by ferry at Binh Khanh. From there the road runs straight through the mangrove forest, with hardly a building on it. Stop at the monkey forest (the monkeys will grab anything you leave on the bike) or take a boat into the swamp, then carry on to the beach and the seafood market at the end of the road.</p>
+</li>
+<li>
+<h3>The Cu Chi tunnels</h3>
+<ul class="chips"><li>Half a day</li><li>about 70 km</li><li>Busy road out</li></ul>
+<p>Ben Dinh is the site most visitors see. Ben Duoc, a bit further on, is quieter. Leave by 7am, because the first hour out of the city is the busiest part of the ride. You can crawl through a short stretch of tunnel, and it's narrower than you'd think.</p>
+</li>
+<li>
+<h3>Ben Tre and the Mekong</h3>
+<ul class="chips"><li>Long day, or stay a night</li><li>about 85 km</li><li>Flat</li></ul>
+<p>Coconut palms, canals and little bridges, south-west of the city. You can do it in a day, but it's better with a night in a homestay. It's the first day of our <a href="/blog/news-2/mekong-delta-by-motorbike">Mekong Delta loop</a>.</p>
+</li>
+<li>
+<h3>Vung Tau</h3>
+<ul class="chips"><li>Full day</li><li>about 100 km</li><li>Coast</li></ul>
+<p>Saigon's weekend beach. The road out is busy with trucks for most of the way. Once you're there, climb the steps to the Christ statue for the view, ride around the cape and eat seafood at Back Beach. Head home by mid-afternoon so you're not on the main road after dark.</p>
+</li>
+<li>
+<h3>Long Hai to Ho Coc</h3>
+<ul class="chips"><li>Two days</li><li>about 130 km</li><li>Coast road</li></ul>
+<p>Past Vung Tau the coast gets quieter. The road from Long Hai through Ho Tram to Ho Coc runs between the sea and the forest, and the beaches are emptier, especially on weekdays. It's too far for a comfortable day, so stay a night and ride back in the morning.</p>
+</li>
+</ol>
+<h2>Which bike for a day out?</h2>
+<div class="compare">
+<div class="card">
+<h3>In the city, or riding alone</h3>
+<p>A <a href="/bikes/wave-alpha-110">Honda Wave Alpha 110cc</a> is light and easy in traffic, and it's our cheapest bike at 240,000₫ a day.</p>
+</div>
+<div class="card">
+<h3>Two people, or the coast</h3>
+<p>A <a href="/bikes/honda-winner-x-150">Honda Winner X 150</a> has more power for the road to Vung Tau, at 360,000₫ a day.</p>
+</div>
+</div>
+<p>Staying a week? From 7 days our weekly price applies to every day, so a bike for the whole stay can cost less than you'd think. <a href="/blog/news-2/best-motorbikes-to-rent-in-vietnam-2026-4">Compare all our bikes</a>.</p>
+<h2>Getting out of Saigon</h2>
+<p>The first hour is the hardest part of every ride on this page. Leave around 6 or 7am, before the traffic builds, and try to be back before the evening rush, roughly 5 to 7pm.</p>
+<div class="tip"><p>Pack a rain poncho from May to November. Keep the parking ticket when you leave the bike at a sight. And if the bike has a problem, message us on WhatsApp before anyone works on it.</p></div>
+<h2>Questions people ask</h2>
+<h3>Can I rent a motorbike for just one day?</h3>
+<p>Yes. We count whole days, so a bike picked up and returned on the same day is one day.</p>
+<h3>Can you bring the bike to my hotel?</h3>
+<p>Yes, for free in District 1 and the areas close to it.</p>
+<h3>What comes with the bike?</h3>
+<p>A helmet, a phone holder, a luggage rack and straps, and our online map of the best roads to ride in Vietnam.</p>
+<p>Message us on WhatsApp with your day and we'll have a bike ready.</p>`,
+  }),
+  guide({
     postSlug: "mekong-delta-by-motorbike",
     title: "The Mekong Delta by Motorbike: A Loop from Saigon",
     subtitle: null,
