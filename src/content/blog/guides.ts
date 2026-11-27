@@ -31,6 +31,103 @@ const guide = (g: Omit<Guide, "blogSlug" | "path" | "category">): Guide => ({
 
 export const GUIDES: Guide[] = [
   guide({
+    postSlug: "vietnam-motorbike-itinerary",
+    title: "Vietnam Motorbike Itinerary: 1, 2, 3 or 4 Weeks",
+    subtitle: null,
+    date: "2026-12-08",
+    metaTitle: "Vietnam Motorbike Itinerary: 1 to 4 Weeks | Red Lantern Bikes",
+    metaDescription:
+      "How long you need to ride Vietnam by motorbike, with routes from Saigon for 4 days, 2 weeks and a month, how far to ride each day, and what the rental costs.",
+    cover: "/photos/covers/vietnam-itinerary.webp",
+    trip: { href: "/one-way", label: "See one-way trips" },
+    html: `<p class="lead">Most riders plan a Vietnam trip backwards. They know how many days they have, and they want to know how far that gets them. Here's a route for every trip length, from four days to a month, all starting at our shop in Saigon.</p>
+<div class="answer">
+<p><strong>The short answer</strong></p>
+<ul>
+<li>4 to 6 days: up to Da Lat and back along the coast</li>
+<li>10 to 14 days: Saigon to Da Nang, one way</li>
+<li>21 to 30 days: Saigon to Hanoi, one way</li>
+<li>More than a month: add the Ha Giang loop in the far north</li>
+<li>On a small bike, plan about 150 to 200 km a day and a rest day every four or five days</li>
+</ul>
+</div>
+<ul class="chips">
+<li><a href="#loop">4 to 6 days</a></li>
+<li><a href="#da-nang">2 weeks</a></li>
+<li><a href="#hanoi">3 to 4 weeks</a></li>
+<li><a href="#more">5 weeks or more</a></li>
+</ul>
+<h2 id="per-day">How far can you ride in a day?</h2>
+<p>Less than Google Maps says. Its times are for cars on the expressways, and you'll be on the old roads, on a smaller engine, stopping for photos, coffee and lunch. Double the time it gives you and you'll be close.</p>
+<p>On the main roads of the South, 150 to 200 km makes a full but relaxed day. In the mountains, 100 km can take you until the afternoon. Stop before dark: a day that ends at 4pm leaves time to find a room, park the bike and walk around.</p>
+<h2 id="loop">4 to 6 days: the Da Lat loop</h2>
+<ul class="chips"><li>about 680 km</li><li>Round trip from our shop</li><li>No one-way fee</li></ul>
+<ol class="stops">
+<li><h3>Saigon to Da Lat</h3><ul class="chips"><li>about 300 km</li></ul><p>Up through Bao Loc's tea and coffee farms into the pine forest. One long day, or two with a night in Bao Loc.</p></li>
+<li><h3>A day in Da Lat</h3><ul class="chips"><li>rest day</li></ul><p>Cool air, waterfalls and the night market. Bring a warm layer.</p></li>
+<li><h3>Da Lat to Mui Ne</h3><ul class="chips"><li>about 160 km</li></ul><p>Down from the highlands to the sea and the sand dunes.</p></li>
+<li><h3>Mui Ne to Saigon</h3><ul class="chips"><li>about 220 km</li></ul><p>Along the coast and back to the shop.</p></li>
+</ol>
+<p>The whole route is in our <a href="/blog/news-2/saigon-to-da-lat-by-motorbike">Saigon to Da Lat guide</a>. Only three days? Ride the <a href="/blog/news-2/mekong-delta-by-motorbike">Mekong Delta loop</a> instead: about 350 km of flat roads, fine on any bike.</p>
+<h2 id="da-nang">10 to 14 days: Saigon to Da Nang</h2>
+<ul class="chips"><li>about 1,000 km</li><li>One way</li><li>Drop-off in Da Nang</li></ul>
+<ol class="stops">
+<li><h3>Saigon to Da Lat</h3><ul class="chips"><li>about 300 km</li></ul><p>The same climb as the loop above.</p></li>
+<li><h3>Da Lat to Nha Trang</h3><ul class="chips"><li>about 135 km</li></ul><p>Over the Khanh Le pass, one of the best descents in the South.</p></li>
+<li><h3>Nha Trang to Quy Nhon</h3><ul class="chips"><li>about 220 km</li></ul><p>Along the coast, with quiet bays and fishing villages.</p></li>
+<li><h3>Quy Nhon to Hoi An</h3><ul class="chips"><li>about 300 km</li><li>2 days</li></ul><p>Best split with a night in Quang Ngai.</p></li>
+<li><h3>Hoi An to Da Nang</h3><ul class="chips"><li>about 30 km</li></ul><p>Along the beach road to our drop-off point. Fly home or carry on by train.</p></li>
+</ol>
+<p>Day by day in our <a href="/blog/news-2/saigon-to-da-nang-by-motorbike-route-guide">Saigon to Da Nang guide</a>.</p>
+<h2 id="hanoi">21 to 30 days: Saigon to Hanoi</h2>
+<ul class="chips"><li>2,500 to 3,500 km</li><li>One way</li><li>Drop-off in Hanoi</li></ul>
+<ol class="stops">
+<li><h3>Saigon to Da Nang</h3><ul class="chips"><li>about 12 days</li></ul><p>The route above, with time for a swim or two.</p></li>
+<li><h3>Da Nang to Hue</h3><ul class="chips"><li>about 100 km</li></ul><p>Over the Hai Van Pass to the old imperial city.</p></li>
+<li><h3>Hue to Phong Nha</h3><ul class="chips"><li>about 200 km</li></ul><p>Caves and jungle. Stay at least two nights.</p></li>
+<li><h3>Phong Nha to Ninh Binh</h3><ul class="chips"><li>5 to 6 days</li></ul><p>North on the Ho Chi Minh Road to Hoa Binh, through Mai Chau and the rice valleys of Pu Luong, then down to the limestone karst around Ninh Binh.</p></li>
+<li><h3>Ninh Binh to Hanoi</h3><ul class="chips"><li>about 100 km</li></ul><p>A short last day to our drop-off point.</p></li>
+</ol>
+<p>Every stop is in our <a href="/blog/news-2/ho-chi-minh-city-to-hanoi-by-motorbike-the-complete-route-guide-2026-3">Saigon to Hanoi route guide</a>.</p>
+<blockquote><p>"I received a map with comments, which I used to adjust my route."</p><cite>Антон Старовойтов, who rode 3,100 km with us (Google review)</cite></blockquote>
+<h2 id="more">5 weeks or more: add Ha Giang</h2>
+<p>With more than a month, keep going past Hanoi to the <a href="/blog/news-2/ha-giang-loop-by-motorbike">Ha Giang loop</a>, about 300 km further north on the Chinese border. It's outside our usual route, so message us first and we'll help you plan the dates and the drop-off.</p>
+<h2 id="cost">What the rental costs</h2>
+<p>Our price per day drops the longer you ride: the weekly price applies to every day from 7 days, the monthly price from 30 days. One-way trips add a drop-off fee.</p>
+<div class="prices">
+<div class="card">
+<h3>2 weeks to Da Nang</h3>
+<span class="price">4,170,000₫</span>
+<span class="price-sub">about $160 on a Honda Wave Alpha</span>
+<dl><dt>14 days at 205,000₫</dt><dd>2,870,000₫</dd><dt>One-way fee</dt><dd>1,300,000₫</dd></dl>
+</div>
+<div class="card">
+<h3>30 days to Hanoi</h3>
+<span class="price">10,600,000₫</span>
+<span class="price-sub">about $408 on a Honda XR150</span>
+<dl><dt>30 days at 300,000₫</dt><dd>9,000,000₫</dd><dt>One-way fee</dt><dd>1,600,000₫</dd></dl>
+</div>
+</div>
+<p>The <a href="/book">booking page</a> shows the price for your exact dates and bike.</p>
+<h2 id="mistakes">Mistakes first-timers make</h2>
+<div class="compare">
+<div class="card"><h3>Booking every night ahead</h3><p>Book the first night and the big stops. Leave the rest open: you'll want to stay longer somewhere, and outside Tết you'll find rooms on the day almost everywhere.</p></div>
+<div class="card"><h3>No rest days</h3><p>Riding every day for three weeks wears you out. Stop for a day every four or five days, more in the mountains.</p></div>
+<div class="card"><h3>Riding after dark</h3><p>Potholes, trucks and unlit bikes are hard to see at night. Plan to arrive by late afternoon.</p></div>
+<div class="card"><h3>Trusting Google's times</h3><p>Double them. A "4 hour" day on the map is a full day on a small bike.</p></div>
+</div>
+<h2 id="questions">Questions people ask</h2>
+<h3>Is two weeks enough to ride Vietnam?</h3>
+<p>It's enough for half the country. Ride Saigon to Da Nang, leave the bike with us there, and see the North another time or by train.</p>
+<h3>When should I leave Saigon?</h3>
+<p>For Saigon to Hanoi, leave between late December and February to meet the dry season on the central coast and spring in the North. Month by month in our <a href="/blog/news-2/best-time-to-ride-vietnam-by-motorbike">best time to ride guide</a>.</p>
+<h3>Can I change my plans on the road?</h3>
+<p>Yes. Message us on WhatsApp and we'll change your dates if the bike is free.</p>
+<h3>Which bike should I take?</h3>
+<p>Riding alone with a backpack, a Honda Wave Alpha does the whole country. Two people with bags will be more comfortable on a 150cc. Our guide to the <a href="/blog/news-2/best-motorbikes-to-rent-in-vietnam-2026-4">best motorbikes to rent in Vietnam</a> compares them.</p>
+<p>Every rental comes with a helmet, a phone holder, a luggage rack and straps, and our online map of the best roads to ride in Vietnam. Message us on WhatsApp with your dates and we'll help you plan the route.</p>`,
+  }),
+  guide({
     postSlug: "riding-a-motorbike-in-vietnam-tips",
     title: "Riding a Motorbike in Vietnam: Tips for First-Timers",
     subtitle: null,
@@ -96,7 +193,7 @@ export const GUIDES: Guide[] = [
 <p>Start on a Honda Wave Alpha 110cc, light and easy in traffic. Our guide to the <a href="/blog/news-2/best-motorbikes-to-rent-in-vietnam-2026-4">best motorbikes to rent in Vietnam</a> explains why.</p>
 <h3>Which side of the road?</h3>
 <p>The right, as in most of Europe and in North America.</p>
-<p>Planning a longer ride? Message us on WhatsApp and we'll help you pick a bike.</p>`,
+<p>Planning a longer ride? See our <a href="/blog/news-2/vietnam-motorbike-itinerary">Vietnam motorbike itinerary</a> for trips from four days to a month, or message us on WhatsApp and we'll help you pick a bike.</p>`,
   }),
   guide({
     postSlug: "day-trips-from-saigon-by-motorbike",
