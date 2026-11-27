@@ -31,6 +31,74 @@ const guide = (g: Omit<Guide, "blogSlug" | "path" | "category">): Guide => ({
 
 export const GUIDES: Guide[] = [
   guide({
+    postSlug: "riding-a-motorbike-in-vietnam-tips",
+    title: "Riding a Motorbike in Vietnam: Tips for First-Timers",
+    subtitle: null,
+    date: "2026-12-04",
+    metaTitle: "Riding a Motorbike in Vietnam: Tips | Red Lantern Bikes",
+    metaDescription:
+      "First time on a motorbike in Vietnam? How Saigon traffic works, filling up, parking, rain, flat tyres, and the Vietnamese words you'll need on the road.",
+    cover: "/photos/covers/riding-tips-saigon.webp",
+    trip: { href: "/bikes", label: "Choose your bike" },
+    html: `<p class="lead">Your first look at Saigon traffic is a wall of scooters with no gaps in it. It's easier to ride in than it looks once you know how it moves. These tips start with your first ride out of our shop and go on to the small problems you'll meet further down the road.</p>
+<div class="answer">
+<p><strong>The short answer</strong></p>
+<ul>
+<li>Ride slowly and steadily, and the traffic flows around you</li>
+<li>Use the horn to say "I'm here"</li>
+<li>Leave the city early, before the rush</li>
+<li>Park where there's an attendant, and keep the ticket</li>
+<li>If the bike has a problem, message us before anyone works on it</li>
+</ul>
+</div>
+<h2>How Saigon traffic works</h2>
+<p>Traffic here is slow and dense, and it moves around anything that keeps a steady line. The riders around you expect you to carry on at the same speed. What surprises them is someone braking hard or swerving. So hold your speed, signal early and turn slowly, and watch the bikes in front and beside you more than your mirrors.</p>
+<p>Scooters keep to the right and cars and trucks take the middle. Expect bikes riding the wrong way along the edge, and people pulling out of alleys without looking.</p>
+<p>The horn isn't rude here. A short beep means "I'm here", and you'll hear a lot of them. Use yours before blind corners and when you overtake.</p>
+<figure>
+<img src="/photos/riders/rider-9.webp" alt="Two riders on scooters at the gate of the lane to the Red Lantern Bikes shop, 235B Nguyen Van Cu" width="720" height="720" loading="lazy" decoding="async">
+<figcaption>The lane to our shop. Your first few metres are quiet ones.</figcaption>
+</figure>
+<p>For your first ride, avoid the rush hours, roughly 7 to 9am and 5 to 7pm. On a long trip, leave Saigon early in the morning, before the traffic builds.</p>
+<h2>Filling up</h2>
+<p>Petrol stations are everywhere on the main roads. An attendant fills the tank for you: say "đầy bình" for a full tank and pay them at the pump. Carry small notes. We'll tell you which petrol your bike takes when you pick it up.</p>
+<p>In the mountains the stations are further apart, so fill up when you're down to half a tank. In an emergency, small shops in the villages sell petrol in plastic bottles.</p>
+<h2>Parking</h2>
+<p>In the cities, park where there's an attendant (look for "gửi xe"). They give you a ticket, often a numbered card, and you pay a small fee when you leave. Keep the ticket: you won't get the bike back without it.</p>
+<p>At hotels and homestays, tell them you have a motorbike when you book. Most keep bikes inside or have a guard at night. Lock the steering, and take your helmet with you or lock it to the bike.</p>
+<h2>Rain</h2>
+<p>From May to November in the South, most afternoons bring a short, heavy shower. Wait it out under a roof for 20 minutes like everyone else, or put your poncho on and ride slowly: wet roads are slippery and the water hides potholes. Our <a href="/blog/news-2/best-time-to-ride-vietnam-by-motorbike">best time to ride guide</a> has the seasons for each region.</p>
+<h2>Flat tyres and breakdowns</h2>
+<p>Look for a sign saying "sửa xe" (motorbike repairs) or "vá xe" (tyre repairs). In towns there's one every few hundred metres, and most villages have one too. A puncture is fixed in a few minutes.</p>
+<p>For anything bigger, message us on WhatsApp before anyone works on the bike. Send a photo or a short video and we'll help you sort it out.</p>
+<blockquote><p>"The bag rack did end up breaking once just due to wear and tear but it took a 10 minute welding job at a little shop and all was good for the rest of the trip."</p><cite>James Norris, who rode from Saigon to Hanoi with us (Google review)</cite></blockquote>
+<h2>Finding your way</h2>
+<p>Put Google Maps on the phone holder and turn on "avoid highways" and "avoid tolls": it has no motorbike mode. Download the area you're riding to before you leave, because the signal drops in the mountains. And open our online map of the best roads, which comes with every rental, to see where to ride and where to stop.</p>
+<h2>Vietnamese words for the road</h2>
+<div class="card">
+<dl>
+<dt>Sửa xe</dt><dd>Motorbike repairs</dd>
+<dt>Vá xe</dt><dd>Tyre repairs</dd>
+<dt>Bơm bánh xe</dt><dd>Pump up the tyre</dd>
+<dt>Đổ xăng</dt><dd>Fill up with petrol</dd>
+<dt>Đầy bình</dt><dd>A full tank</dd>
+<dt>Gửi xe</dt><dd>Parking</dd>
+<dt>Bao nhiêu tiền?</dt><dd>How much is it?</dd>
+<dt>Cảm ơn</dt><dd>Thank you</dd>
+</dl>
+</div>
+<h2>What comes with the bike</h2>
+<ul class="chips"><li>A helmet</li><li>A phone holder</li><li>A luggage rack and straps</li><li>Our online map of the best roads</li></ul>
+<h2>Questions people ask</h2>
+<h3>Is it safe to ride a motorbike in Vietnam?</h3>
+<p>The slower you ride, the safer it is. Wear your helmet, stop before dark, don't ride tired, and take rest days on a long trip. You can add insurance for the bike from $3 a day.</p>
+<h3>I've hardly ridden before. Which bike should I take?</h3>
+<p>Start on a Honda Wave Alpha 110cc, light and easy in traffic. Our guide to the <a href="/blog/news-2/best-motorbikes-to-rent-in-vietnam-2026-4">best motorbikes to rent in Vietnam</a> explains why.</p>
+<h3>Which side of the road?</h3>
+<p>The right, as in most of Europe and in North America.</p>
+<p>Planning a longer ride? Message us on WhatsApp and we'll help you pick a bike.</p>`,
+  }),
+  guide({
     postSlug: "day-trips-from-saigon-by-motorbike",
     title: "Day Trips from Saigon by Motorbike",
     subtitle: null,
@@ -107,7 +175,7 @@ export const GUIDES: Guide[] = [
 </div>
 <p>Staying a week? From 7 days our weekly price applies to every day, so a bike for the whole stay can cost less than you'd think. <a href="/blog/news-2/best-motorbikes-to-rent-in-vietnam-2026-4">Compare all our bikes</a>.</p>
 <h2>Getting out of Saigon</h2>
-<p>The first hour is the hardest part of every ride on this page. Leave around 6 or 7am, before the traffic builds, and try to be back before the evening rush, roughly 5 to 7pm.</p>
+<p>The first hour is the hardest part of every ride on this page. Leave around 6 or 7am, before the traffic builds, and try to be back before the evening rush, roughly 5 to 7pm. New to riding here? Read our <a href="/blog/news-2/riding-a-motorbike-in-vietnam-tips">tips for first-timers</a> first.</p>
 <div class="tip"><p>Pack a rain poncho from May to November. Keep the parking ticket when you leave the bike at a sight. And if the bike has a problem, message us on WhatsApp before anyone works on it.</p></div>
 <h2>Questions people ask</h2>
 <h3>Can I rent a motorbike for just one day?</h3>
