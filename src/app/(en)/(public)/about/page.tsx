@@ -58,6 +58,32 @@ export default function AboutPage() {
                 your riding.
               </li>
             </ul>
+
+            <h2>What we rent</h2>
+            <p>
+              Twelve models, from the Honda Wave Alpha, an easy semi-automatic for the city, to the
+              Kawasaki Versys X300 for the length of the country. Each bike&apos;s page has its daily,
+              weekly and monthly prices. <Link href="/bikes">See all bikes</Link>.
+            </p>
+
+            <h2>Where you can ride</h2>
+            <p>
+              Ride around Saigon and bring the bike back to the shop, or{" "}
+              <Link href="/one-way">ride one-way</Link> and leave it in Da Nang or Hanoi. We bring it
+              home, so you never ride back. Our <Link href="/blog/news-2">route guides</Link> cover the
+              Mekong Delta, Da Lat, the coast to Da Nang, the road to Hanoi and the Ha Giang loop.
+            </p>
+
+            <h2>Included with every rental</h2>
+            <ul>
+              {BUSINESS.included.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <p>
+              Questions before you book? Read our <Link href="/faq">FAQ</Link> or message us on
+              WhatsApp.
+            </p>
           </div>
 
           <aside className={`${styles.box} ${styles.boxMist}`}>

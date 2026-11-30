@@ -26,7 +26,7 @@ const guide = (g: Omit<Guide, "blogSlug" | "path" | "category">): Guide => ({
   ...g,
   blogSlug: "news-2",
   path: `/blog/news-2/${g.postSlug}`,
-  category: "News",
+  category: "Route guides",
 });
 
 export const GUIDES: Guide[] = [
@@ -188,7 +188,7 @@ export const GUIDES: Guide[] = [
 <h2>When to go</h2>
 <p>The central coast has its rainy season from around September to December, with the risk of storms in October and November. From January to August the weather is usually drier. The highlands around Da Lat get afternoon rain from about May to October, but mornings are often clear.</p>
 <h2>Which bike?</h2>
-<p>The roads are paved the whole way. A Honda XR150 or CB150X is comfortable for luggage and the mountain passes; a Honda Winner X is lighter and quick on the coast road. If you've never ridden a manual, the Honda Wave Alpha is easy to learn on, just slower on the climbs.</p>
+<p>The roads are paved the whole way. A <a href="/bikes/honda-xr150">Honda XR150</a> or <a href="/bikes/honda-cb150x">CB150X</a> is comfortable for luggage and the mountain passes; a <a href="/bikes/honda-winner-x-150">Honda Winner X</a> is lighter and quick on the coast road. If you've never ridden a manual, the <a href="/bikes/wave-alpha-110">Honda Wave Alpha</a> is easy to learn on, just slower on the climbs.</p>
 <h2>Good to know</h2>
 <ul>
 <li>One-way rentals to Da Nang are at least 7 days. The one-way fee depends on the bike and is shown when you book.</li>
@@ -224,7 +224,7 @@ export const GUIDES: Guide[] = [
 <h2>When to go</h2>
 <p>From about December to April the weather is usually dry. From May to October, expect short, heavy afternoon showers, especially in the highlands, so ride in the mornings.</p>
 <h2>Which bike?</h2>
-<p>Any of our bikes can do this loop. For two people or lots of luggage, a 150cc such as the Honda XR150 or Winner X makes the climbs easier. Our weekly price applies from 7 days, if you'd like to take your time.</p>`,
+<p>Any of our bikes can do this loop. For two people or lots of luggage, a 150cc such as the <a href="/bikes/honda-xr150">Honda XR150</a> or <a href="/bikes/honda-winner-x-150">Winner X</a> makes the climbs easier. Our weekly price applies from 7 days, if you'd like to take your time.</p>`,
   }),
   guide({
     postSlug: "ha-giang-loop-by-motorbike",
@@ -236,15 +236,41 @@ export const GUIDES: Guide[] = [
       "The Ha Giang loop in Vietnam's far north: Heaven's Gate, the Dong Van karst plateau and the Ma Pi Leng pass. Route, best season, safety and how to fit it into a Saigon to Hanoi ride.",
     cover: "/photos/river-crossing.webp",
     trip: { href: "/contact", label: "Ask us about this trip" },
-    html: `<p>The Ha Giang loop is the most spectacular ride in Vietnam: a few days of switchbacks, limestone peaks and deep river canyons right up against the Chinese border. It's a loop of roughly 350 kilometres from Ha Giang town, and most riders take three or four days.</p>
-<p>Ha Giang is about 300 km north of Hanoi, past the end of our usual Saigon to Hanoi route. If you'd like to add it to a long ride north, message us and we'll help you plan the dates, the route and the drop-off.</p>
-<h2>The loop</h2>
-<ul>
-<li><strong>Ha Giang town to Yen Minh:</strong> over Heaven's Gate at Quan Ba, with wide views across the karst.</li>
-<li><strong>Yen Minh to Dong Van:</strong> onto the Dong Van karst plateau, a UNESCO Global Geopark.</li>
-<li><strong>Dong Van to Meo Vac:</strong> over the Ma Pi Leng pass, high above the Nho Que river. The most famous stretch of the loop.</li>
-<li><strong>Meo Vac back to Ha Giang:</strong> through quieter mountain villages, via Du Gia or back through Yen Minh.</li>
+    html: `<p class="lead">The Ha Giang loop is the most spectacular ride in Vietnam: a few days of switchbacks, limestone peaks and deep river canyons right up against the Chinese border. It's a loop of roughly 350 kilometres from Ha Giang town, and most riders take three or four days.</p>
+<ul class="chips">
+<li><strong>3 to 4 days</strong> · about 350 km</li>
+<li>Steep, paved mountain roads</li>
+<li>Best from September to November</li>
+<li>About 300 km north of Hanoi</li>
 </ul>
+<p>Ha Giang is about 300 km north of Hanoi, past the end of our usual Saigon to Hanoi route. If you'd like to add it to a long ride north, message us and we'll help you plan the dates, the route and the drop-off.</p>
+<p>Distances here are approximate. Google Maps has no motorbike mode, so turn on "avoid highways" and "avoid tolls" before you follow it.</p>
+<h2>Getting to Ha Giang</h2>
+<p>From Hanoi it's a full day on the bike, or a night on a sleeper bus. If you're riding up from Saigon on one of our bikes, tell us before you leave Hanoi so we can sort out where the bike ends its trip. If you'd rather not ride the loop yourself, take the bus up and ride with a local driver from Ha Giang town.</p>
+<h2>The loop, day by day</h2>
+<ol class="stops">
+<li>
+<h3>Ha Giang town to Yen Minh</h3>
+<ul class="chips"><li>Day 1</li><li>about 100 km</li></ul>
+<p>Leave town on road 4C and climb the Bac Sum pass. At Quan Ba, stop at Heaven's Gate for your first big view over the karst, and look down on the two round hills locals call the Fairy Bosom. Then the road drops through pine forest to Yen Minh.</p>
+</li>
+<li>
+<h3>Yen Minh to Dong Van</h3>
+<ul class="chips"><li>Day 2</li><li>about 90 km with the detours</li></ul>
+<p>Climb the Tham Ma pass onto the Dong Van karst plateau, a UNESCO Global Geopark. Turn off to see the Hmong King's palace at Sa Phin, then ride up to the Lung Cu flag tower, close to the northernmost point of Vietnam. Sleep in Dong Van and walk its old quarter in the evening.</p>
+</li>
+<li>
+<h3>Dong Van to Meo Vac</h3>
+<ul class="chips"><li>Day 3</li><li>about 25 km</li></ul>
+<p>A short ride, so take it slowly. This is the Ma Pi Leng pass, high above the Nho Que river and the Tu San canyon, and the most famous stretch of the loop. Stop only where there's room off the road. With a free afternoon, take a boat on the river below.</p>
+</li>
+<li>
+<h3>Meo Vac back to Ha Giang</h3>
+<ul class="chips"><li>Day 4</li><li>about 160 km</li></ul>
+<p>The quick way back goes through Yen Minh. The road through Du Gia is quieter and rougher in places, with rice terraces and a waterfall to swim in. Add a night in Du Gia and it becomes a five-day loop.</p>
+</li>
+</ol>
+<p>Dong Van and Meo Vac both have a market on Sunday mornings, when people from the villages come down to trade. Plan your days so you wake up in one of them on a Sunday.</p>
 <h2>When to go</h2>
 <p>Autumn, from about September to November, is the favourite season: clear skies, rice terraces turning gold and, in October and November, pink buckwheat flowers. Spring is also good. Winter can be cold and foggy, and summer brings heavy rain and the risk of landslides.</p>
 <h2>Is it for you?</h2>
@@ -253,7 +279,15 @@ export const GUIDES: Guide[] = [
 <li>Don't ride after dark, and allow extra time for fog and roadworks.</li>
 <li>Pack warm, waterproof layers whatever the season.</li>
 </ul>
+<h2>Good to know</h2>
+<ul>
+<li>Fill up in the towns. Petrol stations are few and far between on the passes.</li>
+<li>Bring cash. Away from Ha Giang town, most homestays and small shops only take cash.</li>
+<li>The rules for foreigners in the border area change from time to time. Ask at your homestay in Ha Giang town before you set off.</li>
+<li>October and November are the busiest months, so book your beds a day or two ahead.</li>
+</ul>
 <h2>Which bike?</h2>
-<p>A dual-sport such as the Honda XR150 is ideal for the climbs, loose patches and roadworks. The Honda CB150X is more comfortable for long days with luggage. Tell us your plans and we'll suggest the right bike.</p>`,
+<p>A dual-sport such as the <a href="/bikes/honda-xr150">Honda XR150</a> is ideal for the climbs, loose patches and roadworks. The <a href="/bikes/honda-cb150x">Honda CB150X</a> is more comfortable for long days with luggage. Tell us your plans and we'll suggest the right bike.</p>
+<div class="tip"><p>Coming from the south? Our <a href="/blog/news-2/ho-chi-minh-city-to-hanoi-by-motorbike-the-complete-route-guide-2026-3">Saigon to Hanoi route guide</a> covers the ride up, and our <a href="/blog/news-2/best-time-to-ride-vietnam-by-motorbike">season guide</a> helps you time it for the North.</p></div>`,
   }),
 ];

@@ -45,12 +45,12 @@ export const vi: Messages = {
     shopMap: "Bản đồ: Red Lantern Bikes, {address}",
   },
   home: {
-    metaTitle: "Thuê xe máy Sài Gòn | Red Lantern Bikes – Từ 9 $/ngày",
+    metaTitle: "Thuê xe máy TP. Hồ Chí Minh (Sài Gòn) – Từ 9 $/ngày",
     metaDescription:
       "Thuê xe máy tại TP. Hồ Chí Minh từ 9 $/ngày. Xe Honda, Kawasaki và Suzuki. Thuê một chiều đến Hà Nội và Đà Nẵng. 4,9★ từ hơn 245 khách. Đặt xe trực tuyến.",
     heroAlt: "Một chiếc xe Red Lantern trên con đường vắng giữa núi đá vôi",
-    title: "Thuê xe máy ở Sài Gòn, và đi một chiều đến Hà Nội hoặc Đà Nẵng",
-    lead: "Xe được bảo dưỡng kỹ, giá hợp lý và đội ngũ luôn trả lời WhatsApp dù bạn ở đâu tại Việt Nam. Đặt xe trực tuyến trong vài phút và nhận xe ở Quận 1.",
+    title: "Thuê xe máy ở TP. Hồ Chí Minh, và đi một chiều đến Hà Nội hoặc Đà Nẵng",
+    lead: "Xe được bảo dưỡng kỹ, giá hợp lý và đội ngũ luôn trả lời WhatsApp dù bạn ở đâu tại Việt Nam. Đặt xe trực tuyến trong vài phút và nhận xe ở Quận 1, Sài Gòn.",
     seeOneWay: "Xem chuyến một chiều",
     dropoffQuestion: "Bạn trả xe ở đâu?",
     trustRating: "{rating} trên Google",
@@ -113,7 +113,7 @@ export const vi: Messages = {
     trips: { DA_NANG: "Sài Gòn đến Đà Nẵng", HANOI: "Sài Gòn đến Hà Nội" },
   },
   bikes: {
-    metaTitle: "Thuê xe máy ở Sài Gòn | Toàn bộ xe | Red Lantern Bikes",
+    metaTitle: "Thuê xe máy ở TP. Hồ Chí Minh (Sài Gòn) | Red Lantern Bikes",
     metaDescription:
       "Mười hai mẫu xe cho thuê ở Sài Gòn, từ Honda Wave đến Kawasaki Versys X300. Giá theo ngày, tuần và tháng, đi một chiều đến Hà Nội hoặc Đà Nẵng.",
     title: "Xe của chúng tôi",
@@ -138,6 +138,8 @@ export const vi: Messages = {
     depositNote:
       "Gửi yêu cầu hoàn toàn miễn phí. Khi chúng tôi xác nhận, khoản tiền đặt cọc {deposit} sẽ giữ xe cho bạn; phần còn lại trả khi nhận xe.",
     goodFor: "Phù hợp cho",
+    guidesTitle: "Bài viết có nhắc đến xe này",
+    guidesNote: "Bài viết bằng tiếng Anh.",
     licence: "Bằng lái",
     unitsOne: "Chúng tôi có một chiếc xe này.",
     unitsMany: "Chúng tôi có {n} chiếc xe này.",

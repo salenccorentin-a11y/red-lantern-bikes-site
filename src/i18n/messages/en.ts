@@ -47,12 +47,12 @@ export const en = {
     shopMap: "Map: Red Lantern Bikes, {address}",
   },
   home: {
-    metaTitle: "Motorbike Rental Saigon | Red Lantern Bikes – From $9/Day",
+    metaTitle: "Motorbike Rental Ho Chi Minh City (Saigon) – From $9/Day",
     metaDescription:
       "Rent a motorbike in Ho Chi Minh City from $9/day. Honda, Kawasaki & Suzuki fleet. One-way rental to Hanoi & Da Nang. Rated 4.9★ by 245+ riders. Book online.",
     heroAlt: "A Red Lantern bike on an empty road through the karst mountains",
-    title: "Motorbike rental in Saigon, and one-way to Hanoi or Da Nang",
-    lead: "Well-kept bikes, fair prices and a team that answers WhatsApp wherever you are in Vietnam. Book online in a few minutes and pick up in District 1.",
+    title: "Motorbike rental in Ho Chi Minh City, and one-way to Hanoi or Da Nang",
+    lead: "Well-kept bikes, fair prices and a team that answers WhatsApp wherever you are in Vietnam. Book online in a few minutes and pick up in District 1, Saigon.",
     seeOneWay: "See one-way trips",
     dropoffQuestion: "Where do you leave the bike?",
     trustRating: "{rating} on Google",
@@ -117,7 +117,7 @@ export const en = {
     trips: { DA_NANG: "Saigon to Da Nang", HANOI: "Saigon to Hanoi" },
   },
   bikes: {
-    metaTitle: "Rent a Motorbike in Saigon | Full Fleet | Red Lantern Bikes",
+    metaTitle: "Rent a Motorbike in Ho Chi Minh City (Saigon) | Red Lantern Bikes",
     metaDescription:
       "Twelve models to rent in Saigon, from the Honda Wave to the Kawasaki Versys X300. Daily, weekly and monthly prices, one-way to Hanoi or Da Nang.",
     title: "Our bikes",
@@ -142,6 +142,8 @@ export const en = {
     depositNote:
       "Sending a request costs nothing. Once we confirm, a {deposit} booking deposit secures the bike; the rest is paid at pick-up.",
     goodFor: "Good for",
+    guidesTitle: "Guides for this bike",
+    guidesNote: "",
     licence: "Licence",
     unitsOne: "We have one of these in the fleet.",
     unitsMany: "We have {n} of these in the fleet.",

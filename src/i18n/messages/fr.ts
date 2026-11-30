@@ -44,12 +44,12 @@ export const fr: Messages = {
     shopMap: "Carte : Red Lantern Bikes, {address}",
   },
   home: {
-    metaTitle: "Location de moto à Saïgon | Red Lantern Bikes – dès 9 $/jour",
+    metaTitle: "Location de moto à Hô Chi Minh-Ville (Saïgon) – dès 9 $/jour",
     metaDescription:
       "Louez une moto à Hô Chi Minh-Ville dès 9 $ par jour. Honda, Kawasaki et Suzuki. Location aller simple vers Hanoï et Da Nang. Noté 4,9★. Réservation en ligne.",
     heroAlt: "Une moto Red Lantern sur une route déserte entre les montagnes karstiques",
-    title: "Location de moto à Saïgon, et aller simple vers Hanoï ou Da Nang",
-    lead: "Des motos bien entretenues, des prix justes et une équipe qui répond sur WhatsApp partout au Vietnam. Réservez en ligne en quelques minutes, récupérez la moto dans le 1er arrondissement.",
+    title: "Location de moto à Hô Chi Minh-Ville, et aller simple vers Hanoï ou Da Nang",
+    lead: "Des motos bien entretenues, des prix justes et une équipe qui répond sur WhatsApp partout au Vietnam. Réservez en ligne en quelques minutes, récupérez la moto dans le 1er arrondissement de Saïgon.",
     seeOneWay: "Voir les allers simples",
     dropoffQuestion: "Où laissez-vous la moto ?",
     trustRating: "{rating} sur Google",
@@ -115,7 +115,7 @@ export const fr: Messages = {
     trips: { DA_NANG: "Saïgon – Da Nang", HANOI: "Saïgon – Hanoï" },
   },
   bikes: {
-    metaTitle: "Louer une moto à Saïgon | Toute la flotte | Red Lantern Bikes",
+    metaTitle: "Louer une moto à Hô Chi Minh-Ville (Saïgon) | Red Lantern Bikes",
     metaDescription:
       "Douze modèles à louer à Saïgon, de la Honda Wave à la Kawasaki Versys X300. Prix à la journée, à la semaine et au mois, aller simple vers Hanoï ou Da Nang.",
     title: "Nos motos",
@@ -140,6 +140,8 @@ export const fr: Messages = {
     depositNote:
       "La demande est gratuite. Une fois confirmée, un acompte de réservation de {deposit} bloque la moto ; le reste se paie au départ.",
     goodFor: "Idéale pour",
+    guidesTitle: "Nos guides avec cette moto",
+    guidesNote: "Guides en anglais.",
     licence: "Permis",
     unitsOne: "Nous en avons une dans notre flotte.",
     unitsMany: "Nous en avons {n} dans notre flotte.",

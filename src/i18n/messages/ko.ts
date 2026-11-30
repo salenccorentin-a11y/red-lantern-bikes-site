@@ -45,12 +45,12 @@ export const ko: Messages = {
     shopMap: "지도: Red Lantern Bikes, {address}",
   },
   home: {
-    metaTitle: "사이공 오토바이 렌탈 | Red Lantern Bikes – 하루 9달러부터",
+    metaTitle: "호치민(사이공) 오토바이 렌탈 – 하루 9달러부터",
     metaDescription:
       "호치민시에서 하루 9달러부터 오토바이를 빌리세요. 혼다, 가와사키, 스즈키. 하노이·다낭 편도 렌탈. Google 평점 4.9★. 온라인 예약.",
     heroAlt: "카르스트 산맥 사이 텅 빈 도로 위의 Red Lantern 오토바이",
-    title: "사이공 오토바이 렌탈, 하노이·다낭 편도까지",
-    lead: "잘 관리된 오토바이, 합리적인 가격, 그리고 베트남 어디에서든 WhatsApp으로 답하는 팀. 몇 분이면 온라인으로 예약하고 1군에서 받아 가세요.",
+    title: "호치민 오토바이 렌탈, 하노이·다낭 편도까지",
+    lead: "잘 관리된 오토바이, 합리적인 가격, 그리고 베트남 어디에서든 WhatsApp으로 답하는 팀. 몇 분이면 온라인으로 예약하고 사이공 1군에서 받아 가세요.",
     seeOneWay: "편도 여행 보기",
     dropoffQuestion: "어디에서 오토바이를 반납하시나요?",
     trustRating: "Google 평점 {rating}",
@@ -113,7 +113,7 @@ export const ko: Messages = {
     trips: { DA_NANG: "사이공 – 다낭", HANOI: "사이공 – 하노이" },
   },
   bikes: {
-    metaTitle: "사이공 오토바이 렌탈 | 전체 라인업 | Red Lantern Bikes",
+    metaTitle: "호치민(사이공) 오토바이 렌탈 | Red Lantern Bikes",
     metaDescription:
       "혼다 웨이브부터 가와사키 베르시스 X300까지, 사이공에서 빌릴 수 있는 12개 모델. 일·주·월 요금, 하노이·다낭 편도.",
     title: "오토바이 목록",
@@ -138,6 +138,8 @@ export const ko: Messages = {
     depositNote:
       "예약 요청은 무료입니다. 확정되면 예약금 {deposit}으로 오토바이가 확보되며, 나머지는 픽업 시 결제합니다.",
     goodFor: "이런 여행에 좋아요",
+    guidesTitle: "이 오토바이가 나오는 가이드",
+    guidesNote: "영어 가이드입니다.",
     licence: "면허",
     unitsOne: "보유 대수: 1대.",
     unitsMany: "보유 대수: {n}대.",

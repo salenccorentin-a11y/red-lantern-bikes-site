@@ -21,6 +21,7 @@ import { WhatsAppLink } from "@/components/WhatsAppLink";
 import galleries from "@/content/bike-gallery.json";
 import { BUSINESS } from "@/content/business";
 import { BIKE_CONTENT, type BikeFacts } from "@/content/bikes";
+import { POSTS } from "@/content/blog";
 import { BIKE_MODELS } from "@/db/seed-data";
 import {
   bikeContent,
@@ -112,6 +113,7 @@ export async function BikeView({ lang, slug }: { lang: Locale; slug: string }) {
           <Suspense fallback={null}>
             <BikeMore lang={lang} slug={slug} />
           </Suspense>
+          <RouteGuides lang={lang} slug={slug} />
         </article>
       </div>
     </main>
@@ -244,6 +246,36 @@ async function BikeMore({ lang, slug }: { lang: Locale; slug: string }) {
         </section>
       </div>
     </>
+  );
+}
+
+/** The season guide suits every bike; it closes the list. */
+const ALL_BIKES_GUIDE = "/blog/news-2/best-time-to-ride-vietnam-by-motorbike";
+
+/** Blog posts that name this bike (they link to its page), newest first, then
+ *  the season guide. Outside the loading step, so it is in the page from the
+ *  start: links between the guides and the bikes help search engines. */
+function RouteGuides({ lang, slug }: { lang: Locale; slug: string }) {
+  const t = getMessages(lang).bike;
+  const naming = POSTS.filter((p) => p.html.includes(`href="/bikes/${slug}"`));
+  const general = POSTS.find((p) => p.path === ALL_BIKES_GUIDE);
+  const guides = [...naming.filter((p) => p !== general), ...(general ? [general] : [])].slice(0, 6);
+  if (guides.length === 0) return null;
+  return (
+    <section className={bike.guides}>
+      <h2>{t.guidesTitle}</h2>
+      {t.guidesNote && <p className={bike.small}>{t.guidesNote}</p>}
+      <ul className={bike.guideList}>
+        {guides.map((p) => (
+          <li key={p.path}>
+            <Link href={p.path}>
+              {p.cover && <Image src={p.cover} alt="" width={72} height={54} sizes="72px" />}
+              <span>{p.title}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

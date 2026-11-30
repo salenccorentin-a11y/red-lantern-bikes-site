@@ -339,3 +339,50 @@
   font-size: var(--text-sm);
   line-height: 1.55;
 }
+
+/* Route guides that name this bike. */
+.guides {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--rule);
+}
+
+.guides h2 {
+  margin: 0 0 6px !important;
+  font-size: var(--text-xl) !important;
+}
+
+.guideList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guideList a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 10px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.guideList a:hover,
+.guideList a:focus-visible {
+  border-color: currentColor;
+}
+
+.guideList img {
+  flex: none;
+  width: 72px;
+  height: 54px;
+  border-radius: 8px;
+  object-fit: cover;
+}

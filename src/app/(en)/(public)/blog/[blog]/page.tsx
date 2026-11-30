@@ -18,17 +18,21 @@ export function generateStaticParams() {
 export async function generateMetadata(props: PageProps<"/blog/[blog]">): Promise<Metadata> {
   const { blog } = await props.params;
   const category = CATEGORIES.find((c) => c.slug === blog);
-  // "News | Red Lantern Bikes", as on the old site. Each category has its own
-  // description (both used to share the site-wide default).
+  // Each category has its own title and description. The old site called
+  // news-2 "News"; it holds the route guides, so it is named for them now.
   return category
     ? {
-        title: `${category.name} | Red Lantern Bikes`,
+        title: `${CATEGORY_TITLES[blog] ?? category.name} | Red Lantern Bikes`,
         description: CATEGORY_DESCRIPTIONS[blog],
         alternates: { canonical: `/blog/${blog}` },
         ...shareMetadata({ path: `/blog/${blog}` }),
       }
     : {};
 }
+
+const CATEGORY_TITLES: Record<string, string> = {
+  "news-2": "Vietnam Motorbike Route Guides",
+};
 
 const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   "news-2":
