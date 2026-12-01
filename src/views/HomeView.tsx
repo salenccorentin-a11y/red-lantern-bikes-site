@@ -10,6 +10,8 @@ import { BikeCard } from "@/components/BikeCard";
 import cardStyles from "@/components/BikeCard.module.css";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { LocalBusinessData } from "@/components/LocalBusinessData";
+import { BlurHeading } from "@/components/motion/BlurHeading";
+import { Reveal } from "@/components/motion/Reveal";
 import { OneWayTrips } from "@/components/oneway/OneWayTrips";
 import { RiderWall } from "@/components/RiderWall";
 import { ShopMap } from "@/components/ShopMap";
@@ -58,7 +60,7 @@ export function HomeView({ lang }: { lang: Locale }) {
           <HeroPhoto alt={t.heroAlt} />
         </div>
         <div className={styles.heroInner}>
-          <h1 className={styles.heroTitle}>{t.title}</h1>
+          <BlurHeading text={t.title} className={styles.heroTitle} />
           <p className={styles.lead}>{t.lead}</p>
           <form className={styles.heroBar} action={to("/book")} method="get">
             <label className={styles.heroField}>
@@ -99,8 +101,10 @@ export function HomeView({ lang }: { lang: Locale }) {
       {/* Straight after the route: the bikes, then what riders say. */}
       <section className={`${ui.section} ${ui.sectionMist}`}>
         <div className={ui.container}>
-          <h2 className={ui.sectionTitle}>{t.popularTitle}</h2>
-          <p className={ui.sectionIntro}>{t.popularIntro}</p>
+          <Reveal blur={6}>
+            <h2 className={ui.sectionTitle}>{t.popularTitle}</h2>
+            <p className={ui.sectionIntro}>{t.popularIntro}</p>
+          </Reveal>
           <Suspense fallback={<div className={styles.bikesPlaceholder} />}>
             <FeaturedBikes lang={lang} />
           </Suspense>
@@ -114,10 +118,12 @@ export function HomeView({ lang }: { lang: Locale }) {
 
       <section className={ui.section}>
         <div className={ui.container}>
-          <h2 className={ui.sectionTitle}>{t.ridersTitle}</h2>
-          <p className={ui.sectionIntro}>
-            {fill(t.ridersIntro, { rating: BUSINESS.googleRating })}
-          </p>
+          <Reveal blur={6}>
+            <h2 className={ui.sectionTitle}>{t.ridersTitle}</h2>
+            <p className={ui.sectionIntro}>
+              {fill(t.ridersIntro, { rating: BUSINESS.googleRating })}
+            </p>
+          </Reveal>
           <RiderWall alt={t.ridersAlt} strip />
           <GoogleReviews lang={lang} compact />
         </div>
@@ -150,16 +156,18 @@ export function HomeView({ lang }: { lang: Locale }) {
           Hanoi. It comes after what is included and how booking works. */}
       <section className={ui.section}>
         <div className={ui.container}>
-          <h2 className={ui.sectionTitle}>{t.whyRentTitle}</h2>
-          <p className={ui.sectionIntro}>{t.whyRentIntro}</p>
-          <ul className={styles.whyRent}>
+          <Reveal blur={6}>
+            <h2 className={ui.sectionTitle}>{t.whyRentTitle}</h2>
+            <p className={ui.sectionIntro}>{t.whyRentIntro}</p>
+          </Reveal>
+          <Reveal as="ul" className={styles.whyRent} stagger={0.1}>
             {t.whyRent.map((point) => (
               <li key={point.title}>
                 <h3>{point.title}</h3>
                 <p>{point.text}</p>
               </li>
             ))}
-          </ul>
+          </Reveal>
           <p className={styles.after}>
             <Link href={to("/one-way")} className={ui.ghostLight}>
               {t.seeOneWay}
@@ -290,10 +298,10 @@ async function FeaturedBikes({ lang }: { lang: Locale }) {
   const [models, settings] = await Promise.all([listModels(db), getSettings(db)]);
   const featured = FEATURED.flatMap((slug) => models.filter((m) => m.slug === slug));
   return (
-    <div className={cardStyles.grid}>
+    <Reveal className={cardStyles.grid} stagger={0.08}>
       {featured.map((m) => (
         <BikeCard key={m.slug} model={m} usdRate={settings.usdToVndRate} lang={lang} />
       ))}
-    </div>
+    </Reveal>
   );
 }
