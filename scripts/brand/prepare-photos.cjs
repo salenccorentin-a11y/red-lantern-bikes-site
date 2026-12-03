@@ -18,13 +18,14 @@ const ROOT =
   ARGS.find((a) => !a.startsWith("--")) ??
   "C:/Users/33782/OneDrive/Documents/Project vietnam/Bikes";
 
-// Studio shots of the 12 fleet models (keyed by model slug).
+// Studio shots of the 13 fleet models (keyed by model slug).
 const BIKES = {
   "wave-alpha-110": "Without background/side/Honda Wave Alpha.jpg",
   "suzuki-gd110": "Without background/side/Gd110.jpg",
   "suzuki-en125": "Without background/side/EN125.jpg",
   "honda-cb125": "Without background/HONDA-CB-125F.jpg",
   "yamaha-nvx125": "Without background/Yamaha-NVX-125 2.jpg",
+  "honda-vision-110cc": "Z finished/Honda Vision/honda-vision-110cc-white.png",
   "honda-winner-x-150": "Without background/Winner X.jpg",
   "suzuki-gsx-r150": "Without background/Suzuki-Bandit-150.jpg",
   "honda-xr150": "Without background/side/Xr150 background.jpg",
@@ -165,6 +166,16 @@ const GALLERY = {
     ["Honda CB125/Front", "A black CB125, front three-quarter view"],
     ["Honda CB125/back", "A black CB125 with a rear rack, side view"],
     ["Honda CB125/Up", "The CB125's handlebars and dashboard", [0, 0.05, 1, 0.85]],
+  ],
+  // From the model's own folder (owner, 2026-12-03). "with customers.jpeg" is
+  // left out until the riders in it agree to appear on the site.
+  "honda-vision-110cc": [
+    ["Honda Vision/hero shot.jpeg", "A white Honda Vision, side view"],
+    [
+      "Honda Vision/WhatsApp Image 2026-11-30 at 7.50.07 PM.jpeg",
+      "A white Vision parked next to a WR155R outside the shop",
+    ],
+    ["Honda Vision/front.jpeg", "A white Vision from the front"],
   ],
   "kawasaki-versys-x300": [
     [

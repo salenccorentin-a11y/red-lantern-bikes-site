@@ -51,6 +51,15 @@ export const koContent: TranslatedContent = {
       seoDescription:
         "호치민시에서 야마하 NVX125를 일·주·월 단위로 대여하세요. 쉽고 연비 좋고 믿을 수 있습니다. 베트남 여행에 딱. 헬멧 포함.",
     },
+    "honda-vision-110cc": {
+      summary: "가벼운 혼다 자동 스쿠터: 기어 없이, 주차도 쉽게.",
+      description:
+        "기어도 클러치도 없습니다. 스로틀만 돌리면 출발합니다. 비전은 가볍고 사이공 도로에서 주차하기 쉬우며 연비도 좋고, 시트 아래에 우비나 작은 가방을 넣을 수 있습니다. 시내 이동과 당일치기 여행에 잘 맞습니다.",
+      bestFor: ["처음 타는 분", "시내 주행", "변속 없음"],
+      seoTitle: "혼다 비전 렌탈 사이공 | Red Lantern Bikes",
+      seoDescription:
+        "호치민시에서 혼다 비전 110cc 스쿠터를 일·주·월 단위로 대여하세요. 자동변속, 가볍고 타기 쉽습니다. 헬멧 포함.",
+    },
     "honda-winner-x-150": {
       summary: "6단 변속기를 갖춘 스포티하고 빠르고 가벼운 오토바이.",
       description:

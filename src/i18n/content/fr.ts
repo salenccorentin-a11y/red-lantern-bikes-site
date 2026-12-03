@@ -50,6 +50,15 @@ export const frContent: TranslatedContent = {
       seoDescription:
         "Louez un Yamaha NVX125 à Hô Chi Minh-Ville, à la journée, à la semaine ou au mois. Facile, économe et fiable. Parfait pour découvrir le Vietnam. Casque inclus.",
     },
+    "honda-vision-110cc": {
+      summary: "Un scooter automatique Honda, léger : pas de vitesses, facile à garer.",
+      description:
+        "Pas de vitesses, pas d'embrayage : on tourne la poignée et on part. La Vision est légère, facile à garer dans la circulation de Saïgon et économe en essence, avec un coffre sous la selle pour un k-way ou un petit sac. Un bon choix pour circuler en ville et pour les excursions à la journée.",
+      bestFor: ["Premiers pas à moto", "Ville", "Sans vitesses"],
+      seoTitle: "Location Honda Vision Saïgon | Red Lantern Bikes",
+      seoDescription:
+        "Louez un scooter Honda Vision 110 cc à Hô Chi Minh-Ville, à la journée, à la semaine ou au mois. Automatique, léger et facile à conduire. Casque inclus.",
+    },
     "honda-winner-x-150": {
       summary: "Sportive, vive et légère, avec une boîte à six vitesses.",
       description:

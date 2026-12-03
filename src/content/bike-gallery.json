@@ -256,6 +256,23 @@
       "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAwAgCdASoQAAwAA4BaJZQC06fwBXrrOhrSgAD+Pj1MdC02TUHzE/q07aLmFKqcmwyryjNHYpAWDg0aWnC3K83ceCX8PU2ddChRqHfJWu1koJABrnX+wF/QZcFrIOAA"
     }
   ],
+  "honda-vision-110cc": [
+    {
+      "src": "/bikes/gallery/honda-vision-110cc-1-0933946f.webp",
+      "alt": "A white Honda Vision, side view",
+      "blur": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAQAgCdASoQAAwAA4BaJZQC7AYrndsnQuQAAP7PWaH1+NhX6mdAztXmR7m9ka0m5erGWv5n+tP39vRTuu+4ltkQrNVGCP0Vj2q374vY+k09FQZ4HE/N0HngjSPxN0hZrkAehknQAAA="
+    },
+    {
+      "src": "/bikes/gallery/honda-vision-110cc-2-7293acfb.webp",
+      "alt": "A white Vision parked next to a WR155R outside the shop",
+      "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAQCdASoQAAwAA4BaJZQAD42PLNWkmYgA/Bgc+m1lcLhSmMpJ39hLSg1q1B/JtsHmcW+ZBnKho/pP9D2Rz+kgtIUwdF+MTq8iGFBrDWPeZC/mBt4sa6KuD8SmgHeyAAA="
+    },
+    {
+      "src": "/bikes/gallery/honda-vision-110cc-3-fb4a738a.webp",
+      "alt": "A white Vision from the front",
+      "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoQAAwAA4BaJQAB8Y1qXo8xrAD+804uZxLQi9O18gg6gMQRCsjrJ2xiFSyXtVSq8ffSlPF64km163H7GlS+9nyHtQP2wm1/ngAAAA=="
+    }
+  ],
   "kawasaki-versys-x300": [
     {
       "src": "/bikes/gallery/kawasaki-versys-x300-1-e002df25.webp",

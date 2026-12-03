@@ -52,6 +52,15 @@ export const viContent: TranslatedContent = {
       seoDescription:
         "Thuê Yamaha NVX125 ở TP. Hồ Chí Minh theo ngày, tuần hoặc tháng. Dễ đi, tiết kiệm và bền bỉ. Hoàn hảo để khám phá Việt Nam. Có sẵn mũ bảo hiểm.",
     },
+    "honda-vision-110cc": {
+      summary: "Xe tay ga Honda nhẹ: không cần sang số, dễ đỗ xe.",
+      description:
+        "Không số, không côn: vặn ga là đi. Vision nhẹ, dễ đỗ giữa phố Sài Gòn, tiết kiệm xăng, và có cốp dưới yên để áo mưa hay túi nhỏ. Hợp để đi lại trong thành phố và đi chơi trong ngày.",
+      bestFor: ["Người mới tập lái", "Đi trong phố", "Không cần sang số"],
+      seoTitle: "Thuê Honda Vision Sài Gòn | Red Lantern Bikes",
+      seoDescription:
+        "Thuê xe tay ga Honda Vision 110cc ở TP. Hồ Chí Minh theo ngày, tuần hoặc tháng. Xe tự động, nhẹ và dễ đi. Có sẵn mũ bảo hiểm.",
+    },
     "honda-winner-x-150": {
       summary: "Thể thao, bốc và nhẹ, với hộp số sáu cấp.",
       description:

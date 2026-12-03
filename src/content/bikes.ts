@@ -67,6 +67,16 @@ export const BIKE_CONTENT: Record<string, BikeContent> = {
     seoDescription:
       "Rent a Yamaha NVX125 in Ho Chi Minh City by the day, week or month. Easy to ride, fuel-efficient and reliable. Perfect for touring Vietnam. Helmet included.",
   },
+  "honda-vision-110cc": {
+    summary: "A light automatic scooter from Honda: no gears, easy to park.",
+    description:
+      "No gears and no clutch: twist the throttle and go. The Vision is light, easy to park in Saigon traffic and cheap on fuel, with storage under the seat for a rain jacket or a small bag. A good pick for getting around the city and for day trips.",
+    bestFor: ["First-time riders", "City riding", "No gears"],
+    licence: "IDP_OR_A1",
+    seoTitle: "Honda Vision Rental Saigon | Red Lantern Bikes",
+    seoDescription:
+      "Rent a Honda Vision 110cc scooter in Ho Chi Minh City by the day, week or month. Automatic, light and easy to ride. Helmet included.",
+  },
   "honda-winner-x-150": {
     summary: "Sporty, quick and light, with a six-speed gearbox.",
     description:
@@ -201,6 +211,7 @@ export const BIKE_FACTS: Record<string, BikeFacts> = {
   "suzuki-en125": { engineCc: 125, gearbox: { type: "manual" } },
   "honda-cb125": { engineCc: 125, gearbox: { type: "manual" } },
   "yamaha-nvx125": { engineCc: 125, gearbox: { type: "automatic" } },
+  "honda-vision-110cc": { engineCc: 110, gearbox: { type: "automatic" } },
   // Tigit Motorbikes ("Honda Winner 150cc")
   "honda-winner-x-150": {
     engineCc: 150,
