@@ -127,6 +127,18 @@ export const BIKE_MODELS = [
     monthlyRate: 900_000,
     oneWayFee: 2_100_000,
   },
+  // Owner, 2026-12-03: priced like the GD110. Last, as a model added in the
+  // staff settings is.
+  {
+    slug: "honda-vision-110cc",
+    name: "Honda Vision 110cc",
+    kind: "Automatic scooter",
+    units: 1,
+    dailyRate: 240_000,
+    weeklyRate: 205_000,
+    monthlyRate: 185_000,
+    oneWayFee: 1_300_000,
+  },
 ] as const;
 
 // One-way routes. Bikes return to Saigon by train in 3 days. The reverse routes
@@ -181,6 +193,7 @@ export const ADD_ONS: {
       "honda-crf150": 180_000,
       "yamaha-wr155r": 180_000,
       "kawasaki-versys-x300": 260_000,
+      "honda-vision-110cc": 80_000,
     },
   },
   {
