@@ -7,6 +7,8 @@ describe("parseBikes", () => {
     expect(parseBikes("Versys")).toEqual([{ slug: "kawasaki-versys-x300", count: 1 }]);
     expect(parseBikes("CB125")).toEqual([{ slug: "honda-cb125", count: 1 }]);
     expect(parseBikes("EN125")).toEqual([{ slug: "suzuki-en125", count: 1 }]);
+    expect(parseBikes("NVX155")).toEqual([{ slug: "yamaha-nvx155", count: 1 }]);
+    expect(parseBikes("NVX 155")).toEqual([{ slug: "yamaha-nvx155", count: 1 }]);
   });
 
   it("reads a count in front, with or without a space or an x", () => {

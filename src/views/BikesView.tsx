@@ -13,7 +13,7 @@ import { type Locale } from "@/i18n/config";
 import { languageAlternates } from "@/i18n/paths";
 import { db } from "@/lib/db";
 import { getSettings } from "@/server/availability";
-import { listModels } from "@/server/fleet";
+import { listModels, onePerPage } from "@/server/fleet";
 import luggageReady from "../../public/photos/luggage-ready.webp";
 import { shareMetadata } from "@/seo/share";
 
@@ -55,7 +55,7 @@ async function AllBikes({ lang }: { lang: Locale }) {
   const [models, settings] = await Promise.all([listModels(db), getSettings(db)]);
   return (
     <div className={cardStyles.grid}>
-      {models.map((m) => (
+      {onePerPage(models).map((m) => (
         <BikeCard key={m.slug} model={m} usdRate={settings.usdToVndRate} lang={lang} />
       ))}
     </div>

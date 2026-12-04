@@ -141,6 +141,7 @@ export const vi: Messages = {
     guidesTitle: "Bài viết có nhắc đến xe này",
     guidesNote: "Bài viết bằng tiếng Anh.",
     licence: "Bằng lái",
+    chooseEngine: "Chọn phân khối",
     unitsOne: "Chúng tôi có một chiếc xe này.",
     unitsMany: "Chúng tôi có {n} chiếc xe này.",
     included: "Đi kèm",

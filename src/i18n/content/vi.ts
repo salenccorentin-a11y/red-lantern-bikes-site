@@ -50,7 +50,7 @@ export const viContent: TranslatedContent = {
       bestFor: ["Đi trong phố", "Không cần sang số", "Đi chơi trong ngày"],
       seoTitle: "Thuê Yamaha NVX Sài Gòn | Red Lantern Bikes",
       seoDescription:
-        "Thuê Yamaha NVX125 ở TP. Hồ Chí Minh theo ngày, tuần hoặc tháng. Dễ đi, tiết kiệm và bền bỉ. Hoàn hảo để khám phá Việt Nam. Có sẵn mũ bảo hiểm.",
+        "Thuê Yamaha NVX125 hoặc NVX155 ở TP. Hồ Chí Minh theo ngày, tuần hoặc tháng. Dễ đi, tiết kiệm và bền bỉ. Hoàn hảo để khám phá Việt Nam. Có sẵn mũ bảo hiểm.",
     },
     "honda-vision-110cc": {
       summary: "Xe tay ga Honda nhẹ: không cần sang số, dễ đỗ xe.",

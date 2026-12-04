@@ -143,6 +143,7 @@ export const fr: Messages = {
     guidesTitle: "Nos guides avec cette moto",
     guidesNote: "Guides en anglais.",
     licence: "Permis",
+    chooseEngine: "Choisissez le moteur",
     unitsOne: "Nous en avons une dans notre flotte.",
     unitsMany: "Nous en avons {n} dans notre flotte.",
     included: "Inclus",

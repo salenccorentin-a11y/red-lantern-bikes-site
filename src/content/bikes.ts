@@ -65,7 +65,7 @@ export const BIKE_CONTENT: Record<string, BikeContent> = {
     licence: "IDP_OR_A1",
     seoTitle: "Yamaha NVX Rental Saigon | Red Lantern Bikes",
     seoDescription:
-      "Rent a Yamaha NVX125 in Ho Chi Minh City by the day, week or month. Easy to ride, fuel-efficient and reliable. Perfect for touring Vietnam. Helmet included.",
+      "Rent a Yamaha NVX125 or NVX155 in Ho Chi Minh City by the day, week or month. Easy to ride, fuel-efficient and reliable. Perfect for touring Vietnam. Helmet included.",
   },
   "honda-vision-110cc": {
     summary: "A light automatic scooter from Honda: no gears, easy to park.",
@@ -149,6 +149,25 @@ export const BIKE_CONTENT: Record<string, BikeContent> = {
   },
 };
 
+// ─── Models that share one page ───────────────────────────────────────────
+// The NVX125 and NVX155 are one page, "Yamaha NVX125/155", where the rider
+// picks the engine (owner, 2026-12-04). Each stays its own model in the
+// database, with its own prices and bikes, and is booked on its own. The
+// first slug owns the page (its address, text and photos); the others'
+// addresses lead there.
+
+export const SHARED_PAGES: Record<string, { name: string; slugs: string[] }> = {
+  "yamaha-nvx125": { name: "Yamaha NVX125/155", slugs: ["yamaha-nvx125", "yamaha-nvx155"] },
+};
+
+/** The slug of the page a model is shown on: its own, or the shared page's. */
+export function pageSlug(slug: string): string {
+  for (const [owner, page] of Object.entries(SHARED_PAGES)) {
+    if (page.slugs.includes(slug)) return owner;
+  }
+  return slug;
+}
+
 // ─── Facts and specifications on each bike's page ─────────────────────────
 // Never guess a specification: a value left out here is simply not shown.
 // The quick facts under the name are the engine, gearbox, fuel tank and the
@@ -161,7 +180,7 @@ export const BIKE_CONTENT: Record<string, BikeContent> = {
 //   sheets of Style Motorbikes (stylemotorbikes.com: Wave Alpha, GD110,
 //   XR150L, CB150X, Versys-X 300) and Tigit Motorbikes' fleet table
 //   (tigitmotorbikes.com/bookmotorbike: CRF150, Winner 150, WR155R).
-// - EN125, CB125, NVX125, GSX-R150: no reliable source yet (other markets and
+// - EN125, CB125, NVX125, NVX155, GSX-R150: no reliable source yet (other markets and
 //   years disagree), so only the engine size and gearbox type.
 
 export type Gearbox =
@@ -211,6 +230,7 @@ export const BIKE_FACTS: Record<string, BikeFacts> = {
   "suzuki-en125": { engineCc: 125, gearbox: { type: "manual" } },
   "honda-cb125": { engineCc: 125, gearbox: { type: "manual" } },
   "yamaha-nvx125": { engineCc: 125, gearbox: { type: "automatic" } },
+  "yamaha-nvx155": { engineCc: 155, gearbox: { type: "automatic" } },
   "honda-vision-110cc": { engineCc: 110, gearbox: { type: "automatic" } },
   // Tigit Motorbikes ("Honda Winner 150cc")
   "honda-winner-x-150": {

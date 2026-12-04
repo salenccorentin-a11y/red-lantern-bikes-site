@@ -9,14 +9,14 @@ beforeEach(() => resetDatabase(db));
 afterAll(() => db.$disconnect());
 
 describe("seed", () => {
-  it("creates the fleet from docs/pricing.md: 27 bikes across 13 models", async () => {
+  it("creates the fleet from docs/pricing.md: 28 bikes across 14 models", async () => {
     await seed(db);
 
     const models = await db.bikeModel.findMany({
       include: { _count: { select: { bikes: true } } },
     });
-    expect(models).toHaveLength(13);
-    expect(await db.bike.count()).toBe(27);
+    expect(models).toHaveLength(14);
+    expect(await db.bike.count()).toBe(28);
 
     for (const { slug, units } of BIKE_MODELS) {
       expect(models.find((m) => m.slug === slug)?._count.bikes, slug).toBe(units);
@@ -46,7 +46,7 @@ describe("seed", () => {
     await seed(db);
 
     const fees = await db.routeFee.findMany({ include: { bikeModel: true, route: true } });
-    expect(fees).toHaveLength(26); // 13 models × 2 routes
+    expect(fees).toHaveLength(28); // 14 models × 2 routes
     expect(fees.every((f) => f.route.bookableOnline)).toBe(true);
 
     const feeOf = (slug: string) => [
@@ -92,7 +92,7 @@ describe("seed", () => {
 
     await seed(db);
 
-    expect(await db.bike.count()).toBe(27);
+    expect(await db.bike.count()).toBe(28);
     expect(await db.route.count()).toBe(4);
     const xr150 = await db.bikeModel.findUniqueOrThrow({ where: { slug: "honda-xr150" } });
     expect(xr150.dailyRate).toBe(420_000);

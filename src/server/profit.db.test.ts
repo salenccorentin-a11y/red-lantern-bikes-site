@@ -127,6 +127,6 @@ describe("profitByBike", () => {
   });
 
   it("lists every bike, including ones with nothing yet", async () => {
-    expect(await profitByBike(db, day("2026-11-01"), day("2026-11-30"))).toHaveLength(26);
+    expect(await profitByBike(db, day("2026-11-01"), day("2026-11-30"))).toHaveLength(28);
   });
 });

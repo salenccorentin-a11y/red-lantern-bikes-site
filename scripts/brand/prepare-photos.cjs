@@ -18,13 +18,14 @@ const ROOT =
   ARGS.find((a) => !a.startsWith("--")) ??
   "C:/Users/33782/OneDrive/Documents/Project vietnam/Bikes";
 
-// Studio shots of the 13 fleet models (keyed by model slug).
+// Studio shots of the fleet models (keyed by model slug).
 const BIKES = {
   "wave-alpha-110": "Without background/side/Honda Wave Alpha.jpg",
   "suzuki-gd110": "Without background/side/Gd110.jpg",
   "suzuki-en125": "Without background/side/EN125.jpg",
   "honda-cb125": "Without background/HONDA-CB-125F.jpg",
   "yamaha-nvx125": "Without background/Yamaha-NVX-125 2.jpg",
+  "yamaha-nvx155": "Without background/Yamaha-NVX-155.jpg",
   "honda-vision-110cc": "Z finished/Honda Vision/honda-vision-110cc-white.png",
   "honda-winner-x-150": "Without background/Winner X.jpg",
   "suzuki-gsx-r150": "Without background/Suzuki-Bandit-150.jpg",

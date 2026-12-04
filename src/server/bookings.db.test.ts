@@ -363,7 +363,8 @@ describe("availabilityByModel", () => {
     expect(counts.get(fleet.versys.id)).toBeUndefined();
     expect(counts.get(fleet.cb150x.id)).toBe(1);
     expect(counts.get(fleet.xr150.id)).toBe(8);
-    expect([...counts.values()].reduce((a, b) => a + b, 0)).toBe(24);
+    // The seeded fleet, with the Honda Vision and the NVX155 (December 2026).
+    expect([...counts.values()].reduce((a, b) => a + b, 0)).toBe(26);
   });
 
   it("includes the train days for one-way trips", async () => {

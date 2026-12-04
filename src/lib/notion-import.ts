@@ -42,6 +42,7 @@ const MODELS: [RegExp, string][] = [
   [/\ben\s*(125)?\b/, "suzuki-en125"],
   [/cb\s*150\s*x/, "honda-cb150x"],
   [/cb\s*125/, "honda-cb125"],
+  [/nvx\s*155/, "yamaha-nvx155"],
   [/nvx/, "yamaha-nvx125"],
   [/winner/, "honda-winner-x-150"],
   [/gsx|bandit/, "suzuki-gsx-r150"],

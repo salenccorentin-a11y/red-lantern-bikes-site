@@ -10,6 +10,7 @@ import oneWay from "@/app/(en)/(public)/one-way/one-way.module.css";
 import { OneWayTrips } from "@/components/oneway/OneWayTrips";
 import { PageHeader } from "@/components/PageHeader";
 import ui from "@/components/ui.module.css";
+import { pageSlug } from "@/content/bikes";
 import { cityName, getMessages, includedFor } from "@/i18n";
 import { fill, type Locale } from "@/i18n/config";
 import { languageAlternates, localize } from "@/i18n/paths";
@@ -151,7 +152,7 @@ async function Fees({ lang }: { lang: Locale }) {
             {models.map((m) => (
               <tr key={m.slug}>
                 <td>
-                  <Link href={localize(lang, `/bikes/${m.slug}`)} className={oneWay.bikeLink}>
+                  <Link href={bikeHref(lang, m.slug)} className={oneWay.bikeLink}>
                     {m.name}
                   </Link>
                 </td>
@@ -177,4 +178,10 @@ async function Fees({ lang }: { lang: Locale }) {
       </div>
     </>
   );
+}
+
+/** A bike's page; the NVX155 is on the NVX125/155 page, opened on the 155. */
+function bikeHref(lang: Locale, slug: string): string {
+  const page = pageSlug(slug);
+  return localize(lang, `/bikes/${page}`) + (page === slug ? "" : `#${slug}`);
 }

@@ -141,6 +141,7 @@ export const ko: Messages = {
     guidesTitle: "이 오토바이가 나오는 가이드",
     guidesNote: "영어 가이드입니다.",
     licence: "면허",
+    chooseEngine: "배기량 선택",
     unitsOne: "보유 대수: 1대.",
     unitsMany: "보유 대수: {n}대.",
     included: "포함 사항",

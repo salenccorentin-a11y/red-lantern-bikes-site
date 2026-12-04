@@ -48,7 +48,7 @@ export const frContent: TranslatedContent = {
       bestFor: ["La ville", "Sans vitesses", "Excursions à la journée"],
       seoTitle: "Location Yamaha NVX Saïgon | Red Lantern Bikes",
       seoDescription:
-        "Louez un Yamaha NVX125 à Hô Chi Minh-Ville, à la journée, à la semaine ou au mois. Facile, économe et fiable. Parfait pour découvrir le Vietnam. Casque inclus.",
+        "Louez un Yamaha NVX125 ou NVX155 à Hô Chi Minh-Ville, à la journée, à la semaine ou au mois. Facile, économe et fiable. Parfait pour découvrir le Vietnam. Casque inclus.",
     },
     "honda-vision-110cc": {
       summary: "Un scooter automatique Honda, léger : pas de vitesses, facile à garer.",

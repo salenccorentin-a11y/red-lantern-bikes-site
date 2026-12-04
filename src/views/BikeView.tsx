@@ -7,20 +7,21 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache, Suspense } from "react";
 import bike from "@/app/(en)/(public)/bikes/[slug]/bike.module.css";
 import styles from "@/app/(en)/(public)/content.module.css";
 import { BikePhotos } from "@/components/BikePhotos";
 import photoStyles from "@/components/BikePhotos.module.css";
+import { EngineChoice } from "@/components/EngineChoice";
 import { SharedElement } from "@/components/motion/SharedElement";
 import { BreadcrumbData } from "@/components/StructuredData";
 import ui from "@/components/ui.module.css";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import galleries from "@/content/bike-gallery.json";
 import { BUSINESS } from "@/content/business";
-import { BIKE_CONTENT, type BikeFacts } from "@/content/bikes";
+import { BIKE_CONTENT, SHARED_PAGES, pageSlug, type BikeFacts } from "@/content/bikes";
 import { POSTS } from "@/content/blog";
 import { BIKE_MODELS } from "@/db/seed-data";
 import {
@@ -49,6 +50,8 @@ export function bikeSlugs() {
 }
 
 export async function bikeMetadata(lang: Locale, slug: string): Promise<Metadata> {
+  // A model shown on another model's page: that page has the title.
+  if (pageSlug(slug) !== slug) return {};
   let content = bikeContent(lang, slug);
   if (!content) {
     // A model added from the staff area.
@@ -80,11 +83,15 @@ const MODEL_NAME: Record<string, string> = Object.fromEntries(
 );
 
 export async function BikeView({ lang, slug }: { lang: Locale; slug: string }) {
+  // The NVX155 has no page of its own: it's the NVX125/155 page, opened on
+  // the 155 (see SHARED_PAGES).
+  const page = pageSlug(slug);
+  if (page !== slug) permanentRedirect(`${localize(lang, `/bikes/${page}`)}#${slug}`);
   // The original twelve are known ahead; a model added from the staff area
   // is looked up (cached), so an unknown address is still a real 404.
   const added = BIKE_CONTENT[slug] ? null : await modelOnSale(slug);
   if (!BIKE_CONTENT[slug] && !added) notFound();
-  const name = MODEL_NAME[slug] ?? added?.name ?? "";
+  const name = SHARED_PAGES[slug]?.name ?? MODEL_NAME[slug] ?? added?.name ?? "";
   const t = getMessages(lang).bike;
   return (
     <main className={bike.main}>
@@ -122,29 +129,72 @@ export async function BikeView({ lang, slug }: { lang: Locale; slug: string }) {
 
 // Prices and fleet numbers are edited by staff, so they're read on each
 // visit. cache() lets the two parts below share one database read.
+// A shared page (NVX125/155) has one "variant" per model on sale, in the
+// order of SHARED_PAGES; any other page has just its own model.
 const loadBike = cache(async (slug: string) => {
   await connection();
   const [models, settings] = await Promise.all([listModels(db), getSettings(db)]);
-  const model = models.find((m) => m.slug === slug);
-  if (!model) notFound();
-  return { model, settings };
+  const slugs = SHARED_PAGES[slug]?.slugs ?? [slug];
+  const variants = slugs.flatMap((s) => models.filter((m) => m.slug === s));
+  if (variants.length === 0) notFound();
+  return { model: variants[0], variants, settings };
 });
 
 async function BikeInfo({ lang, slug }: { lang: Locale; slug: string }) {
-  const { model, settings } = await loadBike(slug);
-  const content = modelContent(lang, model);
+  const { model, variants, settings } = await loadBike(slug);
+  const content = bikeContent(lang, slug) ?? modelContent(lang, model);
+  const t = getMessages(lang).bike;
+  const shared = variants.length > 1;
+
+  // On a shared page, each engine's facts and prices are in a panel; CSS
+  // shows the panels of the engine checked in EngineChoice (.variants).
+  return (
+    <div className={shared ? bike.variants : undefined}>
+      <p className={bike.kind}>{kindLabel(lang, model.kind)}</p>
+      <h1 className={bike.name}>{shared ? SHARED_PAGES[slug].name : model.name}</h1>
+      {shared && (
+        <EngineChoice
+          legend={t.chooseEngine}
+          options={variants.map((v) => ({
+            slug: v.slug,
+            // "Yamaha NVX155" → "NVX155": the brand is in the title above.
+            label: v.name.replace(/^\S+\s+/, ""),
+            detail: `${formatVnd(v.dailyRate)} ${getMessages(lang).common.aDay}`,
+          }))}
+        />
+      )}
+      {variants.map((v, i) => (
+        <div key={v.slug} data-panel={i}>
+          <QuickFacts lang={lang} facts={bikeFacts(v.slug)} bestUse={content?.bestFor[0]} />
+        </div>
+      ))}
+      {content && <p className={bike.description}>{content.description}</p>}
+      {variants.map((v, i) => (
+        <div key={v.slug} data-panel={i}>
+          <Prices lang={lang} model={v} settings={settings} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One model's prices, booking buttons and the phone booking bar. */
+function Prices({
+  lang,
+  model,
+  settings,
+}: {
+  lang: Locale;
+  model: PublicModel;
+  settings: Awaited<ReturnType<typeof getSettings>>;
+}) {
   const t = getMessages(lang).bike;
   const usd = (vnd: number) => formatUsdApprox(vnd, settings.usdToVndRate);
   const to = (href: string) => localize(lang, href);
   const [barBefore, barAfter = ""] = t.barFrom.split("{price}");
 
   return (
-    <div>
-      <p className={bike.kind}>{kindLabel(lang, model.kind)}</p>
-      <h1 className={bike.name}>{model.name}</h1>
-      <QuickFacts lang={lang} facts={bikeFacts(slug)} bestUse={content?.bestFor[0]} />
-      {content && <p className={bike.description}>{content.description}</p>}
-
+    <>
       <h2 className={bike.priceTitle}>{t.pricePerDay}</h2>
       <ul className={bike.tiers}>
         {tierRows(lang, model).map(([label, rate]) => (
@@ -201,20 +251,23 @@ async function BikeInfo({ lang, slug }: { lang: Locale; slug: string }) {
           {t.bookThis}
         </Link>
       </div>
-    </div>
+    </>
   );
 }
 
 async function BikeMore({ lang, slug }: { lang: Locale; slug: string }) {
-  const { model } = await loadBike(slug);
-  const content = modelContent(lang, model);
+  const { model, variants } = await loadBike(slug);
+  const content = bikeContent(lang, slug) ?? modelContent(lang, model);
   const facts = bikeFacts(slug);
   const t = getMessages(lang).bike;
+  // A shared page counts the bikes of all its engines.
+  const units = variants.reduce((n, v) => n + v.units, 0);
 
   return (
     <>
       <div className={bike.details}>
-        <Specs lang={lang} facts={facts} />
+        {/* A shared page's engines differ: their facts are in the panels above. */}
+        {variants.length === 1 && <Specs lang={lang} facts={facts} />}
         {content && content.bestFor.length > 0 && (
           <section>
             <h2>{t.goodFor}</h2>
@@ -224,7 +277,7 @@ async function BikeMore({ lang, slug }: { lang: Locale; slug: string }) {
               ))}
             </ul>
             <p className={bike.small}>
-              {model.units === 1 ? t.unitsOne : fill(t.unitsMany, { n: model.units })}
+              {units === 1 ? t.unitsOne : fill(t.unitsMany, { n: units })}
             </p>
           </section>
         )}
@@ -259,7 +312,10 @@ function RouteGuides({ lang, slug }: { lang: Locale; slug: string }) {
   const t = getMessages(lang).bike;
   const naming = POSTS.filter((p) => p.html.includes(`href="/bikes/${slug}"`));
   const general = POSTS.find((p) => p.path === ALL_BIKES_GUIDE);
-  const guides = [...naming.filter((p) => p !== general), ...(general ? [general] : [])].slice(0, 6);
+  const guides = [...naming.filter((p) => p !== general), ...(general ? [general] : [])].slice(
+    0,
+    6,
+  );
   if (guides.length === 0) return null;
   return (
     <section className={bike.guides}>

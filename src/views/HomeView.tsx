@@ -23,7 +23,7 @@ import { fill, type Locale } from "@/i18n/config";
 import { languageAlternates, localize } from "@/i18n/paths";
 import { db } from "@/lib/db";
 import { getSettings } from "@/server/availability";
-import { listModels } from "@/server/fleet";
+import { listModels, onePerPage } from "@/server/fleet";
 import karstRoad from "../../public/photos/karst-road.webp";
 import karstRoadPhone from "../../public/photos/karst-road-phone.webp";
 import { shareMetadata } from "@/seo/share";
@@ -296,7 +296,7 @@ async function FeaturedBikes({ lang }: { lang: Locale }) {
   // Prices are edited by staff, so read them for each visit.
   await connection();
   const [models, settings] = await Promise.all([listModels(db), getSettings(db)]);
-  const featured = FEATURED.flatMap((slug) => models.filter((m) => m.slug === slug));
+  const featured = FEATURED.flatMap((slug) => onePerPage(models).filter((m) => m.slug === slug));
   return (
     <Reveal className={cardStyles.grid} stagger={0.08}>
       {featured.map((m) => (

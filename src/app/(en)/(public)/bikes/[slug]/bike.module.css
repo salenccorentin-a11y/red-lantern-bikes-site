@@ -50,6 +50,76 @@
   max-width: 56ch;
 }
 
+/* ─── Engine choice on a shared page (NVX125/155) ──────────────────────── */
+/* Each engine's facts and prices are a [data-panel] (0, 1, 2 in the order of
+   the buttons): only the checked engine's panels show. No script needed. */
+
+.variants:has(.engine:nth-of-type(1) input:checked) [data-panel]:not([data-panel="0"]),
+.variants:has(.engine:nth-of-type(2) input:checked) [data-panel]:not([data-panel="1"]),
+.variants:has(.engine:nth-of-type(3) input:checked) [data-panel]:not([data-panel="2"]) {
+  display: none;
+}
+
+.engines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.enginesLegend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--slate);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.engine {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+/* The radio itself is hidden; the whole card is the button. */
+.engine input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.engine:has(input:checked) {
+  border-color: var(--night);
+  box-shadow: inset 0 0 0 1px var(--night);
+  background: var(--mist);
+}
+
+.engine:has(input:focus-visible) {
+  outline: 2px solid var(--night);
+  outline-offset: 2px;
+}
+
+.engineLabel {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--night);
+}
+
+.engineDetail {
+  font-size: var(--text-sm);
+  color: var(--slate);
+}
+
 /* ─── Quick facts under the name ─────────────────────────────────────── */
 
 .facts {

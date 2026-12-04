@@ -145,6 +145,7 @@ export const en = {
     guidesTitle: "Guides for this bike",
     guidesNote: "",
     licence: "Licence",
+    chooseEngine: "Choose the engine",
     unitsOne: "We have one of these in the fleet.",
     unitsMany: "We have {n} of these in the fleet.",
     included: "Included",

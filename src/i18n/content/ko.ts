@@ -49,7 +49,7 @@ export const koContent: TranslatedContent = {
       bestFor: ["시내 주행", "변속 없음", "당일치기"],
       seoTitle: "야마하 NVX 렌탈 사이공 | Red Lantern Bikes",
       seoDescription:
-        "호치민시에서 야마하 NVX125를 일·주·월 단위로 대여하세요. 쉽고 연비 좋고 믿을 수 있습니다. 베트남 여행에 딱. 헬멧 포함.",
+        "호치민시에서 야마하 NVX125 또는 NVX155를 일·주·월 단위로 대여하세요. 쉽고 연비 좋고 믿을 수 있습니다. 베트남 여행에 딱. 헬멧 포함.",
     },
     "honda-vision-110cc": {
       summary: "가벼운 혼다 자동 스쿠터: 기어 없이, 주차도 쉽게.",

@@ -139,6 +139,18 @@ export const BIKE_MODELS = [
     monthlyRate: 185_000,
     oneWayFee: 1_300_000,
   },
+  // Owner, 2026-12-04: priced like the Winner X. Shown with the NVX125 on one
+  // page (SHARED_PAGES in src/content/bikes.ts), booked as its own model.
+  {
+    slug: "yamaha-nvx155",
+    name: "Yamaha NVX155",
+    kind: "Automatic scooter",
+    units: 1,
+    dailyRate: 360_000,
+    weeklyRate: 330_000,
+    monthlyRate: 280_000,
+    oneWayFee: 1_600_000,
+  },
 ] as const;
 
 // One-way routes. Bikes return to Saigon by train in 3 days. The reverse routes
@@ -194,6 +206,7 @@ export const ADD_ONS: {
       "yamaha-wr155r": 180_000,
       "kawasaki-versys-x300": 260_000,
       "honda-vision-110cc": 80_000,
+      "yamaha-nvx155": 130_000,
     },
   },
   {
