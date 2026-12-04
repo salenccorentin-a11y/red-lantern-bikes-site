@@ -2,7 +2,9 @@
 // Tabs: current rentals (on the road, upcoming, just returned), the archive,
 // and the people (one record per customer). Newest rental first.
 // On a phone the rentals stay a table (customer column fixed, swipe for the
-// rest) like Notion's, or one card each if you pick Cards.
+// rest) like Notion's, or one card each if you pick Cards. On a computer,
+// "Fit to screen" shows the current rentals in one window with no scrolling,
+// for a screenshot to send.
 
 import Link from "next/link";
 import { Suspense } from "react";
@@ -19,6 +21,7 @@ import {
 import { requireStaff } from "@/server/staff-session";
 import { archiveAction, markReturnedAction, unarchiveAction } from "./actions";
 import { DragScroll } from "./drag-scroll";
+import { FitScreen } from "./fit-screen";
 import { viewPreference } from "../view-pref";
 import { ViewSwitch } from "../view-switch";
 import styles from "../../staff.module.css";
@@ -58,6 +61,7 @@ async function Customers({
   const viewHref = (v: View) =>
     `/staff/customers?tab=${tab}&view=${v}${search ? `&q=${encodeURIComponent(search)}` : ""}`;
   await linkBookingsToCustomers(db);
+  if (tab === "active" && query.fit === "1") return <FitTable search={search} />;
   const archived = await archiveCount(db);
 
   const tabLink = (t: Tab, label: string) => (
@@ -74,6 +78,14 @@ async function Customers({
     <>
       <div className={list.titleRow}>
         <h1>Customers</h1>
+        {tab === "active" && (
+          <Link
+            href={`/staff/customers?tab=active&fit=1${search ? `&q=${encodeURIComponent(search)}` : ""}`}
+            className={`${styles.secondary} ${styles.desktopOnly} ${list.fitLink}`}
+          >
+            Fit to screen
+          </Link>
+        )}
         {tab !== "people" && (
           <ViewSwitch
             className={styles.phoneOnly}
@@ -298,6 +310,108 @@ function RentalLine({ r, tab, year }: { r: RentalRow; tab: RentalTab; year: numb
           </form>
         )}
       </td>
+    </tr>
+  );
+}
+
+// The current rentals in one window: one table for both groups, no buttons,
+// every field in full, the text made as big as fits (fit-screen.tsx).
+async function FitTable({ search }: { search: string }) {
+  const rows = await listRentals(db, "active", search);
+  const today = todayInSaigon();
+  const year = Number(today.slice(0, 4));
+  const { started, upcoming } = splitByStart(rows);
+  const group = (label: string, r: RentalRow[]) =>
+    r.length > 0 && (
+      <tbody>
+        <tr>
+          <th colSpan={11} className={list.fitGroup}>
+            {label} <span>({r.length})</span>
+          </th>
+        </tr>
+        {r.map((row) => (
+          <FitLine key={row.key} r={row} year={year} />
+        ))}
+      </tbody>
+    );
+  return (
+    <FitScreen className={list.fit}>
+      <div className={list.fitHead}>
+        <h1>
+          Customers · on the road &amp; upcoming <span>{formatDisplayDate(today)}</span>
+        </h1>
+        <Link href="/staff/customers?tab=active">Back to the full table</Link>
+      </div>
+      {rows.length === 0 ? (
+        <p className={styles.muted}>{search ? "Nothing found." : "No rentals."}</p>
+      ) : (
+        <table className={list.fitTable}>
+          <colgroup>
+            <col style={{ width: "11%" }} />
+            <col style={{ width: "10%" }} />
+            <col style={{ width: "14%" }} />
+            <col style={{ width: "7%" }} />
+            <col style={{ width: "8%" }} />
+            <col style={{ width: "6%" }} />
+            <col style={{ width: "8%" }} />
+            <col style={{ width: "6%" }} />
+            <col style={{ width: "6%" }} />
+            <col style={{ width: "14%" }} />
+            <col style={{ width: "10%" }} />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Dates</th>
+              <th>Bike</th>
+              <th>Destination</th>
+              <th>Paid</th>
+              <th>Transfer</th>
+              <th>Deposit</th>
+              <th>Insurance</th>
+              <th>Helmet</th>
+              <th>Notes</th>
+              <th>Problems on the way</th>
+            </tr>
+          </thead>
+          {group("On the road & returned", started)}
+          {group("Upcoming", upcoming)}
+        </table>
+      )}
+    </FitScreen>
+  );
+}
+
+function FitLine({ r, year }: { r: RentalRow; year: number }) {
+  const cell = (value: string | null) => (
+    <td>{value ? value : <span className={list.empty}>–</span>}</td>
+  );
+  return (
+    <tr>
+      <td className={list.fitName}>
+        {r.name}
+        <span className={`${list.status} ${STATUS_CLASS[r.status]}`}>{r.status}</span>
+      </td>
+      <td>
+        {formatShortDate(toIsoDate(r.startDate), year)} → {formatShortDate(toIsoDate(r.endDate), year)}
+        <span className={list.days}> · {r.days} days</span>
+      </td>
+      <td>
+        {r.bikes.map((b) => (
+          <div key={b.id}>
+            {b.model}
+            {b.plate ? <small className={list.fitPlate}>{b.plate}</small> : null}
+          </div>
+        ))}
+      </td>
+      {cell(r.destination)}
+      {cell(r.paid)}
+      {cell(r.transfer)}
+      {cell(r.deposit)}
+      {cell(r.insurance)}
+      {cell(r.helmet)}
+      {cell(r.notes)}
+      {cell(r.problems)}
     </tr>
   );
 }

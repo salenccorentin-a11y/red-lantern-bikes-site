@@ -383,3 +383,13 @@
     display: none !important;
   }
 }
+
+/* Fit to screen (customers/fit-screen.tsx): no staff bar, the full window width. */
+.topbar:has(+ .main [data-fit-screen]) {
+  display: none;
+}
+
+.main:has([data-fit-screen]) {
+  max-width: none;
+  padding: 10px 14px 0;
+}

@@ -237,6 +237,101 @@
   margin-left: 4px;
 }
 
+/* ─── Fit to screen (computer): every current rental in one window ──────── */
+.fitLink {
+  margin-left: auto;
+  text-decoration: none;
+}
+
+/* Sizes in em: fit-screen.tsx sets the font size so the whole table fits. */
+.fit {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.fitHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  margin-bottom: 0.5em;
+}
+
+.fitHead h1 {
+  margin: 0 !important;
+  font-size: 1.3em !important;
+}
+
+.fitHead h1 span {
+  margin-left: 0.4em;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.8em;
+}
+
+.fitHead a {
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.fitTable {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.fitTable th,
+.fitTable td {
+  padding: 0.3em 0.45em;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.fitTable thead th {
+  font-size: 0.85em;
+  color: var(--muted);
+  font-weight: 600;
+  background: #faf7f2;
+}
+
+.fitTable .fitGroup {
+  font-size: 0.95em;
+  background: #f3eee7;
+  padding-top: 0.35em;
+  padding-bottom: 0.35em;
+}
+
+.fitGroup span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.fitName {
+  font-weight: 700;
+}
+
+.fitName .status {
+  display: table;
+  margin-top: 0.25em;
+  font-size: 0.8em;
+  padding: 0.1em 0.6em;
+}
+
+.fitPlate {
+  display: block;
+}
+
+.fitTable .days,
+.fitTable small {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
 /* ─── Phones: the same table, made to fit ───────────────────────────────── */
 @media (max-width: 899px) {
   /* Tabs in one line you can swipe. */
