@@ -59,7 +59,7 @@ export const GUIDES: Guide[] = [
 <img src="/photos/riders/rider-9.webp" alt="Two riders on scooters at the gate of the lane to the Red Lantern Bikes shop, 235B Nguyen Van Cu" width="720" height="720" loading="lazy" decoding="async">
 <figcaption>The lane to our shop. Your first few metres are quiet ones.</figcaption>
 </figure>
-<p>For your first ride, avoid the rush hours, roughly 7 to 9am and 5 to 7pm. On a long trip, leave Saigon early in the morning, before the traffic builds.</p>
+<p>For your first ride, avoid the rush hours, roughly 6 to 8.30am and 5 to 8pm. On a long trip, leave Saigon at around 9am.</p>
 <h2>Filling up</h2>
 <p>Petrol stations are everywhere on the main roads. An attendant fills the tank for you: say "đầy bình" for a full tank and pay them at the pump. Carry small notes. We'll tell you which petrol your bike takes when you pick it up.</p>
 <p>In the mountains the stations are further apart, so fill up when you're down to half a tank. In an emergency, small shops in the villages sell petrol in plastic bottles.</p>
