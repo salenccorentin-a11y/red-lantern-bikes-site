@@ -56,7 +56,7 @@ export const GUIDES: Guide[] = [
 <p>Scooters keep to the right and cars and trucks take the middle. Expect bikes riding the wrong way along the edge, and people pulling out of alleys without looking.</p>
 <p>The horn isn't rude here. A short beep means "I'm here", and you'll hear a lot of them. Use yours before blind corners and when you overtake.</p>
 <figure>
-<img src="/photos/riders/rider-9.webp" alt="Two riders on scooters at the gate of the lane to the Red Lantern Bikes shop, 235B Nguyen Van Cu" width="720" height="720" loading="lazy" decoding="async">
+<img src="/photos/riders/rider-9.webp" style="object-position:50% 66%" alt="Two riders on scooters at the gate of the lane to the Red Lantern Bikes shop, 235B Nguyen Van Cu" width="720" height="720" loading="lazy" decoding="async">
 <figcaption>The lane to our shop. Your first few metres are quiet ones.</figcaption>
 </figure>
 <p>For your first ride, avoid the rush hours, roughly 6 to 8.30am and 5 to 8pm. On a long trip, leave Saigon at around 9am.</p>
