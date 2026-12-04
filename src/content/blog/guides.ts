@@ -175,7 +175,7 @@ export const GUIDES: Guide[] = [
 </div>
 <p>Staying a week? From 7 days our weekly price applies to every day, so a bike for the whole stay can cost less than you'd think. <a href="/blog/news-2/best-motorbikes-to-rent-in-vietnam-2026-4">Compare all our bikes</a>.</p>
 <h2>Getting out of Saigon</h2>
-<p>The first hour is the hardest part of every ride on this page. Leave around 6 or 7am, before the traffic builds, and try to be back before the evening rush, roughly 5 to 7pm. New to riding here? Read our <a href="/blog/news-2/riding-a-motorbike-in-vietnam-tips">tips for first-timers</a> first.</p>
+<p>The first hour is the hardest part of every ride on this page. Leave at around 9am, once the morning rush is over, and try to be back before the evening rush, roughly 5 to 8pm. New to riding here? Read our <a href="/blog/news-2/riding-a-motorbike-in-vietnam-tips">tips for first-timers</a> first.</p>
 <div class="tip"><p>Pack a rain poncho from May to November. Keep the parking ticket when you leave the bike at a sight. And if the bike has a problem, message us on WhatsApp before anyone works on it.</p></div>
 <h2>Questions people ask</h2>
 <h3>Can I rent a motorbike for just one day?</h3>
@@ -207,7 +207,7 @@ export const GUIDES: Guide[] = [
 <p>Distances here are approximate. Google Maps has no motorbike mode, so turn on "avoid highways" and "avoid tolls" before you follow it.</p>
 <figure>
 <img src="/photos/saigon-city.webp" alt="A rider on a Honda scooter at a junction in front of Ben Thanh Market, Saigon" width="1080" height="1440" loading="lazy" decoding="async">
-<figcaption>Leave Saigon early, before the traffic builds.</figcaption>
+<figcaption>Leave Saigon at around 9am, after the morning rush.</figcaption>
 </figure>
 <h2>The loop, day by day</h2>
 <ol class="stops">
@@ -370,7 +370,7 @@ export const GUIDES: Guide[] = [
 <li><strong>Mui Ne to Saigon:</strong> about 220 km, along the coast and back into the city.</li>
 </ul>
 <h2>Up to Da Lat</h2>
-<p>Start early to get out of the city before the traffic builds. The road is busy for the first hour, then calmer as it climbs. Bao Loc, about halfway, has tea hills and waterfalls and makes a good overnight stop if you'd rather not ride the whole way in one day.</p>
+<p>Leave Saigon at around 9am, once the morning rush is over. The road is busy for the first hour, then calmer as it climbs. Bao Loc, about halfway, has tea hills and waterfalls and makes a good overnight stop if you'd rather not ride the whole way in one day.</p>
 <h2>In Da Lat</h2>
 <p>Da Lat is cool all year, so bring a jacket for the evenings. Spend a day or two riding out to the waterfalls and coffee farms around the city, or up towards Langbiang mountain for the views. The roads around town are hilly but well paved.</p>
 <h2>Down to the coast</h2>
