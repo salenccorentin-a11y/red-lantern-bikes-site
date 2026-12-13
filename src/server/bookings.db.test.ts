@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { toIsoDate } from "@/lib/dates";
 import { REFERENCE_PATTERN } from "@/lib/reference";
 import { availabilityByModel } from "@/server/availability";
-import { cancelBooking, releaseExpiredHolds, reserveBike } from "@/server/bookings";
+import { cancelBooking, releaseExpiredHolds, reserveBike, reserveBikes } from "@/server/bookings";
 import { createTestClient, resetDatabase } from "@/test/db";
 import { NOW, onlineBooking, seededFleet } from "@/test/fixtures";
 import { PARTNER_NOTE, partnerPlate } from "@/lib/partner-bike";
@@ -268,6 +268,19 @@ describe("reserveBike: validation", () => {
     expect(result).toEqual({ ok: false, error: { code: "START_IN_PAST" } });
   });
 
+  it("lets staff record a walk-in that started in the past", async () => {
+    const result = await reserveBike(
+      db,
+      onlineBooking(fleet.xr150.id, {
+        source: "WALK_IN",
+        startDate: "2026-10-05",
+        endDate: "2026-10-12",
+      }),
+    );
+    const { booking } = expectOk(result);
+    expect(booking).toMatchObject({ status: "CONFIRMED", days: 8 });
+  });
+
   it("accepts a pick-up today", async () => {
     const result = await reserveBike(
       db,
@@ -427,5 +440,47 @@ describe("reserveBike: partner bike", () => {
 
     await addPartner();
     expect(await versysFree()).toBe(1);
+  });
+});
+
+describe("reserveBikes: one walk-in customer, several bikes", () => {
+  const walkIn = {
+    source: "WALK_IN" as const,
+    pickupCity: "SAIGON" as const,
+    dropoffCity: "SAIGON" as const,
+    startDate: "2026-10-11",
+    endDate: "2026-10-14",
+    customer: { name: "Group Rider" },
+    now: NOW,
+  };
+
+  it("books every bike for the same dates and links them to one customer", async () => {
+    const result = await reserveBikes(db, walkIn, [
+      { modelId: fleet.wave.id, addOns: [] },
+      { modelId: fleet.wave.id, addOns: [] },
+      { modelId: fleet.xr150.id, addOns: [] },
+    ]);
+    const { bookingIds } = expectOk(result);
+    const bookings = await db.booking.findMany({ where: { id: { in: bookingIds } } });
+    expect(bookings).toHaveLength(3);
+    expect(new Set(bookings.map((b) => b.bikeId)).size).toBe(3);
+    expect(new Set(bookings.map((b) => b.customerId)).size).toBe(1);
+    expect(bookings[0].customerId).not.toBeNull();
+    expect(bookings.every((b) => b.status === "CONFIRMED")).toBe(true);
+  });
+
+  it("books nothing if one bike isn't free", async () => {
+    // The only Versys is already out.
+    expectOk(await reserveBike(db, onlineBooking(fleet.versys.id, walkIn)));
+    const before = { bookings: await db.booking.count(), blocks: await db.bikeOccupancy.count() };
+
+    const result = await reserveBikes(db, walkIn, [
+      { modelId: fleet.wave.id, addOns: [] },
+      { modelId: fleet.versys.id, addOns: [] },
+    ]);
+    expect(result).toEqual({ ok: false, error: { code: "NO_BIKE_AVAILABLE" }, index: 1 });
+    expect({ bookings: await db.booking.count(), blocks: await db.bikeOccupancy.count() }).toEqual(
+      before,
+    );
   });
 });

@@ -144,6 +144,48 @@ export async function linkBookingsToCustomers(db: PrismaClient, limit = 500) {
   return linked;
 }
 
+/**
+ * Bikes rented together at the counter: every booking goes to the customer of
+ * the first one, so the bikes show as one rental (Customers page, booking page).
+ */
+export async function linkBookingsToOneCustomer(db: PrismaClient, bookingIds: string[]) {
+  if (bookingIds.length === 0) return;
+  const first = await db.booking.findUnique({
+    where: { id: bookingIds[0] },
+    select: {
+      source: true,
+      startDate: true,
+      customerName: true,
+      customerEmail: true,
+      customerPhone: true,
+    },
+  });
+  if (!first) return;
+  const contact = {
+    name: first.customerName,
+    email: first.customerEmail,
+    phone: first.customerPhone,
+    source: first.source,
+    startDate: first.startDate,
+  };
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      await db.$transaction(async (tx) => {
+        const customerId = await findOrCreateCustomer(tx, contact);
+        await tx.booking.updateMany({
+          where: { id: { in: bookingIds }, customerId: null },
+          data: { customerId },
+        });
+      });
+      return;
+    } catch (error) {
+      // Someone created the same customer a moment ago: match again.
+      if (isUniqueViolation(error) && attempt < 2) continue;
+      throw error;
+    }
+  }
+}
+
 export type CustomerInput = {
   name: string;
   email: string;

@@ -20,6 +20,7 @@ import {
   type TripError,
 } from "@/server/availability";
 import { QUEUED_WRITE, bikeIsFree, lockBike } from "@/server/bike-lock";
+import { linkBookingsToOneCustomer } from "@/server/customers";
 import { isOverlapViolation, isUniqueViolation, withTransientRetry } from "@/server/db-errors";
 
 const HOUR_MS = 3_600_000;
@@ -61,7 +62,8 @@ export async function reserveBike(db: PrismaClient, input: ReserveInput) {
   const start = parseIsoDate(input.startDate);
   const end = parseIsoDate(input.endDate);
   if (!start || !end) return fail({ code: "INVALID_DATE" });
-  if (input.startDate < todayInSaigon(now)) return fail({ code: "START_IN_PAST" });
+  // Staff may record a walk-in that already started (entered late). Online: never.
+  if (online && input.startDate < todayInSaigon(now)) return fail({ code: "START_IN_PAST" });
 
   const model = await db.bikeModel.findUnique({ where: { id: input.modelId } });
   if (!model || !model.active) return fail({ code: "MODEL_NOT_FOUND" });
@@ -202,6 +204,47 @@ export async function reserveBike(db: PrismaClient, input: ReserveInput) {
   }
 
   return fail({ code: "NO_BIKE_AVAILABLE" });
+}
+
+export type GroupBike = Pick<ReserveInput, "modelId" | "bikeId" | "addOns">;
+
+/**
+ * One customer renting several bikes at the counter: one booking per bike,
+ * same dates, all linked to one customer so they show as one rental. All or
+ * nothing: if a bike can't be booked, the ones already made are removed.
+ * On failure, `index` is the bike (in the order given) that couldn't be booked.
+ */
+export async function reserveBikes(
+  db: PrismaClient,
+  input: Omit<ReserveInput, keyof GroupBike>,
+  bikes: GroupBike[],
+) {
+  const made: { id: string }[] = [];
+  for (const [index, bike] of bikes.entries()) {
+    const result = await reserveBike(db, { ...input, ...bike });
+    if (!result.ok) {
+      await removeNewBookings(
+        db,
+        made.map((b) => b.id),
+      );
+      return { ok: false as const, error: result.error, index };
+    }
+    made.push(result.booking);
+  }
+  await linkBookingsToOneCustomer(
+    db,
+    made.map((b) => b.id),
+  );
+  return { ok: true as const, bookingIds: made.map((b) => b.id) };
+}
+
+/** Undoes bookings made a moment ago in reserveBikes(): no payments or incidents yet. */
+async function removeNewBookings(db: PrismaClient, ids: string[]) {
+  if (ids.length === 0) return;
+  await db.$transaction([
+    db.bikeOccupancy.deleteMany({ where: { bookingId: { in: ids } } }),
+    db.booking.deleteMany({ where: { id: { in: ids } } }),
+  ]);
 }
 
 /**
