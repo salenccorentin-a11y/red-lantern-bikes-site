@@ -37,16 +37,6 @@ export const BIKE_CONTENT: Record<string, BikeContent> = {
     seoDescription:
       "Rent a Suzuki GD110cc from Ho Chi Minh City to Ha Noi by the day, week or month. Easy to ride, fuel-efficient and reliable. Helmet included.",
   },
-  "suzuki-en125": {
-    summary: "A comfortable little manual with a bit more pull.",
-    description:
-      "The EN125 adds a little more power and a roomier riding position to a simple, reliable manual. A sensible choice for one rider with a backpack heading out of the city.",
-    bestFor: ["Solo touring", "Mixed city and highway"],
-    licence: "IDP_OR_A1",
-    seoTitle: "Suzuki EN125 Rental Ho Chi Minh City | Red Lantern Bikes",
-    seoDescription:
-      "Rent a Suzuki EN125 classic street bike in Saigon by the day, week or month. Comfortable, reliable, and easy to ride. Great for city touring and day trips outside HCMC.",
-  },
   "honda-cb125": {
     summary: "Honda's light, easy-going naked bike.",
     description:
@@ -180,7 +170,7 @@ export function pageSlug(slug: string): string {
 //   sheets of Style Motorbikes (stylemotorbikes.com: Wave Alpha, GD110,
 //   XR150L, CB150X, Versys-X 300) and Tigit Motorbikes' fleet table
 //   (tigitmotorbikes.com/bookmotorbike: CRF150, Winner 150, WR155R).
-// - EN125, CB125, NVX125, NVX155, GSX-R150: no reliable source yet (other markets and
+// - CB125, NVX125, NVX155, GSX-R150: no reliable source yet (other markets and
 //   years disagree), so only the engine size and gearbox type.
 
 export type Gearbox =
@@ -227,7 +217,6 @@ export const BIKE_FACTS: Record<string, BikeFacts> = {
     brakes: { front: "drum", rear: "drum" },
     groundClearanceMm: 140,
   },
-  "suzuki-en125": { engineCc: 125, gearbox: { type: "manual" } },
   "honda-cb125": { engineCc: 125, gearbox: { type: "manual" } },
   "yamaha-nvx125": { engineCc: 125, gearbox: { type: "automatic" } },
   "yamaha-nvx155": { engineCc: 155, gearbox: { type: "automatic" } },

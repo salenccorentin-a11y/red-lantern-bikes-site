@@ -25,15 +25,6 @@ export const viContent: TranslatedContent = {
       seoDescription:
         "Thuê Suzuki GD110 ở TP. Hồ Chí Minh theo ngày, tuần hoặc tháng. Dễ đi, tiết kiệm và bền bỉ. Có sẵn mũ bảo hiểm.",
     },
-    "suzuki-en125": {
-      summary: "Một chiếc xe côn tay nhỏ, thoải mái, khỏe hơn một chút.",
-      description:
-        "EN125 mạnh hơn một chút và có tư thế ngồi rộng rãi hơn, trên nền một chiếc xe côn tay đơn giản, bền bỉ. Lựa chọn hợp lý cho người đi một mình với một chiếc ba lô.",
-      bestFor: ["Đi một mình", "Phố và đường trường"],
-      seoTitle: "Thuê Suzuki EN125 TP. Hồ Chí Minh | Red Lantern Bikes",
-      seoDescription:
-        "Thuê Suzuki EN125 ở Sài Gòn theo ngày, tuần hoặc tháng. Thoải mái, bền bỉ và dễ đi. Lý tưởng cho phố và những chuyến đi quanh TP. Hồ Chí Minh.",
-    },
     "honda-cb125": {
       summary: "Chiếc naked bike nhẹ, dễ chịu của Honda.",
       description:

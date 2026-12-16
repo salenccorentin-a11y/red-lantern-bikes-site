@@ -28,7 +28,6 @@ const OLD_PREFIXES = `${LANGS}|${KEPT_LANGS.map(([prefix]) => prefix).join("|")}
 export const PRODUCT_TO_BIKE: Record<string, string> = {
   "honda-wave-alpha-110cc-35": "/bikes/wave-alpha-110",
   "suzuki-gd110-38": "/bikes/suzuki-gd110",
-  "suzuki-en-125-13": "/bikes/suzuki-en125",
   "yamaha-nvx-125-155-12": "/bikes/yamaha-nvx125",
   "honda-winner-x-150cc-20": "/bikes/honda-winner-x-150",
   "suzuki-gsxr-r-150-22": "/bikes/suzuki-gsx-r150",
@@ -37,8 +36,12 @@ export const PRODUCT_TO_BIKE: Record<string, string> = {
   "yamaha-wr155r-40": "/bikes/yamaha-wr155r",
   "kawasaki-versys-x-300-37": "/bikes/kawasaki-versys-x300",
   // Not in the current fleet.
+  "suzuki-en-125-13": "/bikes",
   "yamaha-r15v3-19": "/bikes",
 };
+
+/** Bikes taken out of the fleet after launch (EN125: owner, 2026-12-16). */
+const REMOVED_BIKES = ["suzuki-en125"];
 
 /** Rules without the language prefix, most specific first. */
 function englishRules(): [string, string][] {
@@ -120,9 +123,18 @@ export function oldSiteRedirects(): Redirect[] {
     },
   );
 
+  // Bikes no longer in the fleet: their pages lead to the bike list.
+  const removedBikes: [string, string][] = REMOVED_BIKES.flatMap((slug) =>
+    (["en", "fr", "ko", "vi"] as Locale[]).map((lang): [string, string] => [
+      localize(lang, `/bikes/${slug}`),
+      localize(lang, "/bikes"),
+    ]),
+  );
+
   return [
     ...rules,
     ...removedTours,
+    ...removedBikes,
     ...withLang,
     ...blogCategories,
     ...keptLangs,

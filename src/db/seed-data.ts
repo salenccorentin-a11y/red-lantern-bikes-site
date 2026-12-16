@@ -31,6 +31,9 @@ export const BIKE_MODELS = [
     slug: "suzuki-en125",
     name: "Suzuki EN125",
     kind: "Manual",
+    // Out of the fleet (owner, 2026-12-16). Kept off sale, not deleted: past
+    // rentals, also the ones imported from Notion, still point to it.
+    active: false,
     units: 1,
     dailyRate: 300_000,
     weeklyRate: 280_000,

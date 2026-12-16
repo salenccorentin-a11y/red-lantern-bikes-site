@@ -25,6 +25,8 @@ The weekly and monthly columns are a price per day, not a total. Two more tiers 
 
 Total fleet: 26 bikes across 12 models.
 
+Since launch: the Suzuki EN125 left the fleet on 16 December 2026 (owner). Its model is kept off sale so past rentals keep their bike; its row above is history.
+
 ## One-way routes
 
 | Route | Bikes allowed | Minimum days | Days to return the bike by train |

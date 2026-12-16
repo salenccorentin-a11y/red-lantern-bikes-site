@@ -23,15 +23,6 @@ export const frContent: TranslatedContent = {
       seoDescription:
         "Louez une Suzuki GD110 à Hô Chi Minh-Ville, à la journée, à la semaine ou au mois. Facile, économe et fiable. Casque inclus.",
     },
-    "suzuki-en125": {
-      summary: "Une petite moto à vitesses confortable, avec un peu plus de reprise.",
-      description:
-        "L'EN125 ajoute un peu de puissance et une position plus spacieuse à une moto à vitesses simple et fiable. Un choix raisonnable pour partir seul avec un sac à dos.",
-      bestFor: ["Voyage en solo", "Ville et route"],
-      seoTitle: "Location Suzuki EN125 Hô Chi Minh-Ville | Red Lantern Bikes",
-      seoDescription:
-        "Louez une Suzuki EN125 à Saïgon, à la journée, à la semaine ou au mois. Confortable, fiable et facile. Idéale pour la ville et les excursions autour de Hô Chi Minh-Ville.",
-    },
     "honda-cb125": {
       summary: "Le roadster léger et facile à vivre de Honda.",
       description:

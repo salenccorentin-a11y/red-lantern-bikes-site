@@ -7,7 +7,7 @@ Motorbike rental and tour business in District 1, Ho Chi Minh City (redlanternbi
 Next.js with TypeScript, PostgreSQL through Prisma, deployed on Railway in the Singapore region from a GitHub repository. Transactional email through Resend. No Odoo.
 
 ## Fleet
-26 bikes across 12 models: Honda Wave Alpha 110cc, Suzuki GD110, Suzuki EN125, Honda CB125, Yamaha NVX125, Honda Winner X 150, Suzuki GSX-R150, Honda XR150, Honda CB150X, Honda CRF150, Yamaha WR155R, Kawasaki Versys X300. Every physical bike is its own record (plate, model, status, maintenance blocks).
+26 bikes across 12 models: Honda Wave Alpha 110cc, Suzuki GD110, Suzuki EN125, Honda CB125, Yamaha NVX125, Honda Winner X 150, Suzuki GSX-R150, Honda XR150, Honda CB150X, Honda CRF150, Yamaha WR155R, Kawasaki Versys X300. (The EN125 left the fleet on 16 December 2026: off sale, page redirected to /bikes; its photos elsewhere on the site stay.) Every physical bike is its own record (plate, model, status, maintenance blocks).
 
 Units, rates, the deposit and one-way fees are in `docs/pricing.md`. Its "Open questions" list is not decided yet: ask me about those before building the pricing logic, never guess.
 

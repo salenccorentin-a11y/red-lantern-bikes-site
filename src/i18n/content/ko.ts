@@ -24,15 +24,6 @@ export const koContent: TranslatedContent = {
       seoDescription:
         "호치민시에서 스즈키 GD110을 일·주·월 단위로 대여하세요. 쉽고 연비 좋고 믿을 수 있습니다. 헬멧 포함.",
     },
-    "suzuki-en125": {
-      summary: "조금 더 힘이 있는 편안한 소형 수동 오토바이.",
-      description:
-        "EN125는 심플하고 믿을 수 있는 수동 오토바이에 조금 더 힘과 여유로운 자세를 더했습니다. 배낭 하나 메고 도시를 떠나는 1인 여행자에게 합리적인 선택입니다.",
-      bestFor: ["1인 여행", "시내와 국도"],
-      seoTitle: "스즈키 EN125 렌탈 호치민시 | Red Lantern Bikes",
-      seoDescription:
-        "사이공에서 스즈키 EN125를 일·주·월 단위로 대여하세요. 편안하고 믿을 수 있으며 타기 쉽습니다. 시내 여행과 근교 당일치기에 좋습니다.",
-    },
     "honda-cb125": {
       summary: "혼다의 가볍고 편안한 네이키드 바이크.",
       description:
