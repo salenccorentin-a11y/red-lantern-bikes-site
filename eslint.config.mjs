@@ -22,6 +22,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The booking prototype is a reference sketch, not part of the app.
     "prototype/**",
+    // The customer Workshop is generated (src/seo/workshop.ts).
+    "public/workshop/**",
     // Prisma client generated in step 3.
     "src/generated/**",
     // Separate copies of the project made by other Claude sessions.

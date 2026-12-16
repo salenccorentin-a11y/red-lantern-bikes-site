@@ -6,3 +6,4 @@ src/generated
 prototype
 *.md
 .claude
+public/workshop

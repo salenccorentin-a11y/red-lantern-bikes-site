@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Red Lantern Workshop</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Your bike in 3D, what to check, what to do when something goes wrong, and what to tell the mechanic.">
+<meta property="og:title" content="Red Lantern Workshop">
+<meta property="og:description" content="Your bike in 3D, what to check, what to do when something goes wrong, and what to tell the mechanic.">
+<meta property="og:image" content="https://www.redlanternbikes.com/share/red-lantern-bikes.jpg">
+<meta name="theme-color" content="#0c2270">
+<link rel="manifest" href="/workshop/manifest.webmanifest">
+<link rel="icon" href="/workshop/icon-192.png">
+<link rel="apple-touch-icon" href="/workshop/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(/workshop/fonts/vietnamese-400.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(/workshop/fonts/latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-weight:500;font-display:swap;src:url(/workshop/fonts/vietnamese-500.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:500;font-display:swap;src:url(/workshop/fonts/latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(/workshop/fonts/vietnamese-600.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(/workshop/fonts/latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(/workshop/fonts/vietnamese-700.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(/workshop/fonts/latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-weight:800;font-display:swap;src:url(/workshop/fonts/vietnamese-800.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:800;font-display:swap;src:url(/workshop/fonts/latin-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --night:#0c2270; --blue:#1034a6; --line-night:#2f52c2; --red:#de2e0c; --red-deep:#b02207; --star:#ffcc00;
+  --bg:#f1f5f8; --card:#fff; --ink:#0f1c44; --soft:#4a6073; --rule:#cdd8e1; --field:#71879b; --act:#1034a6; --act-ink:#fff; --tint:#e4ebf8;
+  --stop:#b02207; --slow:#8a5a00; --ok:#256b42; --stage:#ffcc00; --stage-hi:#ffdd55;
+  --head:56px; --nav:0px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --bg:#0a1534; --card:#13224f; --ink:#eef3fa; --soft:#b4c4d3; --rule:#2c4080; --field:#8ba0c4; --act:#ffcc00; --act-ink:#0c2270; --tint:#1d3069;
+  --stop:#ff9d86; --slow:#ffd257; --ok:#8fd6ab; --stage:#e6b800; --stage-hi:#f5cf3d; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0a1534; --card:#13224f; --ink:#eef3fa; --soft:#b4c4d3; --rule:#2c4080; --field:#8ba0c4; --act:#ffcc00; --act-ink:#0c2270; --tint:#1d3069;
+  --stop:#ff9d86; --slow:#ffd257; --ok:#8fd6ab; --stage:#e6b800; --stage-hi:#f5cf3d; color-scheme:dark }
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0} ol,ul{list-style:none}
+button,input,textarea{font:inherit;color:inherit} button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+a{color:var(--act)} img{display:block;max-width:100%}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* header */
+header{position:sticky;top:0;z-index:30;background:var(--night);color:#fff;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.bar{height:var(--head);display:flex;align-items:center;gap:10px;max-width:1400px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;line-height:1.15;margin-right:auto;min-width:0;color:#fff;min-height:44px}
+.brand img{height:36px;width:auto;flex:none} .brand span{white-space:nowrap} @media(min-width:560px){.brand br{display:none}}
+.lang{display:flex;border:1px solid var(--line-night);border-radius:10px;overflow:hidden;flex:none}
+.lang button{min-width:40px;height:40px;text-align:center;font-weight:600;font-size:14px;color:#dfe7ee}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--night)}
+header :focus-visible{outline-color:var(--star)}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border-radius:10px;min-height:44px;padding:8px 16px;text-align:center}
+.go:hover{background:var(--red-deep)}
+.bar .go{font-size:15px;padding:0 14px;white-space:nowrap}
+
+/* choose the bike */
+.pick{max-width:1180px;margin:0 auto;padding:32px 16px 48px}
+.pick h1{font-size:clamp(28px,6vw,44px);line-height:1.12;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.pick>p{font-size:17px;color:var(--soft);max-width:56ch;margin:12px 0 24px}
+.bikes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.bikes a{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden;color:var(--ink);text-decoration:none;font-weight:600;line-height:1.3}
+.bikes a:hover{border-color:var(--act)}
+.bikes .ph{background:#fff;aspect-ratio:3/2;border-bottom:1px solid var(--rule)}
+.bikes img{width:100%;height:100%;object-fit:contain;min-height:0}
+.bikes span{padding:10px 12px 12px;font-size:15px}
+@media(min-width:700px){.bikes{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}}
+
+/* the bike */
+.app{display:block}
+.stage{position:sticky;top:calc(var(--head) + env(safe-area-inset-top));z-index:20;height:44vh;height:44svh;min-height:270px;background:radial-gradient(ellipse at 50% 40%,var(--stage-hi),var(--stage) 70%);overflow:hidden;color:#0c2270;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.stage .photo{position:absolute;inset:52px 12px 76px;display:grid;place-items:center} .stage .photo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;min-height:0}
+.stage .msg{position:absolute;left:12px;right:12px;bottom:14px;text-align:center;font-size:14px;font-weight:600}
+.stage.ready .photo,.stage.ready .msg{display:none}
+.top{position:absolute;left:12px;right:12px;top:10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;z-index:4;pointer-events:none}
+.top>*{pointer-events:auto}
+.name{font-weight:800;font-size:18px;line-height:1.2;letter-spacing:-.01em}
+.name button{display:block;font-size:14px;font-weight:600;letter-spacing:0;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:4px 0}
+.sw{display:flex;gap:2px}
+.sw button{width:44px;height:44px;display:grid;place-items:center}
+.sw i{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0c2270}
+.sw button[aria-pressed="true"] i{box-shadow:0 0 0 3px #0c2270}
+.ctl{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;justify-content:center;z-index:4}
+.ctl button{background:var(--night);color:#fff;border-radius:10px;min-height:44px;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.ctl button[aria-pressed="true"]{background:#fff;color:var(--night)}
+.stage :focus-visible{outline-color:#0c2270}
+.dot{position:absolute;left:-18px;top:-18px;width:36px;height:36px;display:grid;place-items:center;z-index:2}
+.dot::after{content:"";width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--night);transition:transform .15s}
+.dot:hover::after{transform:scale(1.3)}
+.pin{position:absolute;left:0;top:0;z-index:3;pointer-events:none;background:var(--night);color:#fff;font-weight:700;font-size:15px;padding:5px 12px;border-radius:8px;white-space:nowrap;margin:-34px 0 0;translate:-50% 0}
+
+@media(max-width:899px){
+  .app[data-v="fix"] .stage,.app[data-v="oil"] .stage{display:none}
+  .app[data-v="fix1"] .stage,.app[data-v="talk"] .stage{position:relative;top:0;z-index:1;height:38svh;min-height:250px}
+}
+
+/* tabs: bottom bar on a phone, top of the panel on a computer */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(5,1fr);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;font-size:13px;font-weight:600;letter-spacing:-.015em;color:var(--soft);line-height:1.2;text-align:center}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current="true"]{color:var(--act)}
+nav button[aria-current="true"] svg{stroke-width:2.4}
+.panel{padding:20px 16px calc(96px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto;scroll-margin-top:calc(var(--head) + 44svh)}
+@media(min-width:900px){
+  .app{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(400px,1fr);max-width:1600px;margin:0 auto}
+  .stage{height:calc(100vh - var(--head));min-height:420px}
+  .name{font-size:24px} .top{left:20px;right:20px;top:18px} .ctl{bottom:18px;gap:8px}
+  .stage .photo{inset:80px 40px 100px}
+  nav{position:sticky;top:var(--head);bottom:auto;border-top:0;border-bottom:1px solid var(--rule);background:var(--bg);padding:0 16px}
+  nav button{min-height:68px;font-size:14px}
+  nav button[aria-current="true"]{box-shadow:inset 0 -3px var(--act)}
+  .panel{padding:24px 28px 64px;max-width:none;margin:0}
+}
+
+/* panel content */
+h2{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;font-weight:700;margin:28px 0 10px}
+.lead{color:var(--soft);margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.facts div{background:var(--card);padding:10px 14px}
+.facts dt{font-size:14px;color:var(--soft)} .facts dd{font-weight:600}
+.facts div:last-child:nth-child(odd){grid-column:1/-1}
+.steps{counter-reset:s;display:grid;gap:10px}
+.steps li{counter-increment:s;position:relative;padding-left:38px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--tint);font-weight:700;font-size:14px;display:grid;place-items:center}
+.dots li{position:relative;padding-left:18px;margin-top:8px}
+.dots li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--soft)}
+details{border:1px solid var(--rule);border-radius:12px;background:var(--card);margin-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:52px;padding:13px 14px;list-style-position:inside}
+details>div{padding:0 14px 16px}
+.rows{border:1px solid var(--rule);border-radius:12px;background:var(--card);overflow:hidden}
+.rows>*+*{border-top:1px solid var(--rule)}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 14px;font-weight:600;line-height:1.35}
+.row:hover{background:var(--tint)} .row:focus-visible{outline-offset:-3px}
+.row small{margin-left:auto;font-size:14px;font-weight:400;color:var(--soft);text-align:right}
+.link{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--act);text-decoration:underline;text-underline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--act);color:var(--act);font-weight:700;text-align:center}
+.btn:hover{background:var(--tint)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px} .acts>*{flex:1 1 180px}
+.vi{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:20px;background:var(--night);color:#fff;border-radius:12px;padding:12px 16px;min-height:56px}
+.vi.msg{flex-direction:column;align-items:flex-start;gap:8px;margin-top:0;padding:16px;text-align:left} .vi b,.say b,.say span,#dv,#dt,.tr{white-space:pre-line} .tr{margin-top:10px} #dv.long{font-size:clamp(21px,6vw,28px);line-height:1.35;text-align:left}
+.vi b{font-size:19px;line-height:1.3} .vi span{font-size:14px;color:#dfe7ee;text-align:right}
+.sign+.sign{border-top:1px solid var(--rule);margin-top:12px;padding-top:12px}
+.sign b{display:block}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:28px;border-top:1px solid var(--rule);padding-top:10px}
+.pn button{font-weight:600;min-height:48px;color:var(--act);max-width:48%} .pn button:last-child{text-align:right;margin-left:auto}
+.lv{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin-top:10px}
+.lv::before,.row .m::before{content:"";width:14px;height:14px;flex:none;background:currentColor}
+.stop{color:var(--stop)} .slow{color:var(--slow)} .here{color:var(--ok)}
+.stop::before{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)} .slow::before{clip-path:polygon(50% 4%,100% 96%,0 96%)} .here::before{border-radius:50%}
+.row .m{display:grid;place-items:center;flex:none}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:14px 0 10px} .keys .lv{margin:0;font-weight:600}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px;margin-top:24px}
+.box h3{margin-top:0}
+label.f{display:block;font-weight:600;margin-top:14px}
+input[type=text],input[type=search],textarea{width:100%;min-height:48px;padding:10px 14px;margin-top:6px;border:1.5px solid var(--field);border-radius:10px;background:var(--card);font-size:16px}
+input::placeholder{color:var(--soft);opacity:1}
+textarea{min-height:128px;resize:vertical;line-height:1.5}
+.note{background:var(--tint);border-radius:10px;padding:12px 14px;margin-top:16px}
+.sos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sos a{display:block;text-align:center;border:1.5px solid var(--stop);border-radius:10px;padding:8px 4px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.3}
+.sos b{display:block;font-size:24px;color:var(--stop);line-height:1.2}
+.chk{display:grid;grid-template-columns:56px 1fr;align-items:start}
+.chk.on{background:var(--tint)}
+.chk input{appearance:none;width:30px;height:30px;margin:13px;border:2px solid var(--field);border-radius:8px;background:var(--card);cursor:pointer;display:grid;place-items:center}
+.chk input:checked{background:var(--ok);border-color:var(--ok)}
+.chk input:checked::after{content:"";width:8px;height:14px;border:solid var(--card);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.chk button.t{padding:12px 14px 12px 0;width:100%;min-height:56px} .chk b{display:block} .chk p{color:var(--soft)}
+.chk .link{margin:-6px 0 6px}
+.count{font-weight:700;margin:16px 0 10px;font-variant-numeric:tabular-nums}
+.big{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums} .big small{font-size:18px;font-weight:600;letter-spacing:0}
+.meter{height:12px;border-radius:6px;background:var(--tint);overflow:hidden;margin:12px 0 8px} .meter i{display:block;height:100%;background:var(--act);border-radius:6px} .meter.late i{background:var(--stop)}
+.two{display:grid;gap:0 14px} @media(min-width:480px){.two{grid-template-columns:1fr 1fr;align-items:end}}
+.say{display:block;width:100%;padding:12px 14px;min-height:56px} .say:hover{background:var(--tint)} .say b{display:block;font-size:17px;line-height:1.35} .say span{color:var(--soft)}
+footer{margin-top:40px;font-size:14px;color:var(--soft);display:grid;gap:6px}
+dialog{border:0;border-radius:18px;padding:28px 22px 22px;width:min(640px,calc(100vw - 24px));background:var(--star);color:#0c2270;text-align:center}
+dialog::backdrop{background:rgba(6,14,48,.78)}
+dialog p{font-size:clamp(34px,10vw,60px);line-height:1.2;font-weight:800;letter-spacing:-.015em;text-wrap:balance} dialog p.tr{font-size:17px;font-weight:500;letter-spacing:0;margin:18px 0 22px;line-height:1.45}
+dialog button{background:var(--night);color:#fff;font-weight:700;border-radius:10px;min-height:48px;padding:0 28px} dialog :focus-visible{outline-color:#0c2270}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(max-width:430px){.bar{gap:8px}.brand{gap:8px}.brand span{font-size:14px}.bar .go{padding:0 10px;font-size:14px}}
+@media(max-width:380px){.ctl button{padding:0 9px}.brand img{height:30px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <button class="brand" id="home" type="button"><img src="/workshop/lantern.webp" alt=""><span>Red Lantern <br>Workshop</span></button>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="0" lang="en" aria-label="English">EN</button><button type="button" data-l="1" lang="fr" aria-label="Français">FR</button></div>
+  <a class="go" id="wa" href="https://wa.me/84382681859" target="_blank" rel="noopener"></a>
+</div></header>
+
+<main class="pick" id="pick" hidden></main>
+
+<div class="app" id="app" hidden>
+  <section class="stage" id="stage">
+    <div class="top"><div class="name"><span id="bname"></span><button type="button" id="change"></button></div><div class="sw" id="sw" role="group"></div></div>
+    <div class="photo" id="photo"></div>
+    <p class="msg load" id="msg" role="status"></p>
+    <div class="ctl" id="ctl" hidden><button type="button" id="cL"></button><button type="button" id="cR"></button><button type="button" id="cE" aria-pressed="false"></button><button type="button" id="cX" aria-pressed="false"></button><button type="button" id="cH" hidden></button></div>
+  </section>
+  <div>
+    <nav id="nav"></nav>
+    <main class="panel" id="panel" tabindex="-1"></main>
+  </div>
+</div>
+<dialog id="dlg" aria-labelledby="dv"><p id="dv" lang="vi"></p><p class="tr" id="dt"></p><button type="button" id="dc"></button></dialog>
+
+<script src="/workshop/content.js?v=d2342b2ca6"></script>
+<script>
+"use strict";
+{
+const SITE=true; // build-site.mjs turns this on for redlanternbikes.com/workshop
+const $ = s=>document.querySelector(s), esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mem = {get(k){ try{ return localStorage.getItem("rlw-"+k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem("rlw-"+k,v); }catch(e){} }};
+const ICON = {bike:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9 10h6l3.5 6.5M9 10 7.5 7.5H5M15 10l-1.5-4H17M9 16.5h4L15 10"/>', check:'<path d="m4 12.5 5 5L20 6.5"/>', fix:'<path d="M12 3.5 21.5 20h-19zM12 10v4.5M12 17.3v.1"/>', oil:'<path d="M12 3.5c3 4 5.5 6.8 5.5 10.3a5.5 5.5 0 0 1-11 0C6.5 10.3 9 7.5 12 3.5z"/>', talk:'<path d="M4 5h16v11h-8l-4.5 4v-4H4zM8 9h8M8 12h5"/>'};
+let lang = 0, m = null, tab = "bike", part = null, fix = null, three = "wait", active = null, paint = 0, exp = false, xr = false;
+const form = {where:"", km:""};
+
+const L = (v,...a)=>{ if(typeof v==="function") v=v(m,...a); return v==null?null:typeof v==="string"?v:v[lang]; };
+const T = k=>esc(L(UI[k])), P = v=>esc(L(v)), list = a=>a.map(x=>L(x)).filter(x=>x!=null);
+const nf = n=>Math.round(n).toLocaleString(lang?"fr-FR":"en-GB"), num = s=>{ const d=String(s||"").replace(/[^\d]/g,""); return d?+d:null; };
+const wa = t=>`https://wa.me/${SHOP.wa}${t?"?text="+encodeURIComponent(t):""}`;
+const today = ()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const say = k=>{ const p=PHRASE[k]; return typeof p==="function"?p(m):p; };
+const pname = id=>L(PART[id].n), vname = id=>L(PART[id].vi);
+const ul = a=>`<ul class="dots">${list(a).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`, ol = a=>`<ol class="steps">${list(a).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+
+/* ── 3D, loaded after the page works ── */
+function load(){
+  const add = src=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+  add("/workshop/three.min.js").then(()=>add("/workshop/OrbitControls.js")).then(()=>add("/workshop/bike3d.js?v=d2342b2ca6")).then(()=>{
+    three="ready"; if(m) show3d(); }).catch(e=>{ console.warn("3D unavailable",e); no3d(); });
+}
+let started=false;
+function show3d(){
+  if(three!=="ready") return;
+  try{
+    if(!started){ Bike3D.init($("#stage"),{pick:id=>pick(id), label:pname, lost:no3d}); started=true; }
+    Bike3D.setBike(m, m.paints&&m.paints[paint]); $("#stage").classList.add("ready"); $("#ctl").hidden=false;
+    if(part) Bike3D.select(part);
+  }catch(e){ console.error(e); no3d(); }
+}
+function no3d(){ three="no"; $("#stage").classList.remove("ready"); document.querySelectorAll("#stage canvas,.dot,.pin").forEach(n=>n.remove()); $("#ctl").hidden=true; $("#msg").textContent=L(UI.no3d); }
+const has3d = ()=>three==="ready"&&started;
+function aim(id){ part=id; if(has3d()) Bike3D.select(id); ctl(); }
+function ctl(){
+  $("#cL").textContent=L(UI.left); $("#cR").textContent=L(UI.right); $("#cE").textContent=L(exp?UI.rebuild:UI.explode); $("#cX").textContent=L(xr?UI.cover:UI.inside); $("#cH").textContent=L(UI.reset);
+  $("#cE").setAttribute("aria-pressed",exp); $("#cX").setAttribute("aria-pressed",xr); $("#cH").hidden=!part; $("#sw").hidden=!!part; $("#cX").hidden=$("#cL").hidden=$("#cR").hidden=!!part;
+}
+
+/* ── moving around ── */
+function pick(id){ if(id){ tab="bike"; fix=null; } aim(id); draw(true); }
+function open(t){ tab=t; fix=null; active=null; if(part) aim(null); draw(true); }
+function toTop(){
+  const p=$("#panel"), wide=matchMedia("(min-width:900px)").matches;
+  const y=wide||tab==="fix"||tab==="oil"||tab==="talk"?0:p.getBoundingClientRect().top+scrollY-$("#stage").offsetHeight-$("header").offsetHeight;
+  window.scrollTo({top:Math.max(0,y),behavior:"auto"});
+}
+function route(){
+  const h=location.hash.replace("#","").toLowerCase().replace(/^nvx1(25|55)/,"nvx").split("-"), b=BIKES.find(x=>x.id===h[0]);
+  if(h[1]==="fr"||h[1]==="en"){ lang=h[1]==="fr"?1:0; mem.set("lang",lang); } if(b) mem.set("bike",b.id);
+  if(b!==m||!b){ m=b||null; part=fix=active=null; tab="bike"; exp=xr=false; form.where=form.km=""; paint=b?Math.min(+(mem.get("paint-"+b.id)||0),(b.paints||[0]).length-1):0; }
+  all(); window.scrollTo(0,0); if(m) show3d();
+}
+
+function all(){
+  document.documentElement.lang=lang?"fr":"en";
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.l===lang)));
+  $("#wa").textContent=L(UI.wa); $("#wa").href=wa(m?(lang?`Bonjour, je roule avec la ${m.name}.`:`Hi, I'm riding the ${m.name}.`):"");
+  $("#pick").hidden=!!m; $("#app").hidden=!m; if(!m) return picker();
+  $("#bname").textContent=m.name; $("#change").textContent=L(UI.change); $("#photo").innerHTML=`<img src="/workshop/bikes/${m.img}.webp" alt="${esc(m.name)}">`; $("#msg").textContent=L(three==="no"?UI.no3d:UI.load3d);
+  $("#sw").setAttribute("aria-label",L(UI.colour));
+  $("#sw").innerHTML=(m.paints||[]).map((c,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===paint}" aria-label="${T("colour")} ${i+1}"><i style="background:${c}"></i></button>`).join("");
+  $("#nav").innerHTML=Object.keys(UI.tabs).map(k=>`<button type="button" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${P(UI.tabs[k])}</button>`).join("");
+  $("#dc").textContent=L(UI.close); ctl(); if(has3d()) Bike3D.labels(); draw();
+}
+function picker(){
+  $("#pick").innerHTML=`<h1>${T("pickH")}</h1><p>${T("pickP")}</p><div class="bikes">${BIKES.map(b=>`<a href="#${b.id}"><div class="ph"><img src="/workshop/bikes/${b.img}.webp" alt="" loading="lazy"></div><span>${esc(b.name)}</span></a>`).join("")}</div>`;
+}
+function draw(top){
+  document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.t===tab))); $("#app").dataset.v=tab+(tab==="fix"&&fix?"1":"");
+  $("#panel").innerHTML=({bike:part?sheet:bike, check, fix:fix?problem:problems, oil, talk})[tab]();
+  if(tab==="oil") gauge(); if(tab==="fix"&&fix) message(); if(tab==="fix"&&!fix) filter("");
+  if(top) toTop();
+}
+const foot = ()=>`<footer><p>${T("foot")} · WhatsApp ${SHOP.show}</p><p>${T("approx")}</p></footer>`;
+
+/* ── your bike ── */
+function bike(){
+  const f=UI.f, B={disc:["disc","disque"],drum:["drum","tambour"]}, r=[[f.engine,`${m.cc} cc`],[f.gear,L(GEAR[m.gear])]];
+  if(m.tank) r.push([f.tank,`${lang?String(m.tank).replace(".",","):m.tank} L`]);
+  if(m.range) r.push([f.range,`${lang?"environ":"about"} ${m.range} km`]);
+  if(m.oil||m.motul) r.push([UI.oilQ,m.motul?"Motul 7100":`${lang?String(m.oil).replace(".",","):m.oil} L`]);
+  r.push([f.oil,`${lang?"tous les":"every"} ${nf(oilKm(m))} km`],[f.brakes,(m.fb===m.rb?(lang?`${B[m.fb][1]} avant et arrière`:`${B[m.fb][0]} front and rear`):(lang?`${B[m.fb][1]} avant, ${B[m.rb][1]} arrière`:`${B[m.fb][0]} front, ${B[m.rb][0]} rear`))+(m.abs?", ABS":"")]);
+  const cap=s=>s[0].toUpperCase()+s.slice(1);
+  return `<h2>${esc(m.name)}</h2><p class="lead">${three==="no"?"":T("hint")}</p><div style="height:14px"></div>
+  <dl class="facts">${r.map(([a,b])=>`<div><dt>${P(a)}</dt><dd>${esc(cap(b))}</dd></div>`).join("")}</dl>
+  <details><summary>${T("startH")}</summary><div>${ol(START[m.gear])}</div></details>
+  <details><summary>${T("gearsH")}</summary><div>${ol(GEARS[m.gear](m))}</div></details>
+  ${keep()}<h2 style="margin-top:32px">${T("partsH")}</h2>
+  ${[1,2,3].map(g=>`<h3>${T("g"+g)}</h3><div class="rows">${PART_ORDER.filter(i=>PART[i].g===g).map(i=>`<button type="button" class="row" data-part="${i}">${esc(pname(i))}<small lang="vi">${esc(vname(i))}</small></button>`).join("")}</div>`).join("")}${foot()}`;
+}
+/* keep the guide on the phone: website only */
+let ask=null, offline=false;
+function keep(){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent), standalone=navigator.standalone||matchMedia("(display-mode:standalone)").matches;
+  if(!SITE||standalone||!(ask||ios||/Android/.test(navigator.userAgent))) return "";
+  return `<div class="box"><h3 style="margin-bottom:6px">${T("keepH")}</h3><p>${T(offline?"keepOff":"keepP")}</p>${ask?`<div class="acts"><button type="button" class="btn" id="add">${T("keepGo")}</button></div>`:`<p style="margin-top:8px">${T(ios?"keepIos":"keepAnd")}</p>`}</div>`;
+}
+if(SITE){
+  const again=()=>{ if(m&&tab==="bike"&&!part) draw(); };
+  addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ask=e; again(); });
+  addEventListener("appinstalled",()=>{ ask=null; again(); });
+  if(navigator.serviceWorker) navigator.serviceWorker.register("/workshop/sw.js",{scope:"/workshop"}).then(()=>navigator.serviceWorker.ready).then(()=>{ offline=true; again(); }).catch(e=>console.warn("No offline copy",e));
+}
+function sheet(){
+  const p=PART[part], i=PART_ORDER.indexOf(part), n=PART_ORDER.length, a=PART_ORDER[(i+n-1)%n], b=PART_ORDER[(i+1)%n];
+  const signs=p.s.map(s=>typeof s==="function"?s(m):s).filter(Boolean);
+  return `<button type="button" class="link" data-part="">${T("back")}</button><h2>${esc(pname(part))}</h2>
+  <h3 style="margin-top:14px">${T("does")}</h3>${list(p.w).map(x=>`<p style="margin-top:6px">${esc(x)}</p>`).join("")}
+  <h3>${T("care")}</h3>${ul(p.c)}
+  <h3>${T("signs")}</h3><div class="box" style="margin-top:0">${signs.map(([s,d])=>`<div class="sign"><b>${P(s)}</b>${P(d)}</div>`).join("")}</div>
+  <button type="button" class="vi" data-word="${part}"><b lang="vi">${esc(vname(part))}</b><span>${T("showVi")}</span></button>
+  <div class="pn"><button type="button" data-part="${a}">${T("prev")}<br>${esc(pname(a))}</button><button type="button" data-part="${b}">${T("next")}<br>${esc(pname(b))}</button></div>${foot()}`;
+}
+
+/* ── morning check ── */
+const ckey = ()=>`check-${m.id}-${today()}`, ticks = ()=>(mem.get(ckey())||"").split(",").filter(Boolean);
+function check(){
+  const items=CHECK.filter(c=>!c.when||c.when(m)), t=ticks(), n=items.filter(c=>t.includes(c.id)).length;
+  return `<h2>${T("checkH")}</h2><p class="lead">${T("checkP")}</p>
+  <p class="count" role="status">${n===items.length?T("checkDone"):`${n} ${T("of")} ${items.length} ${T("done")}`}</p>
+  <div class="rows">${items.map(c=>`<div class="chk${active===c.id?" on":""}"><input type="checkbox" data-tick="${c.id}" aria-label="${P(c.t)}"${t.includes(c.id)?" checked":""}><div><button type="button" class="t" data-look="${c.id}"><b>${P(c.t)}</b><p>${P(c.d)}</p></button>${active===c.id&&c.fix?`<button type="button" class="link" data-fix="${c.fix}">${T("checkBad")}</button>`:""}</div></div>`).join("")}</div>
+  <h3>${T("habitsH")}</h3>${HABITS.map(([h,d])=>`<p style="margin-top:10px"><b>${P(h)}.</b> ${P(d)}</p>`).join("")}${foot()}`;
+}
+
+/* ── problems ── */
+const fixes = ()=>FIX.filter(f=>!f.when||f.when(m)), flat = s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe");
+function sos(){ return `<div class="box"><h3 style="margin-bottom:0">${T("sosH")}</h3><div class="sos">${UI.sos.map(([n,e,f])=>`<a href="tel:${n}"><b>${n}</b>${lang?f:e}</a>`).join("")}</div></div>`; }
+function problems(){
+  return `<h2>${T("fixH")}</h2><p class="lead">${T("fixP")}</p>
+  <label class="sr" for="q">${T("search")}</label><input type="search" id="q" placeholder="${T("search")}" style="margin-top:14px" autocomplete="off">
+  <div class="keys">${["stop","slow","here"].map(k=>`<span class="lv ${k}">${P(UI.lv[k])}</span>`).join("")}</div>
+  <div class="rows" id="fl"></div>${sos()}
+  <details style="margin-top:24px"><summary>${T("insH")}</summary><div><p>${T("insOpt")}</p><h3 style="margin-top:16px">${T("covH")}</h3>${ul(UI.cov)}<h3 style="margin-top:20px">${T("notH")}</h3>${ul(UI.not)}<p style="margin-top:16px">${T("insCond")}</p><p style="margin-top:12px">${T("insNo")}</p></div></details>${foot()}`;
+}
+function filter(q){
+  const w=flat(q).split(/\s+/).filter(Boolean), r=fixes().filter(f=>{ const h=flat([f.t,f.tag].flat().join(" ")); return w.every(x=>h.includes(x)); });
+  $("#fl").innerHTML=r.map(f=>`<button type="button" class="row" data-fix="${f.id}"><span class="m ${f.lv}"></span><span>${P(f.t)}</span><span class="sr">${P(UI.lv[f.lv])}</span></button>`).join("")||`<p style="padding:14px">${T("none")}</p>`;
+}
+function problem(){
+  const f=FIX.find(x=>x.id===fix), ca=list(f.ca), ph=f.ph&&say(f.ph);
+  return `<button type="button" class="link" data-fix="">${T("backFix")}</button><h2>${P(f.t)}</h2><p class="lv ${f.lv}">${P(UI.lv[f.lv])}</p>
+  <h3>${T("now")}</h3>${ol(f.do)}${f.note?`<p class="note">${P(f.note)}</p>`:""}
+  ${f.id==="fall"?sos():""}
+  <div class="box"><h3>${T("msgH")}</h3><p>${T("msgP")}</p>
+   <div class="two"><label class="f">${T("where")}<input type="text" id="mw" value="${esc(form.where)}" placeholder="${T("whereP")}" autocomplete="off"></label><label class="f">${T("km")}<input type="text" inputmode="numeric" id="mk" value="${esc(form.km)}" autocomplete="off"></label></div>
+   <label class="sr" for="mt">${T("copy")}</label><textarea id="mt" style="margin-top:14px"></textarea>
+   <div class="acts"><a class="go" id="ms" target="_blank" rel="noopener" href="#">${T("send")}</a><button type="button" class="btn" id="mc">${T("copy")}</button></div></div>
+  ${ph?`<button type="button" class="vi" data-say="${f.ph}"><b lang="vi">${esc(ph[0])}</b><span>${T("showVi")}</span></button>`:""}
+  ${ca.length?`<h3>${T("cause")}</h3>${ul(f.ca)}`:""}
+  <button type="button" class="link" style="margin-top:14px" data-part="${f.part}">${T("seePart")}</button>${foot()}`;
+}
+function message(){
+  const f=FIX.find(x=>x.id===fix), k=num(form.km), w=form.where.trim();
+  $("#mt").value=(lang?[`Bonjour, j'ai un souci avec la ${m.name}.`,`Problème : ${f.t[1]}`,`Où : ${w||"je partage ma position"}`,k!=null?`Compteur : ${nf(k)} km`:""]:[`Hi, I need help with the ${m.name}.`,`Problem: ${f.t[0]}`,`Where: ${w||"I'm sharing my location"}`,k!=null?`Odometer: ${nf(k)} km`:""]).filter(Boolean).join("\n");
+  $("#ms").href=wa($("#mt").value);
+}
+
+/* ── oil ── */
+const okm = ()=>({last:num(mem.get("last-"+m.id)), now:num(mem.get("now-"+m.id))});
+function oil(){
+  const o=okm();
+  return `<h2>${T("oilH")}</h2><p class="lead">${T("oilP")}</p>
+  <div class="box" style="margin-top:16px"><div id="gg" role="status"></div><div class="two"><label class="f">${T("oilLast")}<input type="text" inputmode="numeric" id="ol" value="${o.last??""}" autocomplete="off"></label><label class="f">${T("oilNow")}<input type="text" inputmode="numeric" id="on" value="${o.now??""}" autocomplete="off"></label></div>
+  <p class="lead" style="margin-top:12px">${T("oilAsk")}</p></div>
+  <h3>${T("oilHow")}</h3>${ol(UI.oilSteps)}<p class="note">${T("oilIns")}</p>
+  <h3>${T("oilShow")}</h3><button type="button" class="vi msg" data-say="oil"><b lang="vi">${esc(say("oil")[0])}</b><span>${T("showVi")}</span></button><p class="lead tr">${esc(say("oil")[1+lang])}</p>
+  <button type="button" class="vi" style="margin-top:10px" data-say="photo"><b lang="vi">${PHRASE.photo[0]}</b><span>${T("showVi")}</span></button>
+  <div class="acts"><a class="go" id="os" target="_blank" rel="noopener" href="#">${T("send")}</a><button type="button" class="btn" id="od">${T("oilSave")}</button></div>${foot()}`;
+}
+function gauge(saved){
+  const o=okm(), e=oilKm(m), g=$("#gg"); let h;
+  if(o.last==null||o.now==null) h=`<p>${T("oilEmpty")}</p>`;
+  else if(o.now<o.last) h=`<p>${T("oilBad")}</p>`;
+  else { const used=o.now-o.last, left=e-used; h=`<p class="big">${nf(Math.abs(left))} <small>${left<0?T("oilOver"):T("oilLeft")}</small></p><div class="meter${left<0?" late":""}"><i style="width:${Math.min(100,used/e*100)}%"></i></div><p>${T("oilAt")} <b>${nf(o.last+e)} km</b></p>`; }
+  g.innerHTML=h+(saved?`<p style="margin-top:8px"><b>${T("oilSaved")}</b></p>`:""); $("#od").disabled=o.now==null; $("#od").style.opacity=o.now==null?.5:1;
+  $("#os").href=wa(`${L(UI.oilMsg)} ${m.name}${o.now!=null?(lang?` à ${nf(o.now)} km`:` at ${nf(o.now)} km`):""}.`);
+}
+
+/* ── mechanic ── */
+function talk(){
+  return `<h2>${T("talkH")}</h2><p class="lead">${T("talkP")}</p><div class="rows" style="margin-top:14px">${TALK.filter(k=>k!=="chain"||hasChain(m)).map(k=>`<button type="button" class="say" data-say="${k}"><b lang="vi">${esc(say(k)[0])}</b><span>${esc(say(k)[1+lang])}</span></button>`).join("")}</div>
+  <h3>${T("wordsH")}</h3><p class="lead" style="margin:0 0 12px">${T("wordsP")}</p><div class="rows">${PART_ORDER.map(i=>`<button type="button" class="row" data-word="${i}"><span lang="vi">${esc(vname(i))}</span><small>${esc(pname(i))}</small></button>`).join("")}</div>${foot()}`;
+}
+function big(vi,tr){ $("#dv").textContent=vi; $("#dv").classList.toggle("long",vi.length>60); $("#dt").textContent=tr; $("#dlg").showModal(); }
+
+/* ── events ── */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,a"); if(!b) return; const d=b.dataset;
+  if(d.l!=null){ lang=+d.l; mem.set("lang",lang); if(m&&/-(fr|en)$/.test(location.hash)) history.replaceState(null,"","#"+m.id); all(); }
+  else if(d.t) open(d.t);
+  else if(d.part!=null) pick(d.part||null);
+  else if(d.fix!=null){ fix=d.fix||null; tab="fix"; active=null; aim(fix?FIX.find(f=>f.id===fix).part:null); draw(true); }
+  else if(d.look){ const c=CHECK.find(x=>x.id===d.look); active=c.id; aim(c.part); draw(); const n=$(`[data-look="${c.id}"]`); n&&n.focus({preventScroll:true}); }
+  else if(d.say) big(say(d.say)[0],say(d.say)[1+lang]);
+  else if(d.word){ if(tab==="talk") aim(d.word); big(vname(d.word),pname(d.word)); }
+  else if(d.p!=null){ paint=+d.p; mem.set("paint-"+m.id,paint); document.querySelectorAll("#sw button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); show3d(); }
+  else if(b.id==="home"||b.id==="change"){ if(m) location.hash=""; }
+  else if(b.id==="dc") $("#dlg").close();
+  else if(b.id==="add"&&ask){ ask.prompt(); ask=null; b.disabled=true; }
+  else if(b.id==="cL") Bike3D.view("left"); else if(b.id==="cR") Bike3D.view("right");
+  else if(b.id==="cE"){ exp=!exp; Bike3D.explode(exp); ctl(); }
+  else if(b.id==="cX"){ xr=!xr; Bike3D.xray(xr); ctl(); }
+  else if(b.id==="cH"){ if(tab==="bike") pick(null); else { active=null; aim(null); if(tab==="check") draw(); } }
+  else if(b.id==="mc"){ const t=$("#mt"), note=k=>{ b.textContent=L(UI[k]); setTimeout(()=>{ if(b.isConnected) b.textContent=L(UI.copy); },2500); };
+    (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>note("copied")).catch(()=>{ t.focus(); t.select(); note("copyNo"); }); }
+  else if(b.id==="od"){ const o=okm(); if(o.now!=null){ mem.set("last-"+m.id,o.now); $("#ol").value=o.now; gauge(true); } }
+});
+document.addEventListener("change",e=>{ const id=e.target.dataset.tick; if(!id) return; const t=ticks().filter(x=>x!==id); if(e.target.checked) t.push(id); mem.set(ckey(),t.join(",")); active=id; aim(CHECK.find(c=>c.id===id).part); draw(); const n=$(`[data-tick="${id}"]`); n&&n.focus({preventScroll:true}); });
+document.addEventListener("input",e=>{ const i=e.target.id, v=e.target.value;
+  if(i==="q") filter(v); else if(i==="mw"){ form.where=v; message(); } else if(i==="mk"){ form.km=v; message(); } else if(i==="mt") $("#ms").href=wa(v);
+  else if(i==="ol"){ mem.set("last-"+m.id,num(v)??""); gauge(); } else if(i==="on"){ mem.set("now-"+m.id,num(v)??""); gauge(); } });
+$("#dlg").addEventListener("click",e=>{ if(e.target===$("#dlg")) $("#dlg").close(); });
+window.addEventListener("hashchange",route);
+
+const saved=mem.get("lang"); lang=saved!=null?+saved:/^fr/i.test(navigator.language||"")?1:0;
+if(!location.hash&&BIKES.some(b=>b.id===mem.get("bike"))) history.replaceState(null,"","#"+mem.get("bike")); // back to your own bike
+route(); load();
+}
+</script>
+</body>
+</html>

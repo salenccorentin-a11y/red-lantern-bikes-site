@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { oldSiteRedirects } from "./src/seo/redirects";
 import { securityHeaders } from "./src/seo/security-headers";
+import { workshopHeaders, workshopRewrites } from "./src/seo/workshop";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -28,7 +29,11 @@ const nextConfig: NextConfig = {
   },
   // HSTS, nosniff, referrer, frame and permissions rules (src/seo/security-headers.ts).
   async headers() {
-    return securityHeaders();
+    return [...securityHeaders(), ...workshopHeaders()];
+  },
+  // The customer Workshop, a plain page in public/workshop (src/seo/workshop.ts).
+  async rewrites() {
+    return workshopRewrites();
   },
 };
 
