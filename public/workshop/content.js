@@ -47,7 +47,7 @@ const UI = {
  showVi:["Show the mechanic","Montrer au mécanicien"], prev:["Previous","Précédent"], next:["Next","Suivant"],
  checkH:["Two minutes before you ride","Deux minutes avant de partir"],
  checkP:["Tap a check and the bike shows you where to look. The ticks clear every morning.","Touche une vérification et la moto te montre où regarder. Les coches s'effacent chaque matin."],
- checkSee:["See it on the bike","Voir sur la moto"],
+ checkSee:["See it on the bike","Voir sur la moto"], checkBack:["Back to the checks","Retour aux vérifications"],
  checkDone:["All checked. Have a good ride.","Tout est vérifié. Bonne route."], checkBad:["Something isn't right","Quelque chose ne va pas"],
  of:["of","sur"], done:["checked today","vérifiés aujourd'hui"],
  fixH:["What's happening?","Que se passe-t-il ?"], fixP:["Pick the closest one. You'll get what to do now, and a message ready to send us.","Choisis ce qui s'en rapproche le plus. Tu sauras quoi faire, avec un message prêt à nous envoyer."],

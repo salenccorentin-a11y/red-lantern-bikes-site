@@ -91,9 +91,6 @@ header :focus-visible{outline-color:var(--star)}
 .ctl button{background:var(--night);color:#fff;border-radius:10px;min-height:44px;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap}
 .ctl button[aria-pressed="true"]{background:#fff;color:var(--night)}
 .stage :focus-visible{outline-color:#0c2270}
-.dot{position:absolute;left:-18px;top:-18px;width:36px;height:36px;display:grid;place-items:center;z-index:2}
-.dot::after{content:"";width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--night);transition:transform .15s}
-.dot:hover::after{transform:scale(1.3)}
 .pin{position:absolute;left:0;top:0;z-index:3;pointer-events:none;background:var(--night);color:#fff;font-weight:700;font-size:15px;padding:5px 12px;border-radius:8px;white-space:nowrap;margin:-34px 0 0;translate:-50% 0}
 
 @media(max-width:899px){
@@ -175,7 +172,8 @@ textarea{min-height:128px;resize:vertical;line-height:1.5}
 .chk input:checked::after{content:"";width:8px;height:14px;border:solid var(--card);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
 .chk button.t{padding:12px 14px 12px 0;width:100%;min-height:56px} .chk b{display:block} .chk p{color:var(--soft)}
 .chk .more{display:flex;flex-wrap:wrap;gap:0 18px;margin:-6px 0 6px}
-#parts{margin-top:32px;scroll-margin-top:calc(var(--head) + 16px)} @media(min-width:900px){.chk .see{display:none} #parts{scroll-margin-top:calc(var(--head) + 88px)}}
+.tip{min-height:44px;margin-bottom:8px;display:flex;align-items:center} .tip .lead{margin:0} .tip .link,.tip.on .lead{display:none} .tip.on .link{display:inline-flex}
+#parts{margin-top:32px;scroll-margin-top:calc(var(--head) + 16px)} @media(min-width:900px){.chk .see,.tip.on .link{display:none} .tip.on .lead{display:block} #parts{scroll-margin-top:calc(var(--head) + 88px)}}
 .count{font-weight:700;margin:16px 0 10px;font-variant-numeric:tabular-nums}
 .big{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums} .big small{font-size:18px;font-weight:600;letter-spacing:0}
 .meter{height:12px;border-radius:6px;background:var(--tint);overflow:hidden;margin:12px 0 8px} .meter i{display:block;height:100%;background:var(--act);border-radius:6px} .meter.late i{background:var(--stop)}
@@ -214,7 +212,7 @@ dialog button{background:var(--night);color:#fff;font-weight:700;border-radius:1
 </div>
 <dialog id="dlg" aria-labelledby="dv"><p id="dv" lang="vi"></p><p class="tr" id="dt"></p><button type="button" id="dc"></button></dialog>
 
-<script src="/workshop/content.js?v=d789096ced"></script>
+<script src="/workshop/content.js?v=59974c9c5e"></script>
 <script>
 "use strict";
 {
@@ -237,7 +235,7 @@ const ul = a=>`<ul class="dots">${list(a).map(x=>`<li>${esc(x)}</li>`).join("")}
 /* ── 3D, loaded after the page works ── */
 function load(){
   const add = src=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
-  add("/workshop/three.min.js").then(()=>add("/workshop/OrbitControls.js")).then(()=>add("/workshop/bike3d.js?v=d789096ced")).then(()=>{
+  add("/workshop/three.min.js").then(()=>add("/workshop/OrbitControls.js")).then(()=>add("/workshop/bike3d.js?v=59974c9c5e")).then(()=>{
     three="ready"; if(m) show3d(); }).catch(e=>{ console.warn("3D unavailable",e); no3d(); });
 }
 let started=false;
@@ -249,7 +247,7 @@ function show3d(){
     if(part) Bike3D.select(part);
   }catch(e){ console.error(e); no3d(); }
 }
-function no3d(){ three="no"; $("#stage").classList.remove("ready"); document.querySelectorAll("#stage canvas,.dot,.pin").forEach(n=>n.remove()); $("#ctl").hidden=true; $("#msg").textContent=L(UI.no3d); }
+function no3d(){ three="no"; $("#stage").classList.remove("ready"); document.querySelectorAll("#stage canvas,.pin").forEach(n=>n.remove()); $("#ctl").hidden=true; $("#msg").textContent=L(UI.no3d); }
 const has3d = ()=>three==="ready"&&started;
 function aim(id){ part=id; if(has3d()) Bike3D.select(id); ctl(); }
 function ctl(){
@@ -300,12 +298,13 @@ function bike(){
   r.push([f.oil,`${lang?"tous les":"every"} ${nf(oilKm(m))} km`],[f.brakes,(m.fb===m.rb?(lang?`${B[m.fb][1]} avant et arrière`:`${B[m.fb][0]} front and rear`):(lang?`${B[m.fb][1]} avant, ${B[m.rb][1]} arrière`:`${B[m.fb][0]} front, ${B[m.rb][0]} rear`))+(m.abs?", ABS":"")]);
   const cap=s=>s[0].toUpperCase()+s.slice(1);
   const more=(k,t,x)=>`<details data-k="${k}"${opened.has(k)?" open":""}><summary>${T(t)}</summary><div>${x}</div></details>`;
-  return `${three==="no"?"":`<p class="lead" style="margin:0 0 18px">${T("hint")}</p>`}${check()}
-  <h2 style="margin:32px 0 14px">${esc(m.name)}</h2>
+  return `${three==="no"?"":`<div class="tip${active?" on":""}"><p class="lead">${T("hint")}</p><button type="button" class="link" data-back>${T("checkBack")}</button></div>`}
+  <h2 style="margin:0 0 14px">${esc(m.name)}</h2>
   <dl class="facts">${r.map(([a,b])=>`<div><dt>${P(a)}</dt><dd>${esc(cap(b))}</dd></div>`).join("")}</dl>
   ${more("start","startH",ol(START[m.gear]))}${more("gears","gearsH",ol(GEARS[m.gear](m)))}${more("habits","habitsH",HABITS.map(([a,d])=>`<p style="margin-top:10px"><b>${P(a)}.</b> ${P(d)}</p>`).join(""))}
   ${keep()}<h2 id="parts">${T("partsH")}</h2>
-  ${[1,2,3].map(g=>`<h3>${T("g"+g)}</h3><div class="rows">${PART_ORDER.filter(i=>PART[i].g===g).map(i=>`<button type="button" class="row" data-part="${i}">${esc(pname(i))}<small lang="vi">${esc(vname(i))}</small></button>`).join("")}</div>`).join("")}${foot()}`;
+  ${[1,2,3].map(g=>`<h3>${T("g"+g)}</h3><div class="rows">${PART_ORDER.filter(i=>PART[i].g===g).map(i=>`<button type="button" class="row" data-part="${i}">${esc(pname(i))}<small lang="vi">${esc(vname(i))}</small></button>`).join("")}</div>`).join("")}
+  <div style="margin-top:36px">${check()}</div>${foot()}`;
 }
 /* keep the guide on the phone: website only */
 let ask=null, offline=false;
@@ -331,7 +330,7 @@ function sheet(){
   <div class="pn"><button type="button" data-part="${a}">${T("prev")}<br>${esc(pname(a))}</button><button type="button" data-part="${b}">${T("next")}<br>${esc(pname(b))}</button></div>${foot()}`;
 }
 
-/* ── morning check, first thing on the bike's page ── */
+/* ── morning check, at the end of the bike's page ── */
 const ckey = ()=>`check-${m.id}-${today()}`, ticks = ()=>(mem.get(ckey())||"").split(",").filter(Boolean);
 function check(){
   const items=CHECK.filter(c=>!c.when||c.when(m)), t=ticks(), n=items.filter(c=>t.includes(c.id)).length;
@@ -408,6 +407,7 @@ document.addEventListener("click",e=>{
   else if(d.t) open(d.t);
   else if(d.part!=null){ pick(d.part||null); if(!d.part) $("#parts").scrollIntoView({behavior:"instant"}); }
   else if(d.see!=null) toTop("auto");
+  else if(d.back!=null) $(".chk.on").scrollIntoView({block:"center",behavior:"auto"});
   else if(d.fix!=null){ fix=d.fix||null; tab="fix"; active=null; aim(fix?FIX.find(f=>f.id===fix).part:null); draw(true); }
   else if(d.look){ const c=CHECK.find(x=>x.id===d.look); active=c.id; aim(c.part); draw(); const n=$(`[data-look="${c.id}"]`); n&&n.focus({preventScroll:true}); }
   else if(d.say) big(say(d.say)[0],say(d.say)[1+lang]);

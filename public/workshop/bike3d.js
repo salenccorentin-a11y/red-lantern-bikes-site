@@ -662,9 +662,8 @@ function build(model, paint){
 
 /* ───────────── Scene, camera and touch ───────────── */
 const SIDE = {drive:-1,ignition:-1,electrics:-1,clutch:-1,frame:-1,exhaust:1,brakes:1,oil:1,engine:1,cooling:1,controls:1};
-const DOTS = ["controls","brakes","fuel","lights","wheels","oil","drive","exhaust","body"];
 let el, cv, R, scene, cam, ctl, bike=null, model=null, meshes=[], cur=null, xray=false, ex=0, exT=0, goal=null, raf=0, last=0, cb={}, pin;
-const dots={}, ray=new THREE.Raycaster(), tmp=V(0,0,0);
+const ray=new THREE.Raycaster(), tmp=V(0,0,0);
 const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 /* a small bright room, only used for reflections */
@@ -686,7 +685,6 @@ function init(stage, opts){
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.ShadowMaterial({color:0x3a2400,opacity:0.34})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
   ctl=new THREE.OrbitControls(cam,cv); ctl.enableDamping=!reduce; ctl.dampingFactor=0.12; ctl.enablePan=false; ctl.minPolarAngle=0.25; ctl.maxPolarAngle=1.62; ctl.minDistance=0.55; ctl.maxDistance=9; ctl.addEventListener("change",kick);
   pin=document.createElement("div"); pin.className="pin"; pin.hidden=true; el.appendChild(pin);
-  DOTS.forEach(id=>{ const b=document.createElement("button"); b.type="button"; b.className="dot"; b.hidden=true; b.addEventListener("click",()=>cb.pick&&cb.pick(id)); el.appendChild(b); dots[id]=b; });
   let down=null;
   cv.addEventListener("pointerdown",e=>{ down={x:e.clientX,y:e.clientY,id:e.pointerId}; goal=null; });
   cv.addEventListener("pointerup",e=>{ if(!down||down.id!==e.pointerId) return; const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(mv>7) return; const id=hit(e); if(id) cb.pick&&cb.pick(id===cur?null:id); else if(cur) cb.pick&&cb.pick(null); });
@@ -733,16 +731,13 @@ function setBike(m,paint){
   bike.root.traverse(o=>{ if(o.isMesh){ o.userData.base.color=o.material.color.clone(); o.castShadow=true; meshes.push(o); } });
   scene.add(bike.root); if(!same){ ex=exT=0; xray=false; cur=null; } place(); look(); if(!same) home(true); labels();
 }
-function labels(){ if(!el||!cb.label) return; DOTS.forEach(id=>{ const t=cb.label(id); dots[id].setAttribute("aria-label",t); dots[id].title=t; }); if(cur) pin.textContent=cb.label(cur); kick(); }
+function labels(){ if(!el||!cb.label) return; if(cur) pin.textContent=cb.label(cur); kick(); }
 function select(id,fly){ if(!bike) return; const was=cur; cur=id&&bike.parts[id]?id:null; look(); if(cur){ pin.textContent=cb.label?cb.label(cur):cur; if(fly!==false) focus(cur); } else if(was&&fly!==false) home(); }
 function explode(on){ if(!bike) return; exT=on?1:0; if(reduce){ ex=exT; place(); } cur?focus(cur):home(false,cam.position.clone().sub(ctl.target)); kick(); }
 function setXray(on){ xray=on; if(bike) look(); }
 function view(s){ if(bike) home(false,V(s==="left"?-0.02:0.02,0.12,s==="left"?-1:1)); }
 function overlay(){
-  const w=el.clientWidth,h=el.clientHeight, cz=cam.position.z-ctl.target.z;
-  const put=(n,p)=>{ tmp.copy(p).project(cam); const ok=tmp.z<1&&Math.abs(tmp.x)<0.98&&Math.abs(tmp.y)<0.98; if(ok) n.style.transform=`translate(${((tmp.x+1)/2*w).toFixed(1)}px,${((1-tmp.y)/2*h).toFixed(1)}px)`; return ok; };
-  const show=!cur&&exT===0&&ex<0.02;
-  DOTS.forEach(id=>{ const a=bike.anchor[id], far=a&&Math.abs(a.z)>0.05&&a.z*cz<-0.02; dots[id].hidden=!(show&&a&&!far&&put(dots[id],a)); });
+  const w=el.clientWidth,h=el.clientHeight;
   if(cur){ const b=bounds(cur), c=b.getCenter(V(0,0,0)); c.y=b.max.y; pin.hidden=false; tmp.copy(c).project(cam); const half=pin.offsetWidth/2+8, px=Math.min(w-half,Math.max(half,(tmp.x+1)/2*w)), top=px-half<200?112:48; pin.style.transform=`translate(${px.toFixed(1)}px,${Math.min(h-70,Math.max(top,(1-tmp.y)/2*h-8)).toFixed(1)}px)`; } else pin.hidden=true;
 }
 function kick(){ if(!raf){ last=performance.now(); raf=requestAnimationFrame(frame); } }
