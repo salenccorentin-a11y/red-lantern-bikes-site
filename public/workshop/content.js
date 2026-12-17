@@ -13,7 +13,7 @@ const BIKES = [
  {id:"wave",   name:"Honda Wave Alpha",     img:"wave-alpha-110",       cc:110, gear:"semi",   speeds:4, tank:3.7, range:150, carb:true,  kick:true,  tube:true,  liquid:false, fb:"drum", rb:"drum", paints:["#c4161c","#17191c"], oil:1},
  {id:"cb150x", name:"Honda CB150X",         img:"honda-cb150x",         cc:150, gear:"manual", speeds:6, tank:12,  range:300, carb:false, kick:false, tube:false, liquid:true,  fb:"disc", rb:"disc", motul:true, oil:1},
  {id:"winner", name:"Honda Winner X 150",   img:"honda-winner-x-150",   cc:150, gear:"manual", speeds:6, tank:4.5, carb:false, kick:null,  tube:false, liquid:true,  fb:"disc", rb:"disc", under:true, paints:["#c4161c","#1d55b8"], oil:1},
- {id:"gsx",    name:"Suzuki GSX-R150",      img:"suzuki-gsx-r150",      cc:150, gear:"manual", carb:false, kick:null,  tube:false, liquid:true,  fb:"disc", rb:"disc", oil:1},
+ {id:"gsx",    name:"Suzuki GSX-R150",      img:"suzuki-gsx-r150",      cc:150, gear:"manual", carb:false, kick:null,  tube:false, liquid:true,  fb:"disc", rb:"disc", oil:1.3},
  {id:"crf150", name:"Honda CRF150",         img:"honda-crf150",         cc:150, gear:"manual", speeds:5, tank:7.2, carb:null,  kick:null,  tube:true,  liquid:false, fb:"disc", rb:"disc", oil:1},
  {id:"wr155",  name:"Yamaha WR155R",        img:"yamaha-wr155r",        cc:155, gear:"manual", speeds:6, tank:8.1, carb:false, kick:null,  tube:true,  liquid:true,  fb:"disc", rb:"disc", oil:1},
  {id:"versys", name:"Kawasaki Versys X300", img:"kawasaki-versys-x300", cc:300, gear:"manual", speeds:6, tank:17,  range:300, carb:false, kick:false, tube:null,  liquid:true,  fb:"disc", rb:"disc", abs:true, motul:true, oil:2.2},
@@ -67,7 +67,7 @@ const UI = {
  oilHow:["At the oil change","Pendant la vidange"],
  oilSteps:[["Stop at any repair shop with a \"Sửa xe\" sign. You pay the mechanic for the oil change.","Arrête-toi dans n'importe quel garage avec un panneau « Sửa xe ». Tu paies la vidange au mécanicien."],
   ["Show the mechanic the message below. It says everything in Vietnamese.","Montre le message ci-dessous au mécanicien. Tout y est, en vietnamien."],
-  m=>m.motul?[`Your engine takes ${litres(m,0)} of Motul 7100. Don't let the mechanic use another oil.`,`Ton moteur prend ${litres(m,1)} de Motul 7100. Ne laisse pas le mécanicien mettre une autre huile.`]:m.oil===1.1?["Your engine takes 1.1 litres: a 1-litre bottle plus 1 \"xị\" (100 ml). The extra 100 ml can be a different oil.","Ton moteur prend 1,1 litre : un bidon d'1 litre plus 1 « xị » (100 ml). Les 100 ml en plus peuvent être d'une autre huile."]:["Your engine takes 1 litre.","Ton moteur prend 1 litre."],
+  m=>m.motul?[`Your engine takes ${litres(m,0)} of Motul 7100. Don't let the mechanic use another oil.`,`Ton moteur prend ${litres(m,1)} de Motul 7100. Ne laisse pas le mécanicien mettre une autre huile.`]:m.oil===1.1?["Your engine takes 1.1 litres: a 1-litre bottle plus 1 \"xị\" (100 ml). The extra 100 ml can be a different oil.","Ton moteur prend 1,1 litre : un bidon d'1 litre plus 1 « xị » (100 ml). Les 100 ml en plus peuvent être d'une autre huile."]:[`Your engine takes ${litres(m,0)}.`,`Ton moteur prend ${litres(m,1)}.`],
   m=>hasChain(m)?["Have the chain done too: tightened if it's loose, then cleaned and oiled.","Fais aussi faire la chaîne : retendue si elle est détendue, puis nettoyée et graissée."]:null,
   ["Take a photo of the mechanic changing the oil.","Prends une photo du mécanicien pendant la vidange."],["Take a photo of the odometer with every digit readable.","Prends une photo du compteur avec tous les chiffres lisibles."],["Send both photos to us on WhatsApp.","Envoie-nous les deux photos sur WhatsApp."]],
  oilIns:["If you took the insurance, it only covers you when every oil change has these two photos.","Si tu as pris l'assurance, elle ne te couvre que si chaque vidange a ces deux photos."],
@@ -281,7 +281,7 @@ const PHRASE = {
  oil:m=>{
   const c=hasChain(m), t=m.motul?[`Làm ơn thay dùm tôi ${String(m.oil).replace(".",",")} lít nhớt, chỉ dùng nhớt Motul 7100.`,`Please change the oil: ${litres(m,0)}, Motul 7100 only.`,`Une vidange, s'il vous plaît : ${litres(m,1)}, uniquement de la Motul 7100.`]
    :m.oil===1.1?["Làm ơn thay dùm tôi 1 lít nhớt và đổ thêm 1 xị nhớt nữa (1 xị nhớt khác cũng được, không cần giống nhớt 1 lít lúc đầu).","Please change the oil: 1 litre, plus 1 xị (100 ml) more. The extra can be a different oil from the first litre.","Une vidange, s'il vous plaît : 1 litre, plus 1 xị (100 ml). Le supplément peut être une autre huile que le premier litre."]
-   :["Làm ơn thay dùm tôi 1 lít nhớt.","Please change the oil: 1 litre.","Une vidange, s'il vous plaît : 1 litre."];
+   :[`Làm ơn thay dùm tôi ${String(m.oil).replace(".",",")} lít nhớt.`,`Please change the oil: ${litres(m,0)}.`,`Une vidange, s'il vous plaît : ${litres(m,1)}.`];
   const k=["Tăng sên nếu bị chùng, vệ sinh sên và thêm nhớt vào sên giúp em.","Please tighten the chain if it's loose, clean it and oil it.","Retendez la chaîne si elle est détendue, nettoyez-la et graissez-la."], z=["Cảm ơn anh.","Thank you.","Merci."];
   return [0,1,2].map(i=>[t[i],c?k[i]:null,z[i]].filter(Boolean).join("\n"));
  },

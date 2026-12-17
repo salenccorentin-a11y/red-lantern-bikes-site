@@ -212,7 +212,7 @@ dialog button{background:var(--night);color:#fff;font-weight:700;border-radius:1
 </div>
 <dialog id="dlg" aria-labelledby="dv"><p id="dv" lang="vi"></p><p class="tr" id="dt"></p><button type="button" id="dc"></button></dialog>
 
-<script src="/workshop/content.js?v=af042709cf"></script>
+<script src="/workshop/content.js?v=8e4652ca7e"></script>
 <script>
 "use strict";
 {
@@ -235,7 +235,7 @@ const ul = a=>`<ul class="dots">${list(a).map(x=>`<li>${esc(x)}</li>`).join("")}
 /* ── 3D, loaded after the page works ── */
 function load(){
   const add = src=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
-  add("/workshop/three.min.js").then(()=>add("/workshop/OrbitControls.js")).then(()=>add("/workshop/bike3d.js?v=af042709cf")).then(()=>{
+  add("/workshop/three.min.js").then(()=>add("/workshop/OrbitControls.js")).then(()=>add("/workshop/bike3d.js?v=8e4652ca7e")).then(()=>{
     three="ready"; if(m) show3d(); }).catch(e=>{ console.warn("3D unavailable",e); no3d(); });
 }
 let started=false;
