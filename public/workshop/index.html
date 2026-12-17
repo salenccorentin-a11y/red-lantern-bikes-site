@@ -212,7 +212,7 @@ dialog button{background:var(--night);color:#fff;font-weight:700;border-radius:1
 </div>
 <dialog id="dlg" aria-labelledby="dv"><p id="dv" lang="vi"></p><p class="tr" id="dt"></p><button type="button" id="dc"></button></dialog>
 
-<script src="/workshop/content.js?v=d2342b2ca6"></script>
+<script src="/workshop/content.js?v=af042709cf"></script>
 <script>
 "use strict";
 {
@@ -235,7 +235,7 @@ const ul = a=>`<ul class="dots">${list(a).map(x=>`<li>${esc(x)}</li>`).join("")}
 /* ── 3D, loaded after the page works ── */
 function load(){
   const add = src=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
-  add("/workshop/three.min.js").then(()=>add("/workshop/OrbitControls.js")).then(()=>add("/workshop/bike3d.js?v=d2342b2ca6")).then(()=>{
+  add("/workshop/three.min.js").then(()=>add("/workshop/OrbitControls.js")).then(()=>add("/workshop/bike3d.js?v=af042709cf")).then(()=>{
     three="ready"; if(m) show3d(); }).catch(e=>{ console.warn("3D unavailable",e); no3d(); });
 }
 let started=false;
@@ -297,7 +297,7 @@ function bike(){
   const f=UI.f, B={disc:["disc","disque"],drum:["drum","tambour"]}, r=[[f.engine,`${m.cc} cc`],[f.gear,L(GEAR[m.gear])]];
   if(m.tank) r.push([f.tank,`${lang?String(m.tank).replace(".",","):m.tank} L`]);
   if(m.range) r.push([f.range,`${lang?"environ":"about"} ${m.range} km`]);
-  if(m.oil||m.motul) r.push([UI.oilQ,m.motul?"Motul 7100":`${lang?String(m.oil).replace(".",","):m.oil} L`]);
+  r.push([UI.oilQ,`${lang?String(m.oil).replace(".",","):m.oil} L${m.motul?", Motul 7100":""}`]);
   r.push([f.oil,`${lang?"tous les":"every"} ${nf(oilKm(m))} km`],[f.brakes,(m.fb===m.rb?(lang?`${B[m.fb][1]} avant et arrière`:`${B[m.fb][0]} front and rear`):(lang?`${B[m.fb][1]} avant, ${B[m.rb][1]} arrière`:`${B[m.fb][0]} front, ${B[m.rb][0]} rear`))+(m.abs?", ABS":"")]);
   const cap=s=>s[0].toUpperCase()+s.slice(1);
   return `<h2>${esc(m.name)}</h2><p class="lead">${three==="no"?"":T("hint")}</p><div style="height:14px"></div>

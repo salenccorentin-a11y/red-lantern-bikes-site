@@ -6,23 +6,24 @@
 
 const SHOP = {wa:"84382681859", show:"+84 382 681 859"};
 
-/* oil: litres at an oil change (owner, 2026-12-16); none on the Motul bikes until the owner confirms the amount */
+/* oil: litres at an oil change (owner, 2026-12-17); motul: Motul 7100 only, every 2,500 km */
 /* gear: manual | semi | auto · carb/kick/tube: true, false, or null when not confirmed */
 const BIKES = [
  {id:"xr150",  name:"Honda XR150",          img:"honda-xr150",          cc:150, gear:"manual", speeds:5, tank:12,  range:300, carb:true,  kick:true,  tube:true,  liquid:false, fb:"disc", rb:"drum", paints:["#15171a","#c4161c"], oil:1.1},
  {id:"wave",   name:"Honda Wave Alpha",     img:"wave-alpha-110",       cc:110, gear:"semi",   speeds:4, tank:3.7, range:150, carb:true,  kick:true,  tube:true,  liquid:false, fb:"drum", rb:"drum", paints:["#c4161c","#17191c"], oil:1},
- {id:"cb150x", name:"Honda CB150X",         img:"honda-cb150x",         cc:150, gear:"manual", speeds:6, tank:12,  range:300, carb:false, kick:false, tube:false, liquid:true,  fb:"disc", rb:"disc", motul:true},
+ {id:"cb150x", name:"Honda CB150X",         img:"honda-cb150x",         cc:150, gear:"manual", speeds:6, tank:12,  range:300, carb:false, kick:false, tube:false, liquid:true,  fb:"disc", rb:"disc", motul:true, oil:1},
  {id:"winner", name:"Honda Winner X 150",   img:"honda-winner-x-150",   cc:150, gear:"manual", speeds:6, tank:4.5, carb:false, kick:null,  tube:false, liquid:true,  fb:"disc", rb:"disc", under:true, paints:["#c4161c","#1d55b8"], oil:1},
- {id:"gsx",    name:"Suzuki GSX-R150",      img:"suzuki-gsx-r150",      cc:150, gear:"manual", carb:false, kick:null,  tube:false, liquid:true,  fb:"disc", rb:"disc", oil:1.1},
- {id:"crf150", name:"Honda CRF150",         img:"honda-crf150",         cc:150, gear:"manual", speeds:5, tank:7.2, carb:null,  kick:null,  tube:true,  liquid:false, fb:"disc", rb:"disc", oil:1.1},
- {id:"wr155",  name:"Yamaha WR155R",        img:"yamaha-wr155r",        cc:155, gear:"manual", speeds:6, tank:8.1, carb:false, kick:null,  tube:true,  liquid:true,  fb:"disc", rb:"disc", oil:1.1},
- {id:"versys", name:"Kawasaki Versys X300", img:"kawasaki-versys-x300", cc:300, gear:"manual", speeds:6, tank:17,  range:300, carb:false, kick:false, tube:null,  liquid:true,  fb:"disc", rb:"disc", abs:true, motul:true},
+ {id:"gsx",    name:"Suzuki GSX-R150",      img:"suzuki-gsx-r150",      cc:150, gear:"manual", carb:false, kick:null,  tube:false, liquid:true,  fb:"disc", rb:"disc", oil:1},
+ {id:"crf150", name:"Honda CRF150",         img:"honda-crf150",         cc:150, gear:"manual", speeds:5, tank:7.2, carb:null,  kick:null,  tube:true,  liquid:false, fb:"disc", rb:"disc", oil:1},
+ {id:"wr155",  name:"Yamaha WR155R",        img:"yamaha-wr155r",        cc:155, gear:"manual", speeds:6, tank:8.1, carb:false, kick:null,  tube:true,  liquid:true,  fb:"disc", rb:"disc", oil:1},
+ {id:"versys", name:"Kawasaki Versys X300", img:"kawasaki-versys-x300", cc:300, gear:"manual", speeds:6, tank:17,  range:300, carb:false, kick:false, tube:null,  liquid:true,  fb:"disc", rb:"disc", abs:true, motul:true, oil:2.2},
  {id:"gd110",  name:"Suzuki GD110",         img:"suzuki-gd110",         cc:110, gear:"manual", speeds:4, tank:9.2, range:300, carb:null,  kick:null,  tube:true,  liquid:false, fb:"drum", rb:"drum", askGears:true, oil:1},
- {id:"cb125",  name:"Honda CB125",          img:"honda-cb125",          cc:125, gear:"manual", carb:null,  kick:null,  tube:null,  liquid:false, fb:"disc", rb:"drum", oil:1.1},
+ {id:"cb125",  name:"Honda CB125",          img:"honda-cb125",          cc:125, gear:"manual", carb:null,  kick:null,  tube:null,  liquid:false, fb:"disc", rb:"drum", oil:1},
  {id:"vision", name:"Honda Vision 110",     img:"honda-vision-110cc",   cc:110, gear:"auto",   carb:false, kick:null,  tube:false, liquid:false, fb:"disc", rb:"drum", under:true, oil:1},
  {id:"nvx",    name:"Yamaha NVX125/155",    img:"yamaha-nvx125",        cc:"125/155", gear:"auto", carb:false, kick:null,  tube:false, liquid:true,  fb:"disc", rb:"drum", tunnel:true, paints:["#a8141f","#26282b"], oil:1}
 ];
 const oilKm = m => m.motul ? 2500 : 800;
+const litres = (m,l) => `${l?String(m.oil).replace(".",","):m.oil} litre${m.oil>=(l?2:1.1)?"s":""}`;
 const isAuto = m => m.gear==="auto", hasChain = m => m.gear!=="auto";
 
 /* ───────────── Interface words ───────────── */
@@ -66,7 +67,7 @@ const UI = {
  oilHow:["At the oil change","Pendant la vidange"],
  oilSteps:[["Stop at any repair shop with a \"Sửa xe\" sign. You pay the mechanic for the oil change.","Arrête-toi dans n'importe quel garage avec un panneau « Sửa xe ». Tu paies la vidange au mécanicien."],
   ["Show the mechanic the message below. It says everything in Vietnamese.","Montre le message ci-dessous au mécanicien. Tout y est, en vietnamien."],
-  m=>m.motul?["Use Motul 7100 only. Ask us on WhatsApp how much this bike takes before the mechanic pours it.","Uniquement de la Motul 7100. Demande-nous sur WhatsApp la quantité pour cette moto avant que le mécanicien la verse."]:m.oil===1.1?["Your engine takes 1.1 litres: a 1-litre bottle plus 1 \"xị\" (100 ml). The extra 100 ml can be a different oil.","Ton moteur prend 1,1 litre : un bidon d'1 litre plus 1 « xị » (100 ml). Les 100 ml en plus peuvent être d'une autre huile."]:["Your engine takes 1 litre.","Ton moteur prend 1 litre."],
+  m=>m.motul?[`Your engine takes ${litres(m,0)} of Motul 7100. Don't let the mechanic use another oil.`,`Ton moteur prend ${litres(m,1)} de Motul 7100. Ne laisse pas le mécanicien mettre une autre huile.`]:m.oil===1.1?["Your engine takes 1.1 litres: a 1-litre bottle plus 1 \"xị\" (100 ml). The extra 100 ml can be a different oil.","Ton moteur prend 1,1 litre : un bidon d'1 litre plus 1 « xị » (100 ml). Les 100 ml en plus peuvent être d'une autre huile."]:["Your engine takes 1 litre.","Ton moteur prend 1 litre."],
   m=>hasChain(m)?["Have the chain done too: tightened if it's loose, then cleaned and oiled.","Fais aussi faire la chaîne : retendue si elle est détendue, puis nettoyée et graissée."]:null,
   ["Take a photo of the mechanic changing the oil.","Prends une photo du mécanicien pendant la vidange."],["Take a photo of the odometer with every digit readable.","Prends une photo du compteur avec tous les chiffres lisibles."],["Send both photos to us on WhatsApp.","Envoie-nous les deux photos sur WhatsApp."]],
  oilIns:["If you took the insurance, it only covers you when every oil change has these two photos.","Si tu as pris l'assurance, elle ne te couvre que si chaque vidange a ces deux photos."],
@@ -153,7 +154,7 @@ const PART = {
   s:[[["The bike feels heavy or wanders","La moto est lourde ou flotte"],["Check for a soft tyre first.","Regarde d'abord si un pneu est mou."]],[["You can see threads or a bulge","On voit des fils ou une bosse"],["Stop riding on it and send us a photo.","Ne roule plus dessus et envoie-nous une photo."]]]},
  oil:{g:2, vi:"Nhớt máy", n:["Engine oil","Huile moteur"],
   w:[["Oil keeps the metal inside the engine from rubbing and carries the heat away. These engines hold very little of it, so it wears out fast on long, hot days.","L'huile empêche les pièces du moteur de frotter et évacue la chaleur. Ces moteurs en contiennent très peu, donc elle s'use vite pendant les longues journées chaudes."]],
-  c:[m=>m.motul?["Change it every 2,500 km, with Motul 7100 only.","Fais la vidange tous les 2 500 km, uniquement avec de la Motul 7100."]:["Change it every 800 km.","Fais la vidange tous les 800 km."],["Every morning, look under the engine: no drips and no wet, oily patches.","Chaque matin, regarde sous le moteur : pas de gouttes, pas de traces d'huile."],m=>m.oil?[`Your engine takes ${m.oil} litre${m.oil>1?"s":""}${m.id==="xr150"?" of 10W-30 (JASO MA)":""}.`,`Ton moteur prend ${String(m.oil).replace(".",",")} litre${m.id==="xr150"?" de 10W-30 (JASO MA)":""}.`]:null,m=>m.motul?null:["Ask for motorcycle oil. Car oil makes the clutch slip on most bikes.","Demande de l'huile pour moto. L'huile pour voiture fait patiner l'embrayage sur la plupart des motos."]],
+  c:[m=>m.motul?["Change it every 2,500 km, with Motul 7100 only.","Fais la vidange tous les 2 500 km, uniquement avec de la Motul 7100."]:["Change it every 800 km.","Fais la vidange tous les 800 km."],["Every morning, look under the engine: no drips and no wet, oily patches.","Chaque matin, regarde sous le moteur : pas de gouttes, pas de traces d'huile."],m=>[`Your engine takes ${litres(m,0)}${m.motul?" of Motul 7100":m.id==="xr150"?" of 10W-30 (JASO MA)":""}.`,`Ton moteur prend ${litres(m,1)}${m.motul?" de Motul 7100":m.id==="xr150"?" de 10W-30 (JASO MA)":""}.`],m=>m.motul?null:["Ask for motorcycle oil. Car oil makes the clutch slip on most bikes.","Demande de l'huile pour moto. L'huile pour voiture fait patiner l'embrayage sur la plupart des motos."]],
   s:[[["Fresh oil under the bike","De l'huile fraîche sous la moto"],["Don't start it. Send us a photo of the drip and of the engine.","Ne la démarre pas. Envoie-nous une photo de la fuite et du moteur."]],[["The oil looks milky","L'huile est laiteuse"],["There's water in it. Switch off and message us.","Il y a de l'eau dedans. Coupe le moteur et écris-nous."]]]},
  drive:{g:2, vi:m=>isAuto(m)?"Dây curoa":"Sên (xích)", n:m=>isAuto(m)?["Drive belt","Courroie"]:["Chain","Chaîne"],
   w:[m=>isAuto(m)?["A rubber belt in the case on the left links the engine to the back wheel and changes the ratio by itself. There's nothing for you to adjust.","Une courroie en caoutchouc, dans le carter de gauche, relie le moteur à la roue arrière et change le rapport toute seule. Tu n'as rien à régler."]:["It carries the engine's power to the back wheel. Dust and rain dry it out, and a dry chain stretches.","Elle transmet la force du moteur à la roue arrière. La poussière et la pluie la sèchent, et une chaîne sèche se détend."], m=>m.id==="wave"?["On the Wave it sits inside a closed case, so you hear a loose chain before you see it.","Sur la Wave, elle est dans un carter fermé : une chaîne détendue s'entend avant de se voir."]:null],
@@ -278,7 +279,7 @@ const FIX = [
 const PHRASE = {
  /* 1.1 L: the owner's own message (2026-12-16), abbreviations written out, chain line extended */
  oil:m=>{
-  const c=hasChain(m), t=m.motul?["Làm ơn thay nhớt dùm tôi, chỉ dùng nhớt Motul 7100.","Please change the oil, with Motul 7100 only.","Une vidange, s'il vous plaît, uniquement avec de la Motul 7100."]
+  const c=hasChain(m), t=m.motul?[`Làm ơn thay dùm tôi ${String(m.oil).replace(".",",")} lít nhớt, chỉ dùng nhớt Motul 7100.`,`Please change the oil: ${litres(m,0)}, Motul 7100 only.`,`Une vidange, s'il vous plaît : ${litres(m,1)}, uniquement de la Motul 7100.`]
    :m.oil===1.1?["Làm ơn thay dùm tôi 1 lít nhớt và đổ thêm 1 xị nhớt nữa (1 xị nhớt khác cũng được, không cần giống nhớt 1 lít lúc đầu).","Please change the oil: 1 litre, plus 1 xị (100 ml) more. The extra can be a different oil from the first litre.","Une vidange, s'il vous plaît : 1 litre, plus 1 xị (100 ml). Le supplément peut être une autre huile que le premier litre."]
    :["Làm ơn thay dùm tôi 1 lít nhớt.","Please change the oil: 1 litre.","Une vidange, s'il vous plaît : 1 litre."];
   const k=["Tăng sên nếu bị chùng, vệ sinh sên và thêm nhớt vào sên giúp em.","Please tighten the chain if it's loose, clean it and oil it.","Retendez la chaîne si elle est détendue, nettoyez-la et graissez-la."], z=["Cảm ơn anh.","Thank you.","Merci."];

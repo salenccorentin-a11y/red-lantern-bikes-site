@@ -96,7 +96,7 @@ export const GUIDES: Guide[] = [
 <dt lang="vi">Tăng sên nếu bị chùng, vệ sinh sên và thêm nhớt vào sên giúp tôi.</dt><dd>Please tighten the chain if it's loose, clean it and oil it.</dd>
 </dl>
 <p>On a long trip you'll need this more than any other sentence. We ask our riders to change the oil every 800 km, and every 2,500 km on the Honda CB150X and the Kawasaki Versys, which run on Motul 7100. Oil is cheap in Vietnam, and fresh oil is safer for the engine when you ride every day.</p>
-<p>How much oil to pour depends on the bike, so ask your rental shop before you leave. Have the chain done at the same stop. Scooters don't have one, so skip the second sentence if you ride a Vision or an NVX.</p>
+<p>How much oil to pour depends on the bike. On ours it's 1 litre, except the Honda XR150 (1.1 litres) and the Kawasaki Versys (2.2 litres). On another shop's bike, ask before you leave. Have the chain done at the same stop. Scooters don't have one, so skip the second sentence if you ride a Vision or an NVX.</p>
 <h2 id="fall">After a fall or a flooded road</h2>
 <dl class="say">
 <dt lang="vi">Xe bị ngã. Kiểm tra giúp tôi.</dt><dd>The bike fell over. Please check it.</dd>
