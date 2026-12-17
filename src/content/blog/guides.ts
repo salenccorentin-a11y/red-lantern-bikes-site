@@ -31,6 +31,103 @@ const guide = (g: Omit<Guide, "blogSlug" | "path" | "category">): Guide => ({
 
 export const GUIDES: Guide[] = [
   guide({
+    postSlug: "what-to-say-to-a-mechanic-in-vietnam",
+    title: "What to Say to a Mechanic in Vietnam",
+    subtitle: null,
+    date: "2026-12-17",
+    metaTitle: "What to Say to a Mechanic in Vietnam | Red Lantern Bikes",
+    metaDescription:
+      "Vietnamese sentences to show a motorbike mechanic: flat tyre, oil change, weak brakes, a bike that won't start. Plus how to find a repair shop on the road.",
+    cover: "/photos/covers/mechanic-street.webp",
+    trip: { href: "/bikes", label: "Choose your bike" },
+    html: `<p class="lead">There's a motorbike mechanic in nearly every town in Vietnam, and most of them can get you going again. The harder part is explaining what's wrong. Open this page, find your problem, and show the Vietnamese sentence on your screen.</p>
+<div class="answer">
+<p><strong>The short answer</strong></p>
+<ul>
+<li>Look for a sign saying "sửa xe" (motorbike repairs) or "vá xe" (tyre repairs)</li>
+<li>Show the sentence on your phone, then point at the problem</li>
+<li>Ask the price before the work starts: "Bao nhiêu tiền?"</li>
+<li>If you're renting, message the shop before anyone works on the bike</li>
+</ul>
+</div>
+<ul class="chips">
+<li><a href="#tyre">Flat tyre</a></li>
+<li><a href="#start">Won't start</a></li>
+<li><a href="#engine">Engine</a></li>
+<li><a href="#brakes">Brakes</a></li>
+<li><a href="#oil">Oil change</a></li>
+<li><a href="#fall">After a fall</a></li>
+<li><a href="#price">Price</a></li>
+</ul>
+<h2 id="find">Finding a repair shop</h2>
+<p>In towns there's one every few hundred metres, and most villages have one too. Some are a proper garage. Others are a man with a toolbox and an air hose on the pavement, like the one in the photo at the top.</p>
+<figure>
+<img src="/photos/repair-shop-night.webp" alt="Two men working on a Yamaha at night outside a repair shop with a sửa chữa sign" width="1200" height="767" loading="lazy" decoding="async">
+<figcaption>"Sửa chữa" on the sign means repairs. This one was still working after dark.</figcaption>
+</figure>
+<h2 id="tyre">You have a flat tyre</h2>
+<dl class="say">
+<dt lang="vi">Vá xe giúp tôi.</dt><dd>Please fix my flat tyre.</dd>
+</dl>
+<p>A puncture is fixed in a few minutes. If you can, push the bike there instead of riding it flat: that ruins the tyre and the wheel.</p>
+<h2 id="start">The bike won't start, or keeps stopping</h2>
+<dl class="say">
+<dt lang="vi">Xe không nổ máy.</dt><dd>The bike won't start.</dd>
+<dt lang="vi">Xe hay bị tắt máy.</dt><dd>The engine keeps cutting out.</dd>
+</dl>
+<p>Before you look for help, check the three things everyone forgets: the red kill switch on the right handlebar, the side stand, and the petrol.</p>
+<h2 id="engine">Something is wrong with the engine</h2>
+<dl class="say">
+<dt lang="vi">Xe chạy yếu, không bốc.</dt><dd>The bike has lost power.</dd>
+<dt lang="vi">Máy có tiếng kêu lạ.</dt><dd>The engine makes a strange noise.</dd>
+<dt lang="vi">Máy bị nóng quá.</dt><dd>The engine is overheating.</dd>
+<dt lang="vi">Xe bị chảy nhớt.</dt><dd>The bike is leaking oil.</dd>
+<dt lang="vi">Côn bị trượt.</dt><dd>The clutch is slipping.</dd>
+</dl>
+<p>If it's overheating or leaking oil, stop and switch off first. Take a short video with the sound on while the problem is happening. It helps the mechanic, and it helps us if you're on one of our bikes.</p>
+<h2 id="brakes">The brakes are weak, or the bike wobbles</h2>
+<dl class="say">
+<dt lang="vi">Thắng không ăn. Kiểm tra thắng giúp tôi.</dt><dd>The brakes are weak. Please check them.</dd>
+<dt lang="vi">Xe bị lắc. Kiểm tra bánh xe giúp tôi.</dt><dd>The bike wobbles. Please check the wheels.</dd>
+</dl>
+<h2 id="oil">You need an oil change</h2>
+<dl class="say">
+<dt lang="vi">Làm ơn thay nhớt giúp tôi.</dt><dd>Please change the oil.</dd>
+<dt lang="vi">Tăng sên nếu bị chùng, vệ sinh sên và thêm nhớt vào sên giúp tôi.</dt><dd>Please tighten the chain if it's loose, clean it and oil it.</dd>
+</dl>
+<p>On a long trip you'll need this more than any other sentence. We ask our riders to change the oil every 800 km, and every 2,500 km on the Honda CB150X and the Kawasaki Versys, which run on Motul 7100. Oil is cheap in Vietnam, and fresh oil is safer for the engine when you ride every day.</p>
+<p>How much oil to pour depends on the bike, so ask your rental shop before you leave. Have the chain done at the same stop. Scooters don't have one, so skip the second sentence if you ride a Vision or an NVX.</p>
+<h2 id="fall">After a fall or a flooded road</h2>
+<dl class="say">
+<dt lang="vi">Xe bị ngã. Kiểm tra giúp tôi.</dt><dd>The bike fell over. Please check it.</dd>
+<dt lang="vi">Xe bị ngập nước. Đừng nổ máy.</dt><dd>The bike was in flood water. Don't start it.</dd>
+</dl>
+<p>A bike that stalled in deep water shouldn't be started again until someone has looked at it. Push it to dry ground first.</p>
+<h2 id="price">Before they start, and when you pay</h2>
+<dl class="say">
+<dt lang="vi">Bao nhiêu tiền?</dt><dd>How much is it?</dd>
+<dt lang="vi">Chờ chút, tôi gọi cho chủ xe trước.</dt><dd>Wait a moment, I'm calling the bike's owner first.</dd>
+<dt lang="vi">Cảm ơn anh.</dt><dd>Thank you (to a man).</dd>
+</dl>
+<p>Ask the mechanic to type the price on a phone, so nobody mixes up the zeros. Carry cash.</p>
+<p>On one of our bikes, message us on WhatsApp before the repair starts, with a photo or a short video. We'll talk you through it.</p>
+<h2 id="guide">The guide that comes with our bikes</h2>
+<figure>
+<img src="/photos/workshop/honda-xr150.webp" class="drawing" alt="3D drawing of a Honda XR150 taken apart" width="1000" height="840" loading="lazy" decoding="async">
+<figcaption>The Honda XR150, taken apart in our guide.</figcaption>
+</figure>
+<p>When you rent from us, you get a guide to your own bike on your phone. You can take the bike apart in 3D and see what each part does, look up a problem, and show the mechanic these sentences in big letters. Once you've opened it, it works without internet too.</p>
+<p>There's a version for each model, from the <a href="/bikes/wave-alpha-110">Honda Wave Alpha</a> to the <a href="/bikes/honda-xr150">Honda XR150</a> and the <a href="/bikes/kawasaki-versys-x300">Kawasaki Versys X300</a>.</p>
+<h2 id="questions">Questions people ask</h2>
+<h3>Do mechanics in Vietnam speak English?</h3>
+<p>Some do in the big cities and the tourist towns. On the road between them, expect Vietnamese only. Showing the words works better than saying them, because the same word said in a different tone can mean something else.</p>
+<h3>Can I use Google Translate instead?</h3>
+<p>Yes, for anything that isn't on this page. Type short sentences with one problem in each. Download Vietnamese in the app before you leave, so it works without signal.</p>
+<h3>What if I break down far from a town?</h3>
+<p>Ask whoever is around: people usually know who fixes bikes nearby. If you're on one of our bikes, send us your location on WhatsApp and we'll help you from there, anywhere in Vietnam.</p>
+<p>More for your first days on the road in our <a href="/blog/news-2/riding-a-motorbike-in-vietnam-tips">tips for riding a motorbike in Vietnam</a>.</p>`,
+  }),
+  guide({
     postSlug: "vietnam-motorbike-itinerary",
     title: "Vietnam Motorbike Itinerary: 1, 2, 3 or 4 Weeks",
     subtitle: null,

@@ -224,6 +224,41 @@
   text-align: right;
 }
 
+/* Vietnamese sentences to show on the screen, with the meaning under each. */
+.body :global(.say) {
+  margin: 18px 0 20px;
+  padding: 4px 20px;
+  border-left: 4px solid var(--star);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--mist);
+}
+
+.body :global(.say) dt {
+  padding-top: 14px;
+  color: var(--night);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.body :global(.say) dd {
+  margin: 4px 0 0;
+  padding-bottom: 14px;
+  color: var(--slate);
+  font-size: 16px;
+}
+
+.body :global(.say) dd:not(:last-child) {
+  border-bottom: 1px solid var(--rule);
+}
+
+/* A 3D drawing with a see-through background. */
+.body figure img:global(.drawing) {
+  padding: 16px;
+  background: var(--star);
+  object-fit: contain;
+}
+
 .body :global(.stops) {
   margin: 24px 0;
   padding: 0;

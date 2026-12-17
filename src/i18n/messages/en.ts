@@ -142,6 +142,10 @@ export const en = {
     depositNote:
       "Sending a request costs nothing. Once we confirm, a {deposit} booking deposit secures the bike; the rest is paid at pick-up.",
     goodFor: "Good for",
+    workshopTitle: "The guide comes with the bike",
+    workshopText:
+      "Take the {name} apart in 3D on your phone, see what each part does, and find out what to do if something goes wrong. You get the link when you rent.",
+    workshopAlt: "3D drawing of the {name} taken apart",
     guidesTitle: "Guides for this bike",
     guidesNote: "",
     licence: "Licence",

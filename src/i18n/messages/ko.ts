@@ -138,6 +138,10 @@ export const ko: Messages = {
     depositNote:
       "예약 요청은 무료입니다. 확정되면 예약금 {deposit}으로 오토바이가 확보되며, 나머지는 픽업 시 결제합니다.",
     goodFor: "이런 여행에 좋아요",
+    workshopTitle: "오토바이 가이드도 함께 드립니다",
+    workshopText:
+      "휴대폰에서 {name} 모델을 3D로 분해해 보며 각 부품의 역할과 문제가 생겼을 때 할 일을 확인하세요. 대여하시면 링크를 보내 드립니다. 가이드는 영어와 프랑스어로 되어 있습니다.",
+    workshopAlt: "{name} 3D 분해 그림",
     guidesTitle: "이 오토바이가 나오는 가이드",
     guidesNote: "영어 가이드입니다.",
     licence: "면허",

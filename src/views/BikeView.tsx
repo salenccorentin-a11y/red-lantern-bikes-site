@@ -23,6 +23,7 @@ import galleries from "@/content/bike-gallery.json";
 import { BUSINESS } from "@/content/business";
 import { BIKE_CONTENT, SHARED_PAGES, pageSlug, type BikeFacts } from "@/content/bikes";
 import { POSTS } from "@/content/blog";
+import { WORKSHOP_BIKES, WORKSHOP_PICTURE, workshopPicture } from "@/content/workshop";
 import { BIKE_MODELS } from "@/db/seed-data";
 import {
   bikeContent,
@@ -120,6 +121,7 @@ export async function BikeView({ lang, slug }: { lang: Locale; slug: string }) {
           <Suspense fallback={null}>
             <BikeMore lang={lang} slug={slug} />
           </Suspense>
+          <WorkshopGuide lang={lang} slug={slug} name={name} />
           <RouteGuides lang={lang} slug={slug} />
         </article>
       </div>
@@ -299,6 +301,29 @@ async function BikeMore({ lang, slug }: { lang: Locale; slug: string }) {
         </section>
       </div>
     </>
+  );
+}
+
+/** The customer Workshop (/workshop), shown but not linked: only renters get
+ *  the address (owner, 2026-12-16). Nothing for a bike that isn't in it. */
+function WorkshopGuide({ lang, slug, name }: { lang: Locale; slug: string; name: string }) {
+  if (!WORKSHOP_BIKES.includes(slug)) return null;
+  const t = getMessages(lang).bike;
+  return (
+    <section className={bike.workshop}>
+      <div className={bike.workshopPicture}>
+        <Image
+          src={workshopPicture(slug)}
+          alt={fill(t.workshopAlt, { name })}
+          {...WORKSHOP_PICTURE}
+          sizes="(max-width: 699px) 88vw, 480px"
+        />
+      </div>
+      <div className={bike.workshopText}>
+        <h2>{t.workshopTitle}</h2>
+        <p>{fill(t.workshopText, { name })}</p>
+      </div>
+    </section>
   );
 }
 

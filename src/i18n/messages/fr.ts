@@ -140,6 +140,10 @@ export const fr: Messages = {
     depositNote:
       "La demande est gratuite. Une fois confirmée, un acompte de réservation de {deposit} bloque la moto ; le reste se paie au départ.",
     goodFor: "Idéale pour",
+    workshopTitle: "Le guide est fourni avec la moto",
+    workshopText:
+      "Démontez la {name} en 3D sur votre téléphone, voyez à quoi sert chaque pièce et quoi faire en cas de souci. Vous recevez le lien avec la location.",
+    workshopAlt: "Dessin 3D de la {name} démontée",
     guidesTitle: "Nos guides avec cette moto",
     guidesNote: "Guides en anglais.",
     licence: "Permis",

@@ -410,6 +410,55 @@
   line-height: 1.55;
 }
 
+/* The 3D guide that comes with the rental. */
+.workshop {
+  display: grid;
+  overflow: hidden;
+  margin-top: 40px;
+  border-radius: var(--radius-card);
+  background: var(--mist);
+}
+
+.workshopPicture {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--star);
+}
+
+.workshopPicture img {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+}
+
+.workshopText {
+  align-self: center;
+  padding: 24px 20px 28px;
+}
+
+.workshopText h2 {
+  margin: 0 0 10px !important;
+  font-size: var(--text-2xl) !important;
+  /* Korean: never break inside a word. */
+  word-break: keep-all;
+}
+
+.workshopText p {
+  max-width: 46ch;
+  margin: 0;
+}
+
+@media (min-width: 700px) {
+  .workshop {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .workshopText {
+    padding: 32px 40px;
+  }
+}
+
 /* Route guides that name this bike. */
 .guides {
   margin-top: 40px;

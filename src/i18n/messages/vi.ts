@@ -138,6 +138,10 @@ export const vi: Messages = {
     depositNote:
       "Gửi yêu cầu hoàn toàn miễn phí. Khi chúng tôi xác nhận, khoản tiền đặt cọc {deposit} sẽ giữ xe cho bạn; phần còn lại trả khi nhận xe.",
     goodFor: "Phù hợp cho",
+    workshopTitle: "Tặng kèm hướng dẫn cho xe",
+    workshopText:
+      "Tháo rời {name} bằng hình 3D trên điện thoại, xem từng bộ phận dùng để làm gì và cần làm gì khi xe gặp sự cố. Bạn nhận được link khi thuê xe. Hướng dẫn bằng tiếng Anh và tiếng Pháp.",
+    workshopAlt: "Hình 3D {name} được tháo rời",
     guidesTitle: "Bài viết có nhắc đến xe này",
     guidesNote: "Bài viết bằng tiếng Anh.",
     licence: "Bằng lái",
