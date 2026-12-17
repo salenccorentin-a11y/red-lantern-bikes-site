@@ -214,7 +214,7 @@ dialog button{background:var(--night);color:#fff;font-weight:700;border-radius:1
 </div>
 <dialog id="dlg" aria-labelledby="dv"><p id="dv" lang="vi"></p><p class="tr" id="dt"></p><button type="button" id="dc"></button></dialog>
 
-<script src="/workshop/content.js?v=0e5a85528c"></script>
+<script src="/workshop/content.js?v=d789096ced"></script>
 <script>
 "use strict";
 {
@@ -237,7 +237,7 @@ const ul = a=>`<ul class="dots">${list(a).map(x=>`<li>${esc(x)}</li>`).join("")}
 /* ── 3D, loaded after the page works ── */
 function load(){
   const add = src=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
-  add("/workshop/three.min.js").then(()=>add("/workshop/OrbitControls.js")).then(()=>add("/workshop/bike3d.js?v=0e5a85528c")).then(()=>{
+  add("/workshop/three.min.js").then(()=>add("/workshop/OrbitControls.js")).then(()=>add("/workshop/bike3d.js?v=d789096ced")).then(()=>{
     three="ready"; if(m) show3d(); }).catch(e=>{ console.warn("3D unavailable",e); no3d(); });
 }
 let started=false;
@@ -380,7 +380,7 @@ function oil(){
   return `<h2>${T("oilH")}</h2><p class="lead">${T("oilP")}</p>
   <div class="box" style="margin-top:16px"><div id="gg" role="status"></div><div class="two"><label class="f">${T("oilLast")}<input type="text" inputmode="numeric" id="ol" value="${o.last??""}" autocomplete="off"></label><label class="f">${T("oilNow")}<input type="text" inputmode="numeric" id="on" value="${o.now??""}" autocomplete="off"></label></div>
   <p class="lead" style="margin-top:12px">${T("oilAsk")}</p></div>
-  <h3>${T("oilHow")}</h3>${ol(UI.oilSteps)}<p class="note">${T("oilIns")}</p>
+  <h3>${T("oilHow")}</h3>${ol(UI.oilSteps)}
   <h3>${T("oilShow")}</h3><button type="button" class="vi msg" data-say="oil"><b lang="vi">${esc(say("oil")[0])}</b><span>${T("showVi")}</span></button><p class="lead tr">${esc(say("oil")[1+lang])}</p>
   <button type="button" class="vi" style="margin-top:10px" data-say="photo"><b lang="vi">${PHRASE.photo[0]}</b><span>${T("showVi")}</span></button>
   <div class="acts"><a class="go" id="os" target="_blank" rel="noopener" href="#">${T("send")}</a><button type="button" class="btn" id="od">${T("oilSave")}</button></div>${foot()}`;
