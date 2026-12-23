@@ -111,6 +111,7 @@ export const vi: Messages = {
     bookTo: "Đặt chuyến một chiều đến {city}",
     countries: { Laos: "Lào", Cambodia: "Campuchia", Thailand: "Thái Lan", China: "Trung Quốc" },
     trips: { DA_NANG: "Sài Gòn đến Đà Nẵng", HANOI: "Sài Gòn đến Hà Nội" },
+    relief: { play: "Phát hành trình", pause: "Tạm dừng", position: "Vị trí trên tuyến đường" },
   },
   bikes: {
     metaTitle: "Thuê xe máy ở TP. Hồ Chí Minh (Sài Gòn) | Red Lantern Bikes",

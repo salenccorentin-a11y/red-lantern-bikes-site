@@ -115,6 +115,7 @@ export const en = {
     bookTo: "Book one-way to {city}",
     countries: { Laos: "Laos", Cambodia: "Cambodia", Thailand: "Thailand", China: "China" },
     trips: { DA_NANG: "Saigon to Da Nang", HANOI: "Saigon to Hanoi" },
+    relief: { play: "Play the route", pause: "Pause", position: "Position along the road" },
   },
   bikes: {
     metaTitle: "Rent a Motorbike in Ho Chi Minh City (Saigon) | Red Lantern Bikes",

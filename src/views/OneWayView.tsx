@@ -54,7 +54,7 @@ export function OneWayView({ lang }: { lang: Locale }) {
       </PageHeader>
 
       <main>
-        <OneWayTrips lang={lang} title={t.routeTitle} intro={t.routeIntro} detailed />
+        <OneWayTrips lang={lang} title={t.routeTitle} intro={t.routeIntro} detailed relief />
 
         <section className={ui.section}>
           <div className={`${ui.container} ${oneWay.how}`}>

@@ -113,6 +113,7 @@ export const fr: Messages = {
     bookTo: "Réserver un aller simple vers {city}",
     countries: { Laos: "Laos", Cambodia: "Cambodge", Thailand: "Thaïlande", China: "Chine" },
     trips: { DA_NANG: "Saïgon – Da Nang", HANOI: "Saïgon – Hanoï" },
+    relief: { play: "Lancer l'itinéraire", pause: "Pause", position: "Position sur la route" },
   },
   bikes: {
     metaTitle: "Louer une moto à Hô Chi Minh-Ville (Saïgon) | Red Lantern Bikes",

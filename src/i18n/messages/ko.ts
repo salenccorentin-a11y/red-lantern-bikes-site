@@ -111,6 +111,7 @@ export const ko: Messages = {
     bookTo: "{city} 편도 예약",
     countries: { Laos: "라오스", Cambodia: "캄보디아", Thailand: "태국", China: "중국" },
     trips: { DA_NANG: "사이공 – 다낭", HANOI: "사이공 – 하노이" },
+    relief: { play: "경로 재생", pause: "일시정지", position: "경로 위치" },
   },
   bikes: {
     metaTitle: "호치민(사이공) 오토바이 렌탈 | Red Lantern Bikes",
