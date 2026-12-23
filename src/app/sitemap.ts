@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { BIKE_CONTENT } from "@/content/bikes";
 import { POSTS, CATEGORIES } from "@/content/blog";
 import { LOCALES } from "@/i18n/config";
-import { isTranslatedPath, localize } from "@/i18n/paths";
+import { GUIDE_TRANSLATIONS, isTranslatedPath, localize } from "@/i18n/paths";
 import { siteUrl } from "@/seo/site";
 
 // Built from the content files, so it needs no database. Private pages
@@ -26,6 +26,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...POSTS.map((p) => ({ path: p.path, priority: 0.6, lastModified: p.date ?? undefined })),
   ];
   return pages.flatMap((p) => {
+    const translation = GUIDE_TRANSLATIONS[p.path];
+    if (translation) {
+      const languages = { en: base + p.path, fr: base + translation.fr };
+      return Object.values(languages).map((url) => ({
+        url,
+        priority: p.priority,
+        lastModified: p.lastModified,
+        alternates: { languages },
+      }));
+    }
     if (!isTranslatedPath(p.path)) {
       return [{ url: base + p.path, priority: p.priority, lastModified: p.lastModified }];
     }

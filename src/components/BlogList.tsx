@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { BlogPost } from "@/content/blog";
+import type { Locale } from "@/i18n/config";
 import { formatDisplayDate } from "@/lib/dates";
 import styles from "@/app/(en)/(public)/content.module.css";
 
-export function BlogList({ posts }: { posts: BlogPost[] }) {
+type ListedPost = { path: string; title: string; cover?: string | null; date?: string | null };
+
+export function BlogList({ posts, lang = "en" }: { posts: ListedPost[]; lang?: Locale }) {
   return (
     <div className={styles.cards}>
       {posts.map((p) => (
@@ -21,7 +23,7 @@ export function BlogList({ posts }: { posts: BlogPost[] }) {
           )}
           <span className={styles.cardBody}>
             <h2 className={styles.cardTitle}>{p.title}</h2>
-            {p.date && <p className={styles.cardText}>{formatDisplayDate(p.date)}</p>}
+            {p.date && <p className={styles.cardText}>{formatDisplayDate(p.date, lang)}</p>}
           </span>
         </Link>
       ))}

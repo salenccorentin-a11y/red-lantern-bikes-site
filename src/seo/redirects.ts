@@ -10,7 +10,7 @@
 
 import { BUSINESS } from "../content/business";
 import type { Locale } from "../i18n/config";
-import { localize } from "../i18n/paths";
+import { GUIDE_TRANSLATIONS, localize } from "../i18n/paths";
 
 type Redirect = { source: string; destination: string; statusCode: 301 };
 
@@ -90,8 +90,13 @@ export function oldSiteRedirects(): Redirect[] {
     ],
   ]);
 
+  // Guides that now exist in French: their old French address goes there.
+  const frenchGuides = Object.entries(GUIDE_TRANSLATIONS)
+    .filter(([english]) => english !== "/blog")
+    .map(([english, to]): [string, string] => [`/fr${english}`, to.fr]);
+
   // French and Korean: the same rules, landing on the page in that language
-  // (pages without a translation, like the blog, stay English).
+  // (pages without a translation, like most of the blog, stay English).
   const keptLangs = KEPT_LANGS.flatMap(([prefix, lang]): [string, string][] => [
     ...rules.map(([source, destination]): [string, string] => [
       `/${prefix}${source}`,
@@ -101,8 +106,14 @@ export function oldSiteRedirects(): Redirect[] {
     // there is no catch-all for it: only the old addresses are listed.
     ...(prefix === lang
       ? ([
-          [`/${prefix}/blog`, "/blog"],
-          [`/${prefix}/blog/:path*`, "/blog/:path*"],
+          // /fr/blog and /fr/blog/<guide> are the French guides; old French
+          // posts had a category in between.
+          ...(lang === "fr"
+            ? [[`/${prefix}/blog/:category/:path+`, "/blog/:category/:path+"]]
+            : [
+                [`/${prefix}/blog`, "/blog"],
+                [`/${prefix}/blog/:path*`, "/blog/:path*"],
+              ]),
           [`/${prefix}/terms`, "/terms"],
         ] as [string, string][])
       : ([
@@ -136,6 +147,7 @@ export function oldSiteRedirects(): Redirect[] {
     ...removedTours,
     ...removedBikes,
     ...withLang,
+    ...frenchGuides,
     ...blogCategories,
     ...keptLangs,
     // Anything else under a language prefix: the same page in English.

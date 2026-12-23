@@ -24,6 +24,7 @@ import { BUSINESS } from "@/content/business";
 import { BIKE_CONTENT, SHARED_PAGES, pageSlug, type BikeFacts } from "@/content/bikes";
 import { POSTS } from "@/content/blog";
 import { WORKSHOP_BIKES, WORKSHOP_PICTURE, workshopPicture } from "@/content/workshop";
+import { FRENCH_GUIDES } from "@/content/blog/fr";
 import { BIKE_MODELS } from "@/db/seed-data";
 import {
   bikeContent,
@@ -349,15 +350,21 @@ function RouteGuides({ lang, slug }: { lang: Locale; slug: string }) {
       <ul className={bike.guideList}>
         {guides.map((p) => (
           <li key={p.path}>
-            <Link href={p.path}>
+            <Link href={localize(lang, p.path)}>
               {p.cover && <Image src={p.cover} alt="" width={72} height={54} sizes="72px" />}
-              <span>{p.title}</span>
+              <span>{titleIn(lang, p)}</span>
             </Link>
           </li>
         ))}
       </ul>
     </section>
   );
+}
+
+/** The French guide's title when the post has one. */
+function titleIn(lang: Locale, post: { path: string; title: string }): string {
+  if (lang !== "fr") return post.title;
+  return FRENCH_GUIDES.find((g) => g.english === post.path)?.title ?? post.title;
 }
 
 /** "1 to 6 days" … "30 days or more": one row per tier the model has a price for. */

@@ -3,11 +3,12 @@ import { BlogList } from "@/components/BlogList";
 import { POSTS } from "@/content/blog";
 import { PageHeader } from "@/components/PageHeader";
 import styles from "../content.module.css";
+import { guideAlternates } from "@/i18n/paths";
 import { shareMetadata } from "@/seo/share";
 
 // Title kept from the old site.
 export const metadata: Metadata = {
-  alternates: { canonical: "/blog" },
+  alternates: guideAlternates("en", "/blog"),
   ...shareMetadata({ path: "/blog" }),
   title: "Vietnam Motorbike Travel Guides & Tips | Red Lantern Bikes Blog",
   description:
