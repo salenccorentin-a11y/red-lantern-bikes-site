@@ -46,7 +46,7 @@ export const ONE_WAY_TRIPS = [
     to: "HANOI" as const,
     name: "Saigon to Hanoi",
     days: "21 to 30 days",
-    via: ["Da Lat", "Nha Trang", "Hoi An", "Da Nang", "Hue", "Phong Nha", "Ninh Binh"],
+    via: ["Da Lat", "Nha Trang", "Hoi An", "Da Nang", "Hue", "Phong Nha", "Mai Chau"],
     href: "/book?dropoff=HANOI",
   },
 ];

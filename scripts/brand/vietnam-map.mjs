@@ -47,7 +47,8 @@ const point = (lon, lat) => projection([lon, lat]).map((n) => Math.round(n * 10)
 
 // The usual ride north: QL20 to Da Lat, down to the coast at Nha Trang, QL1
 // up the coast to Hoi An, Da Nang and the Hai Van Pass, Hue, then the Ho Chi
-// Minh Road through Phong Nha, and on to Ninh Binh and Hanoi. Rough on
+// Minh Road through Phong Nha, and on to Mai Chau and Hanoi (the owner chose
+// Mai Chau over Ninh Binh on 2026-12-23, as on the renters' map). Rough on
 // purpose: it shows the shape of the trip, not turn-by-turn directions.
 const ROAD = [
   [106.7, 10.78], // Saigon
@@ -67,11 +68,13 @@ const ROAD = [
   [107.1, 16.82], // Dong Ha
   [106.6, 17.25],
   [106.28, 17.59], // Phong Nha
-  [105.85, 18.2],
-  [105.4, 18.75],
-  [105.35, 19.4],
-  [105.75, 19.95],
-  [105.97, 20.25], // Ninh Binh
+  [105.85, 18.02],
+  [105.43, 18.59],
+  [105.16, 18.98],
+  [105.4, 19.61],
+  [105.2, 20.39],
+  [105.08, 20.66], // Mai Chau
+  [105.31, 20.7],
   [105.85, 21.03], // Hanoi
 ];
 
@@ -85,7 +88,7 @@ const PLACES = [
   { name: "Da Nang", lon: 108.22, lat: 16.05, kind: "dropoff", side: "right", dy: -4 },
   { name: "Hue", lon: 107.59, lat: 16.46, kind: "stop", side: "left" },
   { name: "Phong Nha", lon: 106.28, lat: 17.59, kind: "stop", side: "left" },
-  { name: "Ninh Binh", lon: 105.97, lat: 20.25, kind: "stop", side: "right" },
+  { name: "Mai Chau", lon: 105.08, lat: 20.66, kind: "stop", side: "left" },
   { name: "Hanoi", lon: 105.85, lat: 21.03, kind: "dropoff", side: "right" },
 ];
 
