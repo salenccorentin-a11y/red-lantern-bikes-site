@@ -63,6 +63,8 @@ export function GameScreen({ phase, answers, picks, onStop, onArrive }: Props) {
     let picture = new Pixels(1, HEIGHT);
     let spare = picture;
     const fit = () => {
+      // No size while the page is hidden, after leaving it for another one.
+      if (!el.clientWidth || !el.clientHeight) return;
       const width = Math.max(1, Math.round((el.clientWidth * HEIGHT) / el.clientHeight));
       if (width === picture.width) return;
       picture = new Pixels(width, HEIGHT);
