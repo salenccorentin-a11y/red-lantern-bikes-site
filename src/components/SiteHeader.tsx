@@ -18,8 +18,8 @@ export function SiteHeader({ lang = "en" }: { lang?: Locale }) {
     { href: "/contact", label: t.contact },
   ].map((item) => ({
     ...item,
-    // The blog is in English only, so /fr and /ko link to the English one.
-    href: item.href === "/blog" ? item.href : localize(lang, item.href),
+    // The blog is in English and partly in French; /ko and /vi link to the English one.
+    href: localize(lang, item.href),
   }));
   const book = localize(lang, "/book");
 

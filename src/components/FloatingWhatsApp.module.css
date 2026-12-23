@@ -36,13 +36,16 @@
   white-space: nowrap;
 }
 
-/* Bike and booking pages have a price bar fixed to the bottom on phones:
-   sit just above it. */
+/* Bike pages have a price bar fixed to the bottom on phones: sit inside it, at
+   the right end (bike.module.css keeps the room), so no text is covered. */
 @media (max-width: 899px) {
   :global(body:has([data-bottom-bar])) .float {
-    bottom: calc(84px + env(safe-area-inset-bottom));
+    right: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9);
   }
-
 }
 
 /* The booking page has WhatsApp in its summary already: no floating button

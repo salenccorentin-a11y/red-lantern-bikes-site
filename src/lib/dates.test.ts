@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   daysInclusive,
+  formatDateRange,
   formatDisplayDate,
   formatShortDate,
   formatSaigonDateTime,
@@ -70,6 +71,15 @@ describe("display formats", () => {
   it("shows a short day for phone columns, with the year only when it differs", () => {
     expect(formatShortDate("2026-11-01", 2026)).toBe("1 Nov");
     expect(formatShortDate("2025-12-24", 2026)).toBe("24 Dec 25");
+  });
+
+  it("shows a trip's dates with plain spaces only, as browsers write them", () => {
+    expect(formatDateRange("2027-02-01", "2027-02-08")).toBe("1 – 8 Feb");
+    expect(formatDateRange("2027-02-01", "2027-02-08", "vi")).toBe("1 – 8 thg 2");
+    for (const lang of ["en", "fr", "ko", "vi"] as const) {
+      expect(formatDateRange("2026-12-28", "2027-01-03", lang)).not.toMatch(/[\u2009\u202f\u00a0]/);
+    }
+    expect(formatDateRange("", "2027-02-08")).toBe("");
   });
 
   it("shows a moment in Saigon time", () => {

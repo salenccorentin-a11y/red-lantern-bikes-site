@@ -200,9 +200,9 @@ export const GUIDES: Guide[] = [
 </div>
 <div class="card">
 <h3>30 days to Hanoi</h3>
-<span class="price">10,600,000₫</span>
-<span class="price-sub">about $408 on a Honda XR150</span>
-<dl><dt>30 days at 300,000₫</dt><dd>9,000,000₫</dd><dt>One-way fee</dt><dd>1,600,000₫</dd></dl>
+<span class="price">11,200,000₫</span>
+<span class="price-sub">about $431 on a Honda XR150</span>
+<dl><dt>30 days at 320,000₫</dt><dd>9,600,000₫</dd><dt>One-way fee</dt><dd>1,600,000₫</dd></dl>
 </div>
 </div>
 <p>The <a href="/book">booking page</a> shows the price for your exact dates and bike.</p>

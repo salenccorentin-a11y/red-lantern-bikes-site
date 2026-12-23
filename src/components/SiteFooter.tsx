@@ -35,7 +35,7 @@ export function SiteFooter({ lang = "en" }: { lang?: Locale }) {
               <Link href={to("/one-way")}>{t.oneWay}</Link>
             </li>
             <li>
-              <Link href="/blog">{t.guides}</Link>
+              <Link href={to("/blog")}>{t.guides}</Link>
             </li>
             <li>
               <Link href={to("/faq")}>{t.faq}</Link>

@@ -75,12 +75,14 @@ export function BlogPostingData({
   path,
   image,
   date,
+  lang = "en",
 }: {
   title: string;
   description: string | null;
   path: string;
   image: string | null;
   date: string | null;
+  lang?: Locale;
 }) {
   const base = siteUrl();
   return (
@@ -92,7 +94,7 @@ export function BlogPostingData({
         ...(description && { description }),
         ...(image && { image: [base + image] }),
         ...(date && { datePublished: date, dateModified: date }),
-        inLanguage: "en",
+        inLanguage: lang,
         mainEntityOfPage: base + path,
         author: organization(),
         publisher: organization(),

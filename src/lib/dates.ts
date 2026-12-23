@@ -57,6 +57,24 @@ export function formatDisplayDate(isoDate: string, lang: DateLanguage = "en"): s
 }
 
 /**
+ * "1 – 8 Dec" or "28 Dec – 3 Jan", in the page's language. Node puts narrow
+ * spaces around the dash and Chrome plain ones; the page must read the same on
+ * both, or React throws the server's version away and draws it again.
+ */
+export function formatDateRange(start: string, end: string, lang: DateLanguage = "en"): string {
+  const from = parseIsoDate(start);
+  const to = parseIsoDate(end);
+  if (!from || !to) return "";
+  return new Intl.DateTimeFormat(DATE_LOCALES[lang], {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
+    .formatRange(from, to)
+    .replace(/[\u2009\u202f\u00a0]/g, " ");
+}
+
+/**
  * "2026-11-01" → "1 Nov" for the staff area's narrow phone columns; the year
  * is added ("1 Nov 25") when it isn't `currentYear`.
  */

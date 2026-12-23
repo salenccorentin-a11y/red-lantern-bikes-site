@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import pageStyles from "@/app/(en)/(public)/page.module.css";
 import { BikeCard } from "@/components/BikeCard";
+import { BlogList } from "@/components/BlogList";
 import cardStyles from "@/components/BikeCard.module.css";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { LocalBusinessData } from "@/components/LocalBusinessData";
@@ -17,6 +18,8 @@ import { RiderWall } from "@/components/RiderWall";
 import { ShopMap } from "@/components/ShopMap";
 import { WebSiteData } from "@/components/StructuredData";
 import ui from "@/components/ui.module.css";
+import { POSTS } from "@/content/blog";
+import { FRENCH_GUIDES } from "@/content/blog/fr";
 import { ADDRESS_LINE, BUSINESS } from "@/content/business";
 import { getMessages, includedFor } from "@/i18n";
 import { fill, type Locale } from "@/i18n/config";
@@ -42,6 +45,21 @@ export function homeMetadata(lang: Locale): Metadata {
 }
 
 const FEATURED = ["wave-alpha-110", "honda-xr150", "honda-cb150x", "kawasaki-versys-x300"];
+
+/** Guides for someone planning a trip, in this order. Links from the home page
+ *  also help Google find them (the last two had 3 and 4 links on the site). */
+const HOME_GUIDES = [
+  "ho-chi-minh-city-to-hanoi-by-motorbike-the-complete-route-guide-2026-3",
+  "vietnam-motorbike-itinerary",
+  "riding-a-motorbike-in-vietnam-tips",
+];
+
+/** The guides above; in French, the French version when there is one. */
+function homeGuides(lang: Locale) {
+  return HOME_GUIDES.flatMap((slug) => POSTS.filter((p) => p.postSlug === slug)).map(
+    (post) => (lang === "fr" && FRENCH_GUIDES.find((g) => g.english === post.path)) || post,
+  );
+}
 
 export function HomeView({ lang }: { lang: Locale }) {
   const m = getMessages(lang);
@@ -177,6 +195,20 @@ export function HomeView({ lang }: { lang: Locale }) {
       </section>
 
       <section className={`${ui.section} ${ui.sectionMist}`}>
+        <div className={ui.container}>
+          <Reveal blur={6}>
+            <h2 className={`${ui.sectionTitle} ${styles.guidesTitle}`}>{m.footer.guides}</h2>
+          </Reveal>
+          <BlogList titleAs="h3" lang={lang} posts={homeGuides(lang)} />
+          <p className={styles.after}>
+            <Link href={to("/blog")} className={ui.ghostLight}>
+              {t.seeAllGuides}
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <section className={ui.section}>
         {/* Where the shop is: just the map, and the way to meet the team. */}
         <div className={`${ui.container} ${styles.visit}`}>
           <h2 className={styles.splitTitle}>{t.teamTitle}</h2>

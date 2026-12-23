@@ -94,12 +94,15 @@ export function OneWayView({ lang }: { lang: Locale }) {
               <p>
                 {t.readGuide}{" "}
                 <Link
-                  href="/blog/news-2/ho-chi-minh-city-to-hanoi-by-motorbike-the-complete-route-guide-2026-3"
+                  href={localize(
+                    lang,
+                    "/blog/news-2/ho-chi-minh-city-to-hanoi-by-motorbike-the-complete-route-guide-2026-3",
+                  )}
                   className={ui.link}
                 >
                   {t.guideLink}
                 </Link>
-                {lang !== "en" && ` ${t.guideNote}`}.
+                {lang !== "en" && t.guideNote && ` ${t.guideNote}`}.
               </p>
             </div>
             <aside className={styles.box}>

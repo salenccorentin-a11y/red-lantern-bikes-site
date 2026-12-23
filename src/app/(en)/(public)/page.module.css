@@ -234,6 +234,11 @@
   margin: 32px 0 0;
 }
 
+/* No intro under this title: room before the cards. */
+.guidesTitle {
+  margin-bottom: 28px;
+}
+
 /* ─── Why rent instead of buying ────────────────────────────────────── */
 
 .whyRent {

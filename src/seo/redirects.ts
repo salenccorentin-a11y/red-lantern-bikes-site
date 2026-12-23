@@ -10,7 +10,7 @@
 
 import { BUSINESS } from "../content/business";
 import type { Locale } from "../i18n/config";
-import { localize } from "../i18n/paths";
+import { GUIDE_TRANSLATIONS, localize } from "../i18n/paths";
 
 type Redirect = { source: string; destination: string; statusCode: 301 };
 
@@ -24,7 +24,11 @@ const KEPT_LANGS: [string, Locale][] = [
 ];
 const OLD_PREFIXES = `${LANGS}|${KEPT_LANGS.map(([prefix]) => prefix).join("|")}`;
 
-/** Old shop product slug → new bike page (or the bike list if not in the fleet). */
+/**
+ * Old shop product slug → new bike page (or the bike list if not in the fleet).
+ * Odoo finds a product by the number at the end and accepts any name before it
+ * (Google still knows /shop/yamaha-nvx-125-12), so the rules match the number.
+ */
 export const PRODUCT_TO_BIKE: Record<string, string> = {
   "honda-wave-alpha-110cc-35": "/bikes/wave-alpha-110",
   "suzuki-gd110-38": "/bikes/suzuki-gd110",
@@ -54,7 +58,12 @@ function englishRules(): [string, string][] {
     ["/helpdesk/:path*", "/contact"],
   ];
   for (const [product, bike] of Object.entries(PRODUCT_TO_BIKE)) {
-    rules.push([`/shop/${product}`, bike], [`/shop/:category/${product}`, bike]);
+    const id = product.match(/\d+$/)![0];
+    rules.push(
+      [`/shop/:product([^/]+-${id})`, bike],
+      // Not /shop/category/motorcycle-12: categories have their own numbers.
+      [`/shop/:category((?!category/)[^/]+)/:product([^/]+-${id})`, bike],
+    );
   }
   rules.push(
     ["/shop/:page(cart|wishlist|checkout|payment|confirmation|address)", "/book"],
@@ -90,8 +99,13 @@ export function oldSiteRedirects(): Redirect[] {
     ],
   ]);
 
+  // Guides that now exist in French: their old French address goes there.
+  const frenchGuides = Object.entries(GUIDE_TRANSLATIONS)
+    .filter(([english]) => english !== "/blog")
+    .map(([english, to]): [string, string] => [`/fr${english}`, to.fr]);
+
   // French and Korean: the same rules, landing on the page in that language
-  // (pages without a translation, like the blog, stay English).
+  // (pages without a translation, like most of the blog, stay English).
   const keptLangs = KEPT_LANGS.flatMap(([prefix, lang]): [string, string][] => [
     ...rules.map(([source, destination]): [string, string] => [
       `/${prefix}${source}`,
@@ -101,8 +115,14 @@ export function oldSiteRedirects(): Redirect[] {
     // there is no catch-all for it: only the old addresses are listed.
     ...(prefix === lang
       ? ([
-          [`/${prefix}/blog`, "/blog"],
-          [`/${prefix}/blog/:path*`, "/blog/:path*"],
+          // /fr/blog and /fr/blog/<guide> are the French guides; old French
+          // posts had a category in between.
+          ...(lang === "fr"
+            ? [[`/${prefix}/blog/:category/:path+`, "/blog/:category/:path+"]]
+            : [
+                [`/${prefix}/blog`, "/blog"],
+                [`/${prefix}/blog/:path*`, "/blog/:path*"],
+              ]),
           [`/${prefix}/terms`, "/terms"],
         ] as [string, string][])
       : ([
@@ -136,6 +156,7 @@ export function oldSiteRedirects(): Redirect[] {
     ...removedTours,
     ...removedBikes,
     ...withLang,
+    ...frenchGuides,
     ...blogCategories,
     ...keptLangs,
     // Anything else under a language prefix: the same page in English.

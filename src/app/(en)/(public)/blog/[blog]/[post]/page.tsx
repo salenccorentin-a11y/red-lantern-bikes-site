@@ -7,6 +7,7 @@ import { ROUTE_GUIDE_POSTS, RouteGuide } from "@/components/blog/RouteGuide";
 import { BlogPostingData, BreadcrumbData } from "@/components/StructuredData";
 import { BUSINESS } from "@/content/business";
 import { POSTS, findPost, fullTitle, type BlogPost } from "@/content/blog";
+import { guideAlternates } from "@/i18n/paths";
 import { formatDisplayDate } from "@/lib/dates";
 import { shareMetadata } from "@/seo/share";
 import styles from "../../../content.module.css";
@@ -28,7 +29,7 @@ export async function generateMetadata(props: PageProps<"/blog/[blog]/[post]">):
     // Kept from the old site.
     title: { absolute: fullTitle(found.metaTitle) },
     description: found.metaDescription ?? undefined,
-    alternates: { canonical: found.path },
+    alternates: guideAlternates("en", found.path),
     ...shareMetadata({
       path: found.path,
       ...(found.cover && { images: [{ url: found.cover }] }),
