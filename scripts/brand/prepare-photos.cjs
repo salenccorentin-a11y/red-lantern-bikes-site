@@ -395,7 +395,8 @@ async function rider(rel, i) {
     fs.mkdirSync(dir, { recursive: true });
   }
   // Start the galleries afresh, so no photo from an older list stays behind.
-  for (const f of fs.readdirSync("public/bikes/gallery")) fs.unlinkSync(`public/bikes/gallery/${f}`);
+  for (const f of fs.readdirSync("public/bikes/gallery"))
+    fs.unlinkSync(`public/bikes/gallery/${f}`);
   const galleries = {};
   for (const [slug, photos] of Object.entries(GALLERY))
     galleries[slug] = await gallery(slug, photos);

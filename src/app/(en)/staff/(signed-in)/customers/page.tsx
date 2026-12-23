@@ -393,7 +393,8 @@ function FitLine({ r, year }: { r: RentalRow; year: number }) {
         <span className={`${list.status} ${STATUS_CLASS[r.status]}`}>{r.status}</span>
       </td>
       <td>
-        {formatShortDate(toIsoDate(r.startDate), year)} → {formatShortDate(toIsoDate(r.endDate), year)}
+        {formatShortDate(toIsoDate(r.startDate), year)} →{" "}
+        {formatShortDate(toIsoDate(r.endDate), year)}
         <span className={list.days}> · {r.days} days</span>
       </td>
       <td>

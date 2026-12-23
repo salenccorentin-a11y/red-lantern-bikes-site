@@ -62,16 +62,17 @@ export default function AboutPage() {
             <h2>What we rent</h2>
             <p>
               Twelve models, from the Honda Wave Alpha, an easy semi-automatic for the city, to the
-              Kawasaki Versys X300 for the length of the country. Each bike&apos;s page has its daily,
-              weekly and monthly prices. <Link href="/bikes">See all bikes</Link>.
+              Kawasaki Versys X300 for the length of the country. Each bike&apos;s page has its
+              daily, weekly and monthly prices. <Link href="/bikes">See all bikes</Link>.
             </p>
 
             <h2>Where you can ride</h2>
             <p>
               Ride around Saigon and bring the bike back to the shop, or{" "}
-              <Link href="/one-way">ride one-way</Link> and leave it in Da Nang or Hanoi. We bring it
-              home, so you never ride back. Our <Link href="/blog/news-2">route guides</Link> cover the
-              Mekong Delta, Da Lat, the coast to Da Nang, the road to Hanoi and the Ha Giang loop.
+              <Link href="/one-way">ride one-way</Link> and leave it in Da Nang or Hanoi. We bring
+              it home, so you never ride back. Our <Link href="/blog/news-2">route guides</Link>{" "}
+              cover the Mekong Delta, Da Lat, the coast to Da Nang, the road to Hanoi and the Ha
+              Giang loop.
             </p>
 
             <h2>Included with every rental</h2>

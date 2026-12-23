@@ -116,7 +116,8 @@ export function DateRangePicker(props: {
   // While the drop-off day is being chosen: the earliest one the route allows.
   const choosingEnd = Boolean(range.start && (!range.end || editing === "end"));
   const minDays = props.minDays ?? 1;
-  const earliestEnd = range.start && minDays > 1 ? shiftDay(range.start, minDays - 1, range.start) : null;
+  const earliestEnd =
+    range.start && minDays > 1 ? shiftDay(range.start, minDays - 1, range.start) : null;
   const tooEarly = (day: string) =>
     choosingEnd && earliestEnd !== null && day > range.start && day < earliestEnd;
   const previewEnd =

@@ -48,11 +48,7 @@ export function SiteHeader({ lang = "en" }: { lang?: Locale }) {
             <LanguageSwitcher lang={lang} label={t.language} />
           </Suspense>
 
-          <MobileMenu
-            nav={nav}
-            book={book}
-            labels={{ menu: t.menu, main: t.main, book: t.book }}
-          />
+          <MobileMenu nav={nav} book={book} labels={{ menu: t.menu, main: t.main, book: t.book }} />
         </div>
       </div>
     </header>

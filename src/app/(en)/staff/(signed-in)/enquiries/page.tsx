@@ -52,9 +52,7 @@ async function Enquiries({
         <article key={e.id} className={styles.panel} style={{ opacity: e.handledAt ? 0.6 : 1 }}>
           <h2>
             {e.name} <span className={styles.badge}>{KIND[e.kind]}</span>
-            {e.topic && (
-              <span className={styles.muted}> · {e.topic}</span>
-            )}
+            {e.topic && <span className={styles.muted}> · {e.topic}</span>}
           </h2>
           <p className={styles.muted}>
             {formatSaigonDateTime(e.createdAt)} · <a href={`mailto:${e.email}`}>{e.email}</a>

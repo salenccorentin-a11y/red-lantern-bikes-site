@@ -15,7 +15,10 @@ describe("blog covers", () => {
     for (const post of POSTS) {
       if (!post.cover) continue;
       const photo = SAME_PHOTO[post.cover] ?? post.cover;
-      expect(seen.get(photo), `${post.postSlug} reuses the cover of ${seen.get(photo)}`).toBeUndefined();
+      expect(
+        seen.get(photo),
+        `${post.postSlug} reuses the cover of ${seen.get(photo)}`,
+      ).toBeUndefined();
       seen.set(photo, post.postSlug);
     }
   });

@@ -276,7 +276,8 @@ export const viContent: TranslatedContent = {
     },
     "premium-helmet": {
       name: "Mũ bảo hiểm cao cấp",
-      description: "Cho thuê theo chuyến, trả lại cùng xe. Một cái cho người lái, một cái cho người ngồi sau.",
+      description:
+        "Cho thuê theo chuyến, trả lại cùng xe. Một cái cho người lái, một cái cho người ngồi sau.",
     },
     gloves: {
       name: "Găng tay đi xe máy",
