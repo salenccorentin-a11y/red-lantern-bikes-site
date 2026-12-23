@@ -1,0 +1,160 @@
+"use client";
+
+import { useEffect, useEffectEvent, useRef } from "react";
+import type { Answers, BikeSlug } from "@/content/bike-game";
+import styles from "./BikeGame.module.css";
+import { Pixels } from "./pixels";
+import { drawLand, drawShop, ROAD, STOPS } from "./scenery";
+import {
+  BIKE_SPRITE,
+  drawBike,
+  drawCoveredBike,
+  drawLuggage,
+  drawPerson,
+  PERSON_SPRITE,
+} from "./sprites";
+
+/** The picture is always this many pixels high; its width follows the screen. */
+const HEIGHT = 116;
+/** Frames per second: plenty for pixel art, and easy on a phone's battery. */
+const FPS = 30;
+const SECONDS_PER_LEG = 1.7;
+/** Time at the last place before the result shows. */
+const SECONDS_AT_END = 1;
+const DISSOLVE_SECONDS = 0.45;
+/** Pixels of road a second. */
+const SPEED = 95;
+
+type Props = {
+  phase: "ask" | "ride" | "result";
+  answers: Partial<Answers>;
+  bike: BikeSlug | null;
+  onStop: (stop: number) => void;
+  onArrive: () => void;
+};
+
+export function GameScreen({ phase, answers, bike, onStop, onArrive }: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const reachStop = useEffectEvent(onStop);
+  const arrive = useEffectEvent(onArrive);
+
+  useEffect(() => {
+    const el = canvas.current;
+    const context = el?.getContext("2d");
+    if (!el || !context) return;
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const { route, rider, people, bags } = answers;
+    const onRoad = bike && route && rider && people && bags;
+    const paint =
+      onRoad && phase !== "ask"
+        ? ridePainter(
+            route,
+            [0, 1].map((turn) => drawBike(bike, rider, people, bags, turn)),
+          )
+        : shopPainter(answers);
+    const stops = route ? STOPS[route].length : 0;
+    const rideSeconds = stops * SECONDS_PER_LEG - SECONDS_PER_LEG + SECONDS_AT_END;
+
+    let picture = new Pixels(1, HEIGHT);
+    let spare = picture;
+    const fit = () => {
+      const width = Math.max(1, Math.round((el.clientWidth * HEIGHT) / el.clientHeight));
+      if (width === picture.width) return;
+      picture = new Pixels(width, HEIGHT);
+      spare = new Pixels(width, HEIGHT);
+      el.width = width;
+      el.height = HEIGHT;
+    };
+    // The result keeps the last view of the ride, standing still.
+    const show = (seconds: number) => {
+      paint(picture, spare, phase === "result" ? rideSeconds : seconds, phase === "ride");
+      context.putImageData(new ImageData(picture.rgba, picture.width, HEIGHT), 0, 0);
+    };
+
+    fit();
+    show(0);
+    const resize = new ResizeObserver(() => {
+      fit();
+      show(0);
+    });
+
+    const moving = phase === "ride" || (phase === "ask" && !still);
+    if (!moving) {
+      resize.observe(el);
+      return () => resize.disconnect();
+    }
+
+    let frame = 0;
+    let clock = 0;
+    let last: number | null = null;
+    let drawn = 0;
+    let stop = 0;
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      // A tab left in the background picks the ride up where it stopped.
+      clock += Math.min(0.3, last === null ? 0 : (now - last) / 1000);
+      last = now;
+      if (clock - drawn < 1 / FPS - 0.004) return;
+      drawn = clock;
+      fit();
+      show(clock);
+      if (phase !== "ride") return;
+      const reached = Math.min(stops - 1, Math.floor(clock / SECONDS_PER_LEG));
+      if (reached !== stop) {
+        stop = reached;
+        reachStop(stop);
+      }
+      if (clock >= rideSeconds) {
+        cancelAnimationFrame(frame);
+        arrive();
+      }
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [phase, answers, bike]);
+
+  // Decoration: the questions and the result say everything it shows.
+  return <canvas ref={canvas} className={styles.screen} aria-hidden="true" />;
+}
+
+type Painter = (p: Pixels, spare: Pixels, seconds: number, riding: boolean) => void;
+
+/** Outside the shop: the rider, then a passenger and bags as people answer. */
+function shopPainter({ rider, people, bags }: Partial<Answers>): Painter {
+  const you = drawPerson("rider", rider ?? null, bags === "light" && people !== "two");
+  const friend = people === "two" ? drawPerson("friend", null, bags === "light") : null;
+  const cover = drawCoveredBike();
+  const luggage = bags === "big" ? drawLuggage() : null;
+  return (p, _spare, seconds) => {
+    drawShop(p, seconds);
+    const middle = Math.round(p.width / 2);
+    const ground = HEIGHT - 9;
+    const breathe = Math.floor(seconds * 1.6) % 2;
+    p.stamp(cover, middle - 12, ground - 34);
+    p.stamp(you, middle - 36, ground - PERSON_SPRITE.ground + (breathe ? 0 : 1) - 1);
+    if (friend) p.stamp(friend, middle - 55, ground - PERSON_SPRITE.ground - (breathe ? 1 : 0));
+    if (luggage) p.stamp(luggage, middle + 42, ground - 20);
+  };
+}
+
+function ridePainter(route: Answers["route"], bike: Pixels[]): Painter {
+  const stops = STOPS[route];
+  return (p, spare, seconds, riding) => {
+    const road = seconds * SPEED + 300;
+    const at = Math.min(stops.length - 1, Math.floor(seconds / SECONDS_PER_LEG));
+    drawLand(p, stops[at].land, road, seconds);
+    // The next place fades in, in dots, just before the bike gets there.
+    const left = (at + 1) * SECONDS_PER_LEG - seconds;
+    if (at + 1 < stops.length && left < DISSOLVE_SECONDS) {
+      drawLand(spare, stops[at + 1].land, road, seconds);
+      p.dissolve(spare, 1 - left / DISSOLVE_SECONDS);
+    }
+    const bounce = riding && Math.floor(seconds * 9) % 3 === 0 ? 1 : 0;
+    // Pulls away from the left, then holds a little left of the middle.
+    const home = p.width * 0.46 - BIKE_SPRITE.width / 2;
+    const x = home - Math.max(0, 1 - seconds / 0.9) ** 2 * (home + BIKE_SPRITE.width);
+    const turn = riding ? Math.floor(seconds * 12) % 2 : 0;
+    p.stamp(bike[turn], x, HEIGHT - ROAD + 14 - BIKE_SPRITE.ground - bounce);
+  };
+}

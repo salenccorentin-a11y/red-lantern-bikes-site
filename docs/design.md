@@ -51,6 +51,7 @@ Content pages open with a night band (title, one line, sometimes a photo) and re
 ## Principles
 
 1. **Photos do the talking.** Real roads, real riders, real bikes. No illustrations, no gradients for decoration.
+   One exception (owner, 23 December 2026): the "Choose your bike" game at `/choose-your-bike` is pixel art, with its own pixel typeface (Pixelify Sans) for the questions. Bike names stay in Be Vietnam Pro ("XR150" reads as "XR1S0" in pixels), the result shows the real photo, and red still only means "book". Pixel art stays on that page.
 2. **One bold thing: the route.** The Saigon → Da Nang → Hanoi line with the lantern's gold stops is the memorable element; everything around it stays quiet.
 3. **Red means "book".** Scarlet is reserved for the main action (and error text), so it's always obvious what to press.
 4. **Light to read, night to frame.** Dark bands frame the page; reading happens on white.

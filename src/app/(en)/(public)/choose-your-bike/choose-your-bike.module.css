@@ -1,0 +1,38 @@
+.page {
+  max-width: calc(var(--content) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 20px var(--gutter) 96px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-pixel), var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.intro {
+  margin: 4px 0 16px;
+  max-width: 60ch;
+  color: var(--slate);
+}
+
+.after {
+  margin: 20px 0 0;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-top: 36px;
+  }
+
+  .title {
+    font-size: var(--text-4xl);
+  }
+
+  .intro {
+    margin-bottom: 24px;
+    font-size: var(--text-lg);
+  }
+}

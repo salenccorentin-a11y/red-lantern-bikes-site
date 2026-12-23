@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/", priority: 1 },
     { path: "/book", priority: 0.9 },
     { path: "/bikes", priority: 0.9 },
+    { path: "/choose-your-bike", priority: 0.7 },
     { path: "/one-way", priority: 0.9 },
     { path: "/about", priority: 0.5 },
     { path: "/faq", priority: 0.6 },

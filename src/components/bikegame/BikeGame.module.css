@@ -1,0 +1,274 @@
+/* The one page with pixel art (owner, 2026-12-23; see docs/design.md). The
+   site's colours still apply: red only on the booking button. */
+
+.game {
+  overflow: hidden;
+  border: 4px solid var(--night);
+  background: var(--night);
+  color: var(--white);
+  /* Clear of the sticky header when the game scrolls back into view. */
+  scroll-margin-top: 80px;
+}
+
+/* 116 pixels high in the drawing (GameScreen.tsx): 2, 3 or 4 screen pixels each. */
+.screen {
+  display: block;
+  width: 100%;
+  height: 232px;
+  background: #1a2a6c;
+  image-rendering: pixelated;
+}
+
+.panel {
+  min-height: 320px;
+  padding: 16px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  color: var(--fog);
+}
+
+.question {
+  font-family: var(--font-pixel), var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+
+.question {
+  margin: 0 0 14px;
+  font-size: var(--text-2xl);
+}
+
+/* Focused from code after each answer, for screen readers. */
+.question:focus,
+.bikeName:focus {
+  outline: none;
+}
+
+/* Two by two, so all the answers and the picture fit on a phone together. */
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  min-height: 84px;
+  padding: 8px 12px;
+  border: 2px solid var(--night-line);
+  border-radius: 0;
+  background: var(--night-raised);
+  color: var(--white);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover,
+.option:focus-visible {
+  border-color: var(--star);
+}
+
+.option:active {
+  background: var(--night-line);
+}
+
+.option:focus-visible,
+.quiet:focus-visible {
+  outline: 3px solid var(--star);
+  outline-offset: 2px;
+}
+
+.label {
+  font-family: var(--font-pixel), var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.hint {
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: #d8e2ea;
+}
+
+.quiet {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--white);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* The places on the way, joined by the route line. */
+.stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-pixel), var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.stops li {
+  position: relative;
+  padding: 5px 0 5px 28px;
+  color: var(--fog);
+}
+
+.stops li::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 4px;
+  width: 10px;
+  height: 10px;
+  background: var(--night-line);
+}
+
+.stops li + li::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 13px);
+  left: 7px;
+  width: 4px;
+  height: calc(100% - 10px);
+  background: var(--night-line);
+}
+
+.stops .passed::before,
+.stops .here::before,
+.stops .passed::after,
+.stops .here::after {
+  background: var(--star);
+}
+
+.stops .passed,
+.stops .here {
+  color: var(--white);
+}
+
+.stops .here::before {
+  box-shadow: 0 0 0 4px rgb(255 204 0 / 0.35);
+}
+
+.card {
+  padding: 18px 16px 16px;
+  background: var(--white);
+  color: var(--night);
+}
+
+.kicker {
+  margin: 0;
+  color: var(--slate);
+}
+
+/* Not in the pixel letters: "XR150" would read as "XR1S0". */
+.bikeName {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  height: auto;
+  margin: 6px auto;
+}
+
+.summary {
+  margin: 8px 0 16px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.second {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.second p {
+  margin: 0;
+}
+
+.secondPhoto {
+  flex: none;
+  width: 84px;
+  height: auto;
+}
+
+.again {
+  display: flex;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+@media (min-width: 600px) {
+  .screen {
+    height: 348px;
+  }
+
+  .panel {
+    padding: 20px 24px;
+  }
+
+  .photo {
+    max-width: 280px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .game {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    align-items: start;
+  }
+
+  .screen {
+    height: 464px;
+  }
+
+  .panel {
+    min-height: 464px;
+    padding: 12px 16px;
+  }
+
+  .photo {
+    max-width: 210px;
+    margin: 0 auto;
+  }
+
+  .second {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+}

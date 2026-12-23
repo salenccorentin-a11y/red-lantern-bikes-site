@@ -111,3 +111,10 @@ From the Impeccable audit (14/20) and critique (28/40); owner: booking page firs
 - **WhatsApp button**: not on the booking page (the summary has WhatsApp); room under the footer on phones.
 - **Bike pages**: "from" shows the lowest daily price (the longest tier), not the 1–6 day price.
 - **CSS as files, not inlined**: home 101 → 65 KB gzipped, /book 52 → 21 KB.
+
+## "Choose your bike" game (23 December 2026)
+
+- **What**: `/choose-your-bike`, four questions, a short 8-bit ride, then two bikes with links to the booking page (bike and drop-off filled in). English only for now, linked from the bikes list, not from the home page.
+- **Matching** is a plain table in `src/content/bike-game.ts`, checked by the owner. Two people never get the Wave Alpha, Vision or GD110. First-time riders planning a trip, or with a passenger, are sent to WhatsApp.
+- **No prices and no availability in the game**: both come from the booking page, so nothing here goes out of date. Adding or removing a bike model makes a test fail until the table is updated.
+- **All drawn in code** (`src/components/bikegame`): no image files for the scenes, no sound, nothing for the server to do beyond serving the page.

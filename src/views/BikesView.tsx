@@ -1,6 +1,7 @@
 // The bikes list, in any language (/bikes, /fr/bikes, /ko/bikes).
 
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import styles from "@/app/(en)/(public)/content.module.css";
@@ -41,6 +42,16 @@ export function BikesView({ lang }: { lang: Locale }) {
         <div className={styles.page}>
           {/* No licence link here (owner, 2026-11-21): the FAQ and each bike page cover it. */}
           <p className={styles.prose}>{t.pricesNote}</p>
+          {/* The game is in English only for now (owner, 2026-12-23). */}
+          {lang === "en" && (
+            <p className={styles.prose}>
+              Not sure which one?{" "}
+              <Link href="/choose-your-bike" className={ui.link}>
+                Answer four questions and we&apos;ll pick one for your trip
+              </Link>
+              .
+            </p>
+          )}
           <Suspense fallback={<div style={{ minHeight: 900 }} />}>
             <AllBikes lang={lang} />
           </Suspense>
