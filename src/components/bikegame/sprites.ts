@@ -63,6 +63,19 @@ export function drawBike(
   bags: BagsId,
   turn: number,
 ): Pixels {
+  return paintBike(slug, { rider, people, bags }, turn);
+}
+
+/** The bike on its own, parked. */
+export function drawParkedBike(slug: BikeSlug): Pixels {
+  return paintBike(slug, null, 0);
+}
+
+function paintBike(
+  slug: BikeSlug,
+  load: { rider: RiderId; people: PeopleId; bags: BagsId } | null,
+  turn: number,
+): Pixels {
   const p = new Pixels(BIKE_SPRITE.width, BIKE_SPRITE.height);
   const look = LOOKS[slug];
   const { main, shade, accent, shape } = look;
@@ -170,15 +183,15 @@ export function drawBike(
     }
   }
 
-  const two = people === "two";
+  const two = load?.people === "two";
   let back = two ? 15 : 22;
 
   if (look.topBox) {
     p.shape([5, seat - 9, 14, seat - 9, 15, seat - 2, 5, seat - 2], main);
     p.rect(5, seat - 5, 10, 1, METAL);
     p.line(8, seat - 1, 15, seat, METAL);
-    if (bags === "big") roll(p, 5, seat - 14, 10);
-  } else if (bags === "big") {
+    if (load?.bags === "big") roll(p, 5, seat - 14, 10);
+  } else if (load?.bags === "big") {
     // The luggage rack that comes with every bike.
     p.line(5, seat, 16, seat, METAL);
     p.shape([5, seat - 9, 14, seat - 9, 14, seat - 1, 5, seat - 1], BAG);
@@ -195,8 +208,9 @@ export function drawBike(
     back = 19;
     seated(p, 19, seat, null, [0xe58ab0, 0xb4577f], FRIEND, FRIEND_SHADE, FRIEND_LEGS, g);
   }
-  seated(p, two ? 26 : 25, seat, bar, HELMETS[rider], JACKET, JACKET_SHADE, JEANS, g);
-  if (bags === "light") {
+  if (load)
+    seated(p, two ? 26 : 25, seat, bar, HELMETS[load.rider], JACKET, JACKET_SHADE, JEANS, g);
+  if (load?.bags === "light") {
     const x = two ? back - 5 : 19;
     p.shape([x, seat - 11, x + 4, seat - 12, x + 5, seat - 4, x, seat - 4], BAG);
     p.rect(x, seat - 6, 5, 1, BAG_SHADE);

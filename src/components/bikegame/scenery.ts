@@ -3,7 +3,17 @@ import { bayer, noise, Pixels, type Colour } from "./pixels";
 import { drawBuffalo } from "./sprites";
 
 /** The kinds of country a ride goes through. */
-export type Land = "saigon" | "mangrove" | "highland" | "coast" | "danang" | "karst" | "hanoi";
+export type Land =
+  | "saigon"
+  | "mangrove"
+  | "highland"
+  | "coast"
+  | "danang"
+  | "karst"
+  | "hanoi"
+  | "dirt"
+  | "river"
+  | "trail";
 
 export type Stop = { name: string; land: Land };
 
@@ -34,6 +44,13 @@ export const STOPS: Record<RouteId, Stop[]> = {
     { name: "Da Nang", land: "danang" },
     { name: "Phong Nha", land: "karst" },
     { name: "Hanoi", land: "hanoi" },
+  ],
+  // No place names: which trails to ride is the shop's advice, not the game's.
+  enduro: [
+    { name: "Saigon", land: "saigon" },
+    { name: "Dirt tracks", land: "dirt" },
+    { name: "River crossing", land: "river" },
+    { name: "Mountain trail", land: "trail" },
   ],
 };
 
@@ -155,6 +172,61 @@ const LANDS: Record<Land, (p: Pixels, road: number, seconds: number) => void> = 
     dust(p, road, seconds);
   },
 
+  dirt(p, road, seconds) {
+    const base = p.height - ROAD + 2;
+    sky(p, [0x58aee0, 0x8accec, 0xc4e6ee, 0xf6ead0], base);
+    clouds(p, road * 0.05 + seconds * 2, 14, 0xffffff);
+    hills(p, road * 0.12, base - 28, 12, 84, 0x7fae9a);
+    hills(p, road * 0.28, base - 14, 8, 58, 0x4f8f5c);
+    each(p, road * 0.5, 25, 26, (x, n) =>
+      jungleTree(p, x, base, 30 + noise(n) * 14, 0x3a8a4c, 0x2c6f3e),
+    );
+    p.rect(0, base - 6, p.width, 8, 0x3f8a42);
+    each(p, road * 0.95, 23, 16, (x, n) =>
+      fern(p, x + Math.round(noise(n) * 14), base, n & 1 ? 0x57a84a : 0x2f7a3a),
+    );
+    track(p, road, 0xb5522c, 0x8f3c1e, 0xd97a48);
+    dust(p, road, seconds);
+  },
+
+  river(p, road, seconds) {
+    const base = p.height - ROAD + 2;
+    sky(p, [0x7cc0d8, 0xa6d6dc, 0xcfe8dc, 0xeaf3dc], base);
+    hills(p, road * 0.1, base - 36, 14, 90, 0x86b3a4);
+    hills(p, road * 0.22, base - 22, 10, 62, 0x4f8f6c);
+    each(p, road * 0.45, 21, 26, (x, n) =>
+      jungleTree(p, x, base - 6, 26 + noise(n) * 18, 0x2f7d4f, 0x236140),
+    );
+    p.rect(0, base - 8, p.width, 6, 0xc9b98a);
+    each(p, road * 0.45, 17, 10, (x, n) =>
+      p.disc(Math.round(x), base - 5, 2 + Math.round(noise(n) * 2), n & 1 ? 0x8f8a84 : 0xaaa49c),
+    );
+    p.rect(0, base - 3, p.width, ROAD + 1, 0x4a9c90);
+    p.rect(0, base + 8, p.width, ROAD, 0x5fae9e);
+    ripples(p, base - 1, 18, road + seconds * 8, 0xb9e6dc);
+    each(p, road, 83, 12, (x) => {
+      p.disc(x + 6, p.height - 3, 4, 0x7d7873);
+      p.rect(x + 3, p.height - 7, 5, 1, 0xb5aaa2);
+    });
+  },
+
+  trail(p, road, seconds) {
+    const base = p.height - ROAD + 2;
+    sky(p, [0xf0a868, 0xf5c088, 0xf8d8ac, 0xf4e8cc], base);
+    sun(p, p.width * 0.72, 24, 9, 0xfff6d8);
+    hills(p, road * 0.06, base - 46, 22, 120, 0xc99a94);
+    hills(p, road * 0.13, base - 32, 18, 84, 0x94758c);
+    hills(p, road * 0.24, base - 18, 13, 60, 0x5a6a74);
+    clouds(p, road * 0.16 + seconds * 3, base - 42, 0xf9ead2);
+    each(p, road * 0.55, 31, 20, (x, n) =>
+      pine(p, x + noise(n) * 12, base, 26 + noise(n + 3) * 14, 0x2f5a4c),
+    );
+    p.rect(0, base - 4, p.width, 6, 0x4a7a40);
+    each(p, road * 0.95, 29, 16, (x, n) => fern(p, x + Math.round(noise(n) * 18), base, 0x5f9444));
+    track(p, road, 0x9c4a2c, 0x74331c, 0xc26a42);
+    dust(p, road, seconds);
+  },
+
   hanoi(p, road, seconds) {
     const base = p.height - ROAD;
     sky(p, [0x231f5c, 0x43347e, 0x7d4a90, 0xc9668a, 0xf59a78], base);
@@ -170,7 +242,73 @@ const LANDS: Record<Land, (p: Pixels, road: number, seconds: number) => void> = 
   },
 };
 
+/** How much the ground throws the bike about, in pixels. */
+export function bumpiness(land: Land): number {
+  return land === "dirt" || land === "trail" ? 3 : 1;
+}
+
+/** Water around the wheels, painted over the bike. */
+export function drawSplash(p: Pixels, x: number, seconds: number) {
+  const y = p.height - 9;
+  p.rect(x + 8, y, 48, 5, 0x5fae9e);
+  for (const wheel of [x + 13, x + 42]) {
+    for (let i = 0; i < 12; i++) {
+      const age = (seconds * 2.6 + noise(i + wheel)) % 1;
+      const out = (noise(i * 3) - 0.75) * 26 * age;
+      p.rect(
+        wheel + 7 + out,
+        y - Math.sin(age * Math.PI) * (6 + noise(i) * 11),
+        2,
+        1,
+        i % 3 ? 0xd9f2f0 : 0xffffff,
+      );
+    }
+    p.rect(wheel - 2, y, 17, 1, 0xffffff);
+  }
+}
+
 const BUFFALO = drawBuffalo();
+
+/** A red-earth track instead of a road. */
+function track(p: Pixels, road: number, c: Colour, dark: Colour, light: Colour) {
+  const y = p.height - ROAD + 2;
+  for (let x = 0; x < p.width; x++) {
+    const at = Math.floor(x + road);
+    const top = y + Math.round(Math.sin(at / 9) + Math.sin(at / 23));
+    p.rect(x, top, 1, p.height - top, c);
+    p.dot(x, top, light);
+    if (noise(at) > 0.55) p.rect(x, y + 6 + noise(at >> 2) * 3, 1, 2, dark);
+    if (noise(at + 5) > 0.93) p.rect(x, y + 4 + noise(at + 2) * 12, 2, 1, light);
+  }
+  each(p, road, 61, 6, (x, n) => {
+    p.rect(x + noise(n) * 40, p.height - 5, 5, 3, 0x8a7f7a);
+    p.rect(x + noise(n) * 40 + 1, p.height - 6, 3, 1, 0xb5aaa2);
+  });
+}
+
+function fern(p: Pixels, x: number, base: number, c: Colour) {
+  for (const [ex, ey] of [
+    [-7, -3],
+    [-5, -8],
+    [0, -10],
+    [5, -8],
+    [7, -3],
+  ])
+    p.line(x, base, x + ex, base + ey, c, 2);
+}
+
+/** A tall jungle tree with a flat crown. */
+function jungleTree(p: Pixels, x: number, base: number, h: number, c: Colour, dark: Colour) {
+  x = Math.round(x);
+  h = Math.round(h);
+  p.rect(x + 11, base - h, 3, h, 0x5b4636);
+  p.rect(x + 13, base - h, 1, h, 0x43342a);
+  p.disc(x + 5, base - h + 2, 7, dark);
+  p.disc(x + 20, base - h + 2, 7, dark);
+  p.disc(x + 12, base - h - 3, 9, c);
+  p.line(x + 6, base - h + 8, x + 6, base - h + 18, dark);
+  p.line(x + 19, base - h + 8, x + 19, base - h + 15, dark);
+}
 
 /** Calls `draw` for every repeated thing in view, `gap` pixels apart. */
 function each(

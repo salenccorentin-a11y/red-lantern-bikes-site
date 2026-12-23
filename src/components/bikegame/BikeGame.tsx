@@ -11,20 +11,26 @@ import {
   talkFirstMessage,
   type Answers,
   type BikeSlug,
-  type Pick,
+  type Picks,
 } from "@/content/bike-game";
 import styles from "./BikeGame.module.css";
 import { GameScreen } from "./GameScreen";
 import { STOPS } from "./scenery";
 
 // The "Choose your bike" game: four questions, a short ride through the places
-// on the way, then the two bikes that fit. The scene is painted in code
+// on the way, then three bikes that fit, to choose from. The scene is painted in code
 // (scenery.ts, sprites.ts); everything people read or press is ordinary HTML,
 // so it works with a keyboard and a screen reader.
 //
 // With "reduce motion" on, the ride is skipped and the scene stands still.
 
-export type GameBike = { name: string; summary: string; page: string };
+export type GameBike = {
+  name: string;
+  /** Gearbox and engine, e.g. "Automatic, 125cc". */
+  facts: string;
+  summary: string;
+  page: string;
+};
 
 type Question = {
   [K in keyof Answers]: {
@@ -40,9 +46,10 @@ const QUESTIONS: Question[] = [
     title: "Where are you going?",
     options: [
       { value: "saigon", label: "Saigon and day trips", hint: "Cu Chi, Can Gio, Vung Tau" },
-      { value: "da-lat", label: "Da Lat", hint: "Up to the mountains and back" },
+      { value: "da-lat", label: "Da Lat", hint: "To the mountains and back" },
       { value: "da-nang", label: "Da Nang", hint: "One way from Saigon" },
       { value: "hanoi", label: "Hanoi", hint: "One way, the whole country" },
+      { value: "enduro", label: "Enduro riding", hint: "Dirt, rivers and trails" },
     ],
   },
   {
@@ -124,7 +131,7 @@ export function BikeGame({ bikes }: { bikes: Record<BikeSlug, GameBike> }) {
   const [state, dispatch] = useReducer(reduce, START);
   const { phase, answers } = state;
   const at = step(answers);
-  const pick = useMemo(() => (complete(answers) ? matchBikes(answers) : null), [answers]);
+  const picks = useMemo(() => (complete(answers) ? matchBikes(answers) : null), [answers]);
 
   // After each answer, move the reader to the new question or result.
   const game = useRef<HTMLDivElement>(null);
@@ -142,11 +149,14 @@ export function BikeGame({ bikes }: { bikes: Record<BikeSlug, GameBike> }) {
   };
 
   return (
-    <div ref={game} className={styles.game}>
+    <div
+      ref={game}
+      className={phase === "result" && picks ? `${styles.game} ${styles.wide}` : styles.game}
+    >
       <GameScreen
         phase={phase}
         answers={answers}
-        bike={pick?.[0] ?? null}
+        picks={picks}
         onStop={(stop) => dispatch({ type: "stop", stop })}
         onArrive={() => go({ type: "arrive" })}
       />
@@ -177,8 +187,8 @@ export function BikeGame({ bikes }: { bikes: Record<BikeSlug, GameBike> }) {
         )}
         {phase === "result" && complete(answers) && (
           <>
-            {pick ? (
-              <Result pick={pick} answers={answers} bikes={bikes} heading={heading} />
+            {picks ? (
+              <Result picks={picks} answers={answers} bikes={bikes} heading={heading} />
             ) : (
               <TalkFirst answers={answers} heading={heading} />
             )}
@@ -288,81 +298,78 @@ function Ride({
 }
 
 function Result({
-  pick: [first, second],
+  picks,
   answers,
   bikes,
   heading,
 }: {
-  pick: Pick;
+  picks: Picks;
   answers: Answers;
   bikes: Record<BikeSlug, GameBike>;
   heading: HeadingRef;
 }) {
+  const three = picks.length === 3;
   return (
-    <div className={styles.card}>
-      <p className={styles.kicker}>Your bike</p>
-      <h2 ref={heading} tabIndex={-1} className={styles.bikeName}>
-        {bikes[first].name}
+    <>
+      <h2 ref={heading} tabIndex={-1} className={styles.question}>
+        {three ? "Three bikes for your trip" : "Two bikes for your trip"}
       </h2>
-      <Image
-        src={`/bikes/${first}.webp`}
-        alt={bikes[first].name}
-        width={1200}
-        height={800}
-        sizes="(max-width: 600px) 80vw, 340px"
-        className={styles.photo}
-      />
-      <p className={styles.summary}>{bikes[first].summary}</p>
-      <div className={styles.actions}>
-        <Link
-          href={bookingHref(first, answers.route)}
-          className={ui.primary}
-          data-umami-event="Bike game: book"
-          data-umami-event-bike={first}
-        >
-          Check dates and price
-        </Link>
-        <Link href={bikes[first].page} className={ui.link}>
-          More about this bike
-        </Link>
-      </div>
-      <div className={styles.second}>
-        <Image
-          src={`/bikes/${second}.webp`}
-          alt=""
-          width={1200}
-          height={800}
-          sizes="120px"
-          className={styles.secondPhoto}
-        />
-        <p>
-          Already booked on your dates? Take the{" "}
-          <Link
-            href={bookingHref(second, answers.route)}
-            className={ui.link}
-            data-umami-event="Bike game: book second bike"
-            data-umami-event-bike={second}
-          >
-            {bikes[second].name}
-          </Link>
-          .
-        </p>
-      </div>
-    </div>
+      {!three && <p className={styles.note}>These are our two automatics that carry two people.</p>}
+      <ul className={styles.picks}>
+        {picks.map((slug) => {
+          const bike = bikes[slug];
+          return (
+            <li key={slug} className={styles.pick}>
+              <Link href={bike.page} className={styles.photoLink} tabIndex={-1} aria-hidden="true">
+                <Image
+                  src={`/bikes/${slug}.webp`}
+                  alt=""
+                  width={1200}
+                  height={800}
+                  sizes="130px"
+                  className={styles.photo}
+                />
+              </Link>
+              <div className={styles.about}>
+                <h3 className={styles.bikeName}>
+                  <Link href={bike.page}>{bike.name}</Link>
+                </h3>
+                <p className={styles.facts}>{bike.facts}</p>
+                <p className={styles.summary}>{bike.summary}</p>
+              </div>
+              <Link
+                href={bookingHref(slug, answers.route)}
+                className={`${ui.primary} ${styles.book}`}
+                aria-label={`Check dates and price for the ${bike.name}`}
+                data-umami-event="Bike game: book"
+                data-umami-event-bike={slug}
+              >
+                Check dates and price
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
+}
+
+function talkReason({ route, rider }: Answers): string {
+  if (rider === "scooter") return "Our enduro bikes all have gears and a clutch.";
+  if (route === "enduro") return "Enduro is a hard way to start riding.";
+  if (route === "saigon") return "Taking a passenger is a lot for your first time on a motorbike.";
+  return "That's a big trip for your first time on a motorbike.";
 }
 
 function TalkFirst({ answers, heading }: { answers: Answers; heading: HeadingRef }) {
   return (
     <div className={styles.card}>
-      <h2 ref={heading} tabIndex={-1} className={styles.bikeName}>
+      <h2 ref={heading} tabIndex={-1} className={styles.talkTitle}>
         Let&apos;s talk first
       </h2>
-      <p className={styles.summary}>
-        {answers.route === "saigon"
-          ? "Taking a passenger is a lot for your first time on a motorbike."
-          : "That's a big trip for your first time on a motorbike."}{" "}
-        Send us a message with your dates and we&apos;ll help you find what suits you.
+      <p className={styles.talk}>
+        {talkReason(answers)} Send us a message with your dates and we&apos;ll help you find what
+        suits you.
       </p>
       <WhatsAppLink message={talkFirstMessage(answers)} />
     </div>

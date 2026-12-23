@@ -11,7 +11,7 @@ import {
 } from "./bike-game";
 import { BIKE_CONTENT, BIKE_FACTS, pageSlug } from "./bikes";
 
-const ROUTES = ["saigon", "da-lat", "da-nang", "hanoi"] as const;
+const ROUTES = ["saigon", "da-lat", "da-nang", "hanoi", "enduro"] as const;
 const RIDERS = ["never", "scooter", "gears", "regular"] as const;
 const PEOPLE = ["solo", "two"] as const;
 const BAGS = ["light", "big"] as const;
@@ -25,14 +25,16 @@ const MATCHED = ALL.flatMap((a) => (matchBikes(a) ?? []).map((slug) => ({ ...a, 
 const label = (a: object) => Object.values(a).join(" / ");
 
 describe("choose your bike: matching", () => {
-  it("covers all 64 combinations, 14 of them sent to the shop", () => {
-    expect(ALL).toHaveLength(64);
-    expect(ALL.filter((a) => matchBikes(a) === null)).toHaveLength(14);
+  it("covers all 80 combinations, 22 of them sent to the shop", () => {
+    expect(ALL).toHaveLength(80);
+    expect(ALL.filter((a) => matchBikes(a) === null)).toHaveLength(22);
   });
 
-  it("sends first-time riders to the shop for any trip, or with a passenger", () => {
+  it("sends first-time riders to the shop for any trip, or with a passenger, and scooter riders for enduro", () => {
     for (const a of ALL) {
-      const talkFirst = a.rider === "never" && (a.route !== "saigon" || a.people === "two");
+      const talkFirst =
+        (a.rider === "never" && (a.route !== "saigon" || a.people === "two")) ||
+        (a.rider === "scooter" && a.route === "enduro");
       expect(matchBikes(a) === null, label(a)).toBe(talkFirst);
     }
   });
@@ -47,7 +49,19 @@ describe("choose your bike: matching", () => {
       expect(BIKE_FACTS[m.slug].gearbox?.type, label(m)).not.toBe("manual");
   });
 
-  it("keeps the bikes for experienced riders for regular riders", () => {
+  it("offers the XR150, CRF150 and WR155R for enduro, and nothing else", () => {
+    for (const a of ALL.filter((a) => a.route === "enduro")) {
+      const picks = matchBikes(a);
+      if (picks)
+        expect([...picks].sort(), label(a)).toEqual([
+          "honda-crf150",
+          "honda-xr150",
+          "yamaha-wr155r",
+        ]);
+    }
+  });
+
+  it("keeps the bikes for experienced riders for regular riders, enduro aside", () => {
     const experienced: BikeSlug[] = [
       "suzuki-gsx-r150",
       "honda-cb150x",
@@ -55,15 +69,21 @@ describe("choose your bike: matching", () => {
       "yamaha-wr155r",
       "kawasaki-versys-x300",
     ];
-    for (const m of MATCHED.filter((m) => experienced.includes(m.slug)))
+    for (const m of MATCHED.filter((m) => m.route !== "enduro" && experienced.includes(m.slug)))
       expect(m.rider, label(m)).toBe("regular");
   });
 
-  it("offers two different bikes, and every model at least once", () => {
+  it("offers three different bikes, or the only two automatics for two people", () => {
     for (const a of ALL) {
-      const pick = matchBikes(a);
-      if (pick) expect(pick[0], label(a)).not.toBe(pick[1]);
+      const picks = matchBikes(a);
+      if (!picks) continue;
+      const automaticForTwo = a.rider === "scooter" && a.people === "two";
+      expect(new Set(picks).size, label(a)).toBe(automaticForTwo ? 2 : 3);
+      expect(picks, label(a)).toHaveLength(automaticForTwo ? 2 : 3);
     }
+  });
+
+  it("offers every model at least once", () => {
     expect(new Set(MATCHED.map((m) => m.slug))).toEqual(new Set(Object.keys(GAME_BIKES)));
   });
 });
@@ -85,11 +105,15 @@ describe("choose your bike: links", () => {
     expect(bookingHref("honda-xr150", "da-nang")).toBe("/book?model=honda-xr150&dropoff=DA_NANG");
     expect(bookingHref("honda-xr150", "da-lat")).toBe("/book?model=honda-xr150");
     expect(bookingHref("honda-xr150", "saigon")).toBe("/book?model=honda-xr150");
+    expect(bookingHref("honda-xr150", "enduro")).toBe("/book?model=honda-xr150");
   });
 
   it("writes the first WhatsApp message from the answers", () => {
     expect(talkFirstMessage({ route: "hanoi", rider: "never", people: "two", bags: "big" })).toBe(
       "Hi! I've never ridden a motorbike and I'd like to ride one way to Hanoi with a passenger. What do you suggest?",
     );
+    expect(
+      talkFirstMessage({ route: "enduro", rider: "scooter", people: "solo", bags: "light" }),
+    ).toBe("Hi! I've only ridden scooters and I'd like to go enduro riding. What do you suggest?");
   });
 });

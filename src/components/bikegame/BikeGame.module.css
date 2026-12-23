@@ -47,7 +47,7 @@
 
 /* Focused from code after each answer, for screen readers. */
 .question:focus,
-.bikeName:focus {
+.talkTitle:focus {
   outline: none;
 }
 
@@ -61,6 +61,15 @@
   list-style: none;
 }
 
+/* An odd number of answers: the first one takes the whole row. */
+.options li:first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.options li:first-child:nth-last-child(odd) .option {
+  min-height: 60px;
+}
+
 .option {
   display: flex;
   flex-direction: column;
@@ -68,7 +77,7 @@
   gap: 2px;
   width: 100%;
   height: 100%;
-  min-height: 84px;
+  min-height: 78px;
   padding: 8px 12px;
   border: 2px solid var(--night-line);
   border-radius: 0;
@@ -172,58 +181,81 @@
 }
 
 .card {
-  padding: 18px 16px 16px;
+  padding: 18px 16px;
   background: var(--white);
   color: var(--night);
 }
 
-.kicker {
-  margin: 0;
-  color: var(--slate);
-}
-
-/* Not in the pixel letters: "XR150" would read as "XR1S0". */
-.bikeName {
+.talkTitle {
   margin: 0;
   font-size: var(--text-2xl);
+}
+
+.talk {
+  margin: 8px 0 16px;
+}
+
+.note {
+  margin: -8px 0 12px;
+  color: var(--fog);
+}
+
+/* Three equal choices: no bike stands out from the others. */
+.picks {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 8px 14px;
+  align-items: center;
+  padding: 12px;
+  background: var(--white);
+  color: var(--night);
 }
 
 .photo {
   display: block;
   width: 100%;
-  max-width: 230px;
   height: auto;
-  margin: 6px auto;
+}
+
+/* Not in the pixel letters: "XR150" would read as "XR1S0". */
+.bikeName {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.25;
+}
+
+.bikeName a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--lantern-red);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.facts {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--slate);
 }
 
 .summary {
-  margin: 8px 0 16px;
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-}
-
-.second {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--rule);
-}
-
-.second p {
-  margin: 0;
-}
-
-.secondPhoto {
-  flex: none;
-  width: 84px;
-  height: auto;
+.book {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  padding: 8px 20px;
 }
 
 .again {
@@ -240,16 +272,12 @@
   .panel {
     padding: 20px 24px;
   }
-
-  .photo {
-    max-width: 280px;
-  }
 }
 
 @media (min-width: 1000px) {
   .game {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-columns: minmax(0, 1fr) 430px;
     align-items: start;
   }
 
@@ -261,14 +289,25 @@
     min-height: 464px;
     padding: 12px 16px;
   }
-
-  .photo {
-    max-width: 210px;
-    margin: 0 auto;
+  /* The result: the scene across the page, the bikes in a row under it. */
+  .wide {
+    display: block;
   }
 
-  .second {
-    margin-top: 12px;
-    padding-top: 10px;
+  .wide .screen {
+    height: 348px;
+  }
+
+  .wide .panel {
+    min-height: 0;
+  }
+
+  .picks {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .pick {
+    grid-template-rows: 1fr auto;
   }
 }

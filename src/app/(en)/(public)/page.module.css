@@ -140,6 +140,51 @@
   background: var(--white);
 }
 
+/* The way into the "Which bike is right for you?" game, right under the
+   booking bar for people who don't know what to book yet. Star yellow edge:
+   red stays on "Book". */
+.heroGame {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 8px 22px 8px 14px;
+  border: 2px solid var(--star);
+  border-radius: 16px;
+  background: rgb(12 34 112 / 0.85);
+  color: var(--white);
+  line-height: 1.3;
+  text-align: left;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.heroGame:hover {
+  background: var(--night-raised);
+}
+
+.heroGame:focus-visible {
+  outline: 3px solid var(--star);
+  outline-offset: 3px;
+}
+
+.heroGame strong,
+.heroGame span span {
+  display: block;
+}
+
+.heroGame span span {
+  font-size: var(--text-sm);
+  color: #dce5ec;
+}
+
+.heroGameRider {
+  flex: none;
+  width: 64px;
+  height: auto;
+  image-rendering: pixelated;
+}
+
 /* The three reasons to trust the shop, as small chips under the bar. */
 .trust {
   display: flex;

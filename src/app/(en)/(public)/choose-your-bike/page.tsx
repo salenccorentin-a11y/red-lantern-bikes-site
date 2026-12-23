@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BikeGame, type GameBike } from "@/components/bikegame/BikeGame";
 import ui from "@/components/ui.module.css";
 import { GAME_BIKES, type BikeSlug } from "@/content/bike-game";
-import { BIKE_CONTENT, pageSlug } from "@/content/bikes";
+import { BIKE_CONTENT, BIKE_FACTS, pageSlug } from "@/content/bikes";
 import { shareMetadata } from "@/seo/share";
 import styles from "./choose-your-bike.module.css";
 
@@ -14,7 +14,7 @@ import styles from "./choose-your-bike.module.css";
 const PATH = "/choose-your-bike";
 const TITLE = "Which Motorbike Should You Rent in Vietnam? | Red Lantern Bikes";
 const DESCRIPTION =
-  "Tell us where you're riding, how much you've ridden and what you're carrying. Take a short 8-bit ride through Vietnam and see which of our bikes fits your trip.";
+  "Tell us where you're riding, how much you've ridden and what you're carrying. Take a short 8-bit ride through Vietnam and see which of our bikes fit your trip.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -43,7 +43,18 @@ const pixel = Pixelify_Sans({
 const bikes = Object.fromEntries(
   Object.entries(GAME_BIKES).map(([slug, name]): [string, GameBike] => {
     const page = pageSlug(slug);
-    return [slug, { name, summary: BIKE_CONTENT[page].summary, page: `/bikes/${page}` }];
+    const { gearbox, engineCc } = BIKE_FACTS[slug];
+    const gears = { automatic: "Automatic", "semi-automatic": "Semi-automatic", manual: "Manual" };
+    const facts = [gearbox && gears[gearbox.type], engineCc && `${engineCc}cc`];
+    return [
+      slug,
+      {
+        name,
+        facts: facts.filter(Boolean).join(", "),
+        summary: BIKE_CONTENT[page].summary,
+        page: `/bikes/${page}`,
+      },
+    ];
   }),
 ) as Record<BikeSlug, GameBike>;
 
@@ -51,9 +62,9 @@ export default function ChooseYourBikePage() {
   return (
     <main className={`${ui.sectionMist} ${pixel.variable}`}>
       <div className={styles.page}>
-        <h1 className={styles.title}>Choose your bike</h1>
+        <h1 className={styles.title}>Which bike is right for you?</h1>
         <p className={styles.intro}>
-          Four questions and a short ride, then we&apos;ll show you the bike that fits your trip.
+          Four questions and a short ride, then the bikes that fit your trip.
         </p>
         <BikeGame bikes={bikes} />
         <p className={styles.after}>

@@ -1,7 +1,7 @@
 // The home page, in any language (English at /, French at /fr, Korean at /ko).
 
 import type { Metadata } from "next";
-import { getImageProps } from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -29,6 +29,7 @@ import { getSettings } from "@/server/availability";
 import { listModels, onePerPage } from "@/server/fleet";
 import karstRoad from "../../public/photos/karst-road.webp";
 import karstRoadPhone from "../../public/photos/karst-road-phone.webp";
+import gameRider from "../../public/choose-your-bike/rider.png";
 import { shareMetadata } from "@/seo/share";
 
 const styles = pageStyles;
@@ -97,6 +98,20 @@ export function HomeView({ lang }: { lang: Locale }) {
               {m.common.bookABike}
             </button>
           </form>
+          {/* The game is in English only for now (owner, 2026-12-23). */}
+          {lang === "en" && (
+            <Link
+              href="/choose-your-bike"
+              className={styles.heroGame}
+              data-umami-event="Bike game: from home hero"
+            >
+              <Image src={gameRider} alt="" unoptimized className={styles.heroGameRider} />
+              <span>
+                <strong>Which bike is right for you?</strong>
+                <span>Play our 30-second game</span>
+              </span>
+            </Link>
+          )}
           <ul className={styles.trust}>
             <li>
               <StarIcon /> {fill(t.trustRating, { rating: BUSINESS.googleRating })}

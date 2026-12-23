@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef } from "react";
-import type { Answers, BikeSlug } from "@/content/bike-game";
+import type { Answers, Picks } from "@/content/bike-game";
 import styles from "./BikeGame.module.css";
 import { Pixels } from "./pixels";
-import { drawLand, drawShop, ROAD, STOPS } from "./scenery";
+import { bumpiness, drawLand, drawShop, drawSplash, ROAD, STOPS } from "./scenery";
 import {
   BIKE_SPRITE,
   drawBike,
   drawCoveredBike,
   drawLuggage,
+  drawParkedBike,
   drawPerson,
   PERSON_SPRITE,
 } from "./sprites";
@@ -28,12 +29,13 @@ const SPEED = 95;
 type Props = {
   phase: "ask" | "ride" | "result";
   answers: Partial<Answers>;
-  bike: BikeSlug | null;
+  /** The bikes that fit: the first is ridden, all are parked at the end. */
+  picks: Picks | null;
   onStop: (stop: number) => void;
   onArrive: () => void;
 };
 
-export function GameScreen({ phase, answers, bike, onStop, onArrive }: Props) {
+export function GameScreen({ phase, answers, picks, onStop, onArrive }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reachStop = useEffectEvent(onStop);
   const arrive = useEffectEvent(onArrive);
@@ -45,14 +47,16 @@ export function GameScreen({ phase, answers, bike, onStop, onArrive }: Props) {
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const { route, rider, people, bags } = answers;
-    const onRoad = bike && route && rider && people && bags;
+    const onRoad = picks && route && rider && people && bags;
     const paint =
-      onRoad && phase !== "ask"
+      onRoad && phase === "ride"
         ? ridePainter(
             route,
-            [0, 1].map((turn) => drawBike(bike, rider, people, bags, turn)),
+            [0, 1].map((turn) => drawBike(picks[0], rider, people, bags, turn)),
           )
-        : shopPainter(answers);
+        : onRoad && phase === "result"
+          ? parkedPainter(route, picks)
+          : shopPainter(answers);
     const stops = route ? STOPS[route].length : 0;
     const rideSeconds = stops * SECONDS_PER_LEG - SECONDS_PER_LEG + SECONDS_AT_END;
 
@@ -66,9 +70,8 @@ export function GameScreen({ phase, answers, bike, onStop, onArrive }: Props) {
       el.width = width;
       el.height = HEIGHT;
     };
-    // The result keeps the last view of the ride, standing still.
     const show = (seconds: number) => {
-      paint(picture, spare, phase === "result" ? rideSeconds : seconds, phase === "ride");
+      paint(picture, spare, seconds);
       context.putImageData(new ImageData(picture.rgba, picture.width, HEIGHT), 0, 0);
     };
 
@@ -112,13 +115,13 @@ export function GameScreen({ phase, answers, bike, onStop, onArrive }: Props) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [phase, answers, bike]);
+  }, [phase, answers, picks]);
 
   // Decoration: the questions and the result say everything it shows.
   return <canvas ref={canvas} className={styles.screen} aria-hidden="true" />;
 }
 
-type Painter = (p: Pixels, spare: Pixels, seconds: number, riding: boolean) => void;
+type Painter = (p: Pixels, spare: Pixels, seconds: number) => void;
 
 /** Outside the shop: the rider, then a passenger and bags as people answer. */
 function shopPainter({ rider, people, bags }: Partial<Answers>): Painter {
@@ -140,7 +143,7 @@ function shopPainter({ rider, people, bags }: Partial<Answers>): Painter {
 
 function ridePainter(route: Answers["route"], bike: Pixels[]): Painter {
   const stops = STOPS[route];
-  return (p, spare, seconds, riding) => {
+  return (p, spare, seconds) => {
     const road = seconds * SPEED + 300;
     const at = Math.min(stops.length - 1, Math.floor(seconds / SECONDS_PER_LEG));
     drawLand(p, stops[at].land, road, seconds);
@@ -150,11 +153,29 @@ function ridePainter(route: Answers["route"], bike: Pixels[]): Painter {
       drawLand(spare, stops[at + 1].land, road, seconds);
       p.dissolve(spare, 1 - left / DISSOLVE_SECONDS);
     }
-    const bounce = riding && Math.floor(seconds * 9) % 3 === 0 ? 1 : 0;
+    const { land } = stops[at];
+    const bounce = Math.floor(seconds * 9) % 3 === 0 ? bumpiness(land) : 0;
     // Pulls away from the left, then holds a little left of the middle.
     const home = p.width * 0.46 - BIKE_SPRITE.width / 2;
     const x = home - Math.max(0, 1 - seconds / 0.9) ** 2 * (home + BIKE_SPRITE.width);
-    const turn = riding ? Math.floor(seconds * 12) % 2 : 0;
+    const turn = Math.floor(seconds * 12) % 2;
     p.stamp(bike[turn], x, HEIGHT - ROAD + 14 - BIKE_SPRITE.ground - bounce);
+    if (land === "river") drawSplash(p, Math.round(x), seconds);
+  };
+}
+
+/** The end of the ride: the bikes to choose from, side by side. */
+function parkedPainter(route: Answers["route"], picks: Picks): Painter {
+  const { land } = STOPS[route][STOPS[route].length - 1];
+  const bikes = picks.map(drawParkedBike);
+  return (p) => {
+    drawLand(p, land, 700, 0);
+    // Each bike stands above its own card when the cards are in a row.
+    const gap = Math.floor(p.width / bikes.length);
+    const left = (p.width - gap * bikes.length) / 2;
+    // A bike fills the 46 pixels from the 11th on of its 64-pixel picture.
+    bikes.forEach((bike, i) =>
+      p.stamp(bike, left + i * gap + (gap - 46) / 2 - 11, HEIGHT - ROAD + 14 - BIKE_SPRITE.ground),
+    );
   };
 }

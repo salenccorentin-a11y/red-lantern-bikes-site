@@ -114,7 +114,7 @@ From the Impeccable audit (14/20) and critique (28/40); owner: booking page firs
 
 ## "Choose your bike" game (23 December 2026)
 
-- **What**: `/choose-your-bike`, four questions, a short 8-bit ride, then two bikes with links to the booking page (bike and drop-off filled in). English only for now, linked from the bikes list, not from the home page.
-- **Matching** is a plain table in `src/content/bike-game.ts`, checked by the owner. Two people never get the Wave Alpha, Vision or GD110. First-time riders planning a trip, or with a passenger, are sent to WhatsApp.
+- **What**: `/choose-your-bike`, four questions, a short 8-bit ride, then three bikes side by side, each with a link to the booking page (bike and drop-off filled in). English only for now, opened from a button in the English home page hero ("Which bike is right for you?") and from the bikes list.
+- **Matching** is a plain table in `src/content/bike-game.ts`, checked by the owner. Two people never get the Wave Alpha, Vision or GD110. First-time riders planning a trip, or with a passenger, are sent to WhatsApp. Enduro offers the XR150, CRF150 and WR155R, which all have a clutch, so scooter-only riders are sent to WhatsApp for it. Scooter-only riders with a passenger get two bikes: only the NVX125 and NVX155 are automatic and carry two.
 - **No prices and no availability in the game**: both come from the booking page, so nothing here goes out of date. Adding or removing a bike model makes a test fail until the table is updated.
 - **All drawn in code** (`src/components/bikegame`): no image files for the scenes, no sound, nothing for the server to do beyond serving the page.

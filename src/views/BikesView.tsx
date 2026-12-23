@@ -47,7 +47,7 @@ export function BikesView({ lang }: { lang: Locale }) {
             <p className={styles.prose}>
               Not sure which one?{" "}
               <Link href="/choose-your-bike" className={ui.link}>
-                Answer four questions and we&apos;ll pick one for your trip
+                Answer four questions and see the ones that fit your trip
               </Link>
               .
             </p>
