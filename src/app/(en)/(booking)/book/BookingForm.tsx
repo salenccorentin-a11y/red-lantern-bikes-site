@@ -8,10 +8,10 @@
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { DATE_LOCALE, fill, type Locale } from "@/i18n/config";
+import { fill, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import { shiftDay, tripDays } from "@/lib/date-range";
-import { formatDisplayDate, parseIsoDate } from "@/lib/dates";
+import { formatDateRange, formatDisplayDate } from "@/lib/dates";
 import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import { formatUsdApprox, formatVnd } from "@/lib/money";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
@@ -666,7 +666,7 @@ export function BookingForm(props: {
               <span className={styles.mobileBarBike}>
                 {model.name}{" "}
                 <span className={styles.mobileBarDates}>
-                  {shortRange(startDate, endDate, lang)}
+                  {formatDateRange(startDate, endDate, lang)}
                 </span>
               </span>
               <span className={styles.mobileBarLine}>
@@ -687,18 +687,6 @@ export function BookingForm(props: {
       </div>
     </form>
   );
-}
-
-/** "1–8 Dec" or "28 Dec – 3 Jan", in the page's language. */
-function shortRange(start: string, end: string, lang: Locale): string {
-  const from = parseIsoDate(start);
-  const to = parseIsoDate(end);
-  if (!from || !to) return "";
-  return new Intl.DateTimeFormat(DATE_LOCALE[lang], {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  }).formatRange(from, to);
 }
 
 function Option(props: {

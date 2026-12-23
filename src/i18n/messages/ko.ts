@@ -83,6 +83,7 @@ export const ko: Messages = {
     popularTitle: "인기 오토바이",
     popularIntro: "도시용 쉬운 반자동부터 전국 여행용 어드벤처 바이크까지.",
     seeAllBikes: "모든 오토바이 보기",
+    seeAllGuides: "모든 가이드 보기",
     ridersTitle: "저희 매장에서 출발한 라이더들",
     ridersIntro: "함께 달린 여행자들이 Google에서 {rating}점을 주셨습니다.",
     ridersAlt: "1군 매장 앞에서 Red Lantern 오토바이와 함께한 라이더들",

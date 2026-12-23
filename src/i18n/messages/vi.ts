@@ -83,6 +83,7 @@ export const vi: Messages = {
     popularTitle: "Xe được thuê nhiều",
     popularIntro: "Từ xe số dễ đi trong phố đến xe địa hình cho cả hành trình xuyên Việt.",
     seeAllBikes: "Xem tất cả xe",
+    seeAllGuides: "Xem tất cả bài viết",
     ridersTitle: "Những người đã lên đường từ tiệm của chúng tôi",
     ridersIntro: "Được {rating} điểm trên Google từ những du khách đã đi cùng chúng tôi.",
     ridersAlt: "Khách cùng xe Red Lantern trước cửa tiệm ở Quận 1",

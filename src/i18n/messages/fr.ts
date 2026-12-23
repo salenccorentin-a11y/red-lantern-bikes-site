@@ -82,6 +82,7 @@ export const fr: Messages = {
     popularTitle: "Motos populaires",
     popularIntro: "D'une semi-automatique facile pour la ville à une moto trail pour tout le pays.",
     seeAllBikes: "Voir toutes les motos",
+    seeAllGuides: "Voir tous les guides",
     ridersTitle: "Ils sont partis de notre boutique",
     ridersIntro: "Noté {rating} sur Google par les voyageurs qui ont roulé avec nous.",
     ridersAlt: "Des motards avec leurs motos Red Lantern devant la boutique, 1er arrondissement",

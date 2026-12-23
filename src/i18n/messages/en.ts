@@ -86,6 +86,7 @@ export const en = {
     popularIntro:
       "From an easy semi-automatic for the city to an adventure bike for the whole country.",
     seeAllBikes: "See all bikes",
+    seeAllGuides: "See all guides",
     ridersTitle: "Riders who set off from our shop",
     ridersIntro: "Rated {rating} on Google by the travellers who rode with us.",
     ridersAlt: "Riders with their Red Lantern bikes outside the shop in District 1",

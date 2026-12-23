@@ -24,7 +24,11 @@ const KEPT_LANGS: [string, Locale][] = [
 ];
 const OLD_PREFIXES = `${LANGS}|${KEPT_LANGS.map(([prefix]) => prefix).join("|")}`;
 
-/** Old shop product slug → new bike page (or the bike list if not in the fleet). */
+/**
+ * Old shop product slug → new bike page (or the bike list if not in the fleet).
+ * Odoo finds a product by the number at the end and accepts any name before it
+ * (Google still knows /shop/yamaha-nvx-125-12), so the rules match the number.
+ */
 export const PRODUCT_TO_BIKE: Record<string, string> = {
   "honda-wave-alpha-110cc-35": "/bikes/wave-alpha-110",
   "suzuki-gd110-38": "/bikes/suzuki-gd110",
@@ -54,7 +58,12 @@ function englishRules(): [string, string][] {
     ["/helpdesk/:path*", "/contact"],
   ];
   for (const [product, bike] of Object.entries(PRODUCT_TO_BIKE)) {
-    rules.push([`/shop/${product}`, bike], [`/shop/:category/${product}`, bike]);
+    const id = product.match(/\d+$/)![0];
+    rules.push(
+      [`/shop/:product([^/]+-${id})`, bike],
+      // Not /shop/category/motorcycle-12: categories have their own numbers.
+      [`/shop/:category((?!category/)[^/]+)/:product([^/]+-${id})`, bike],
+    );
   }
   rules.push(
     ["/shop/:page(cart|wishlist|checkout|payment|confirmation|address)", "/book"],

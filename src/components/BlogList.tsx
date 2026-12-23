@@ -6,7 +6,16 @@ import styles from "@/app/(en)/(public)/content.module.css";
 
 type ListedPost = { path: string; title: string; cover?: string | null; date?: string | null };
 
-export function BlogList({ posts, lang = "en" }: { posts: ListedPost[]; lang?: Locale }) {
+export function BlogList({
+  posts,
+  lang = "en",
+  titleAs: Title = "h2",
+}: {
+  posts: ListedPost[];
+  lang?: Locale;
+  /** "h3" when the list sits under a section title (the home page). */
+  titleAs?: "h2" | "h3";
+}) {
   return (
     <div className={styles.cards}>
       {posts.map((p) => (
@@ -22,7 +31,7 @@ export function BlogList({ posts, lang = "en" }: { posts: ListedPost[]; lang?: L
             />
           )}
           <span className={styles.cardBody}>
-            <h2 className={styles.cardTitle}>{p.title}</h2>
+            <Title className={styles.cardTitle}>{p.title}</Title>
             {p.date && <p className={styles.cardText}>{formatDisplayDate(p.date, lang)}</p>}
           </span>
         </Link>
