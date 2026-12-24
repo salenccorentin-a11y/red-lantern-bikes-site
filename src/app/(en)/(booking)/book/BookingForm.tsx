@@ -432,7 +432,10 @@ export function BookingForm(props: {
                   )}
                   {route && m.oneWayFees[route.toCity] !== undefined && (
                     <span className={`${styles.small} ${styles.bikeNote}`}>
-                      {fill(t.inclFee, { fee: formatVnd(m.oneWayFees[route.toCity]!) })}
+                      {/* Only the price of a whole trip has the fee in it, not the price per day. */}
+                      {fill(price?.ok ? t.inclFee : t.plusFee, {
+                        fee: formatVnd(m.oneWayFees[route.toCity]!),
+                      })}
                     </span>
                   )}
                   {!price?.ok && !route && (

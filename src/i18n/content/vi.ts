@@ -183,7 +183,7 @@ export const viContent: TranslatedContent = {
       id: "security-deposit",
       question: "Có tiền thế chân không?",
       answer: [
-        "Có, khi nhận xe: để lại hộ chiếu, hoặc tiền mặt 300 US$ cho xe tay ga hay 500 US$ cho xe côn tay. Bạn nhận lại khi trả xe.",
+        "Có, khi nhận xe: để lại hộ chiếu, hoặc tiền mặt 300 US$ cho xe tay ga hay 500 US$ cho xe côn tay. Bạn nhận lại khi trả xe, ngay tại nơi trả xe.",
         "Bạn phải từ 18 tuổi trở lên để thuê xe.",
       ],
     },

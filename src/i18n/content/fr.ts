@@ -181,7 +181,7 @@ export const frContent: TranslatedContent = {
       id: "security-deposit",
       question: "Y a-t-il une caution ?",
       answer: [
-        "Oui, au départ : laissez-nous votre passeport, ou une caution en espèces de 300 $ US pour un scooter ou 500 $ US pour une moto. Elle vous est rendue au retour de la moto.",
+        "Oui, au départ : laissez-nous votre passeport, ou une caution en espèces de 300 $ US pour un scooter ou 500 $ US pour une moto. Elle vous est rendue au retour de la moto, là où vous la rendez.",
         "Il faut avoir 18 ans ou plus pour louer une moto.",
       ],
     },

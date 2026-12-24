@@ -13,9 +13,9 @@ export const metadata: Metadata = {
     "What personal data Red Lantern Bikes collects, why, and how to contact us about it.",
 };
 
-// DRAFT. Describes what the site actually does with personal data. Have it
-// reviewed before launch, including against Vietnam's personal data rules
-// (Decree 13/2023/ND-CP and later law).
+// Describes what the site actually does with personal data. Public "Draft"
+// notice removed by the owner, 24 Dec 2026. Not yet checked against Vietnam's
+// personal data rules (Decree 13/2023/ND-CP and later law).
 
 export default function PrivacyPage() {
   return (
@@ -26,8 +26,6 @@ export default function PrivacyPage() {
       />
       <main className={styles.page}>
         <div className={styles.prose}>
-          <p className={styles.draftNote}>Draft: to be reviewed before the site goes live.</p>
-
           <h2>Who is responsible</h2>
           <p>
             {BUSINESS.name}, {ADDRESS_LINE}, {BUSINESS.country}.

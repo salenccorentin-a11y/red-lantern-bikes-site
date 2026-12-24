@@ -26,25 +26,52 @@
   outline-offset: 3px;
 }
 
-/* Read by screen readers on phones, shown on wider screens. */
 .label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Phones: a slim bar along the bottom edge. The round button sat on top of the
+   text it floated over; the page scrolls under a bar (24 December 2026). */
+@media (max-width: 899px) {
+  .float {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: calc(var(--whatsapp-bar) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 0;
+    border-top: 1px solid var(--night-line);
+    box-shadow: 0 -4px 16px rgb(12 34 112 / 0.18);
+  }
+
+  .float:focus-visible {
+    outline-offset: -4px;
+  }
 }
 
 /* Bike pages have a price bar fixed to the bottom on phones: sit inside it, at
    the right end (bike.module.css keeps the room), so no text is covered. */
 @media (max-width: 899px) {
   :global(body:has([data-bottom-bar])) .float {
+    left: auto;
     right: 16px;
     bottom: calc(12px + env(safe-area-inset-bottom));
     width: 44px;
     height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
     box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9);
+  }
+
+  /* Room for the icon only; screen readers still read the words. */
+  :global(body:has([data-bottom-bar])) .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -60,13 +87,5 @@
     bottom: 24px;
     width: auto;
     padding: 0 22px 0 16px;
-  }
-
-  .label {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
   }
 }

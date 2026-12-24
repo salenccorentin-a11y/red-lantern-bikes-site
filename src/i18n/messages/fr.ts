@@ -229,6 +229,7 @@ export const fr: Messages = {
       "Les frais dépendent de la moto et s'ajoutent une seule fois au prix de la location.",
     feesBike: "Moto",
     feesTo: "Vers {city}",
+    feesToEither: "Vers {a} ou {b}",
     notOffered: "Non proposé",
     planningTitle: "Préparer le voyage",
     planning: [
@@ -338,6 +339,7 @@ export const fr: Messages = {
     forDays: "pour {days}",
     perDay: "/ jour",
     inclFee: "frais d'aller simple compris : {fee}",
+    plusFee: "+ {fee} de frais d'aller simple, une seule fois",
     fromLongest: "dès {price} / jour en location longue",
     notForTrip: "Non disponible pour ce voyage",
     bookedOut: "Réservée à ces dates",
@@ -374,7 +376,7 @@ export const fr: Messages = {
     reserving: "Envoi…",
     fine: "Demande gratuite : rien à payer maintenant. Nous bloquons la moto et répondons par e-mail, en général en quelques heures. Une fois la réservation confirmée, nous organisons l'acompte de réservation avec vous.",
     security:
-      "Au départ, vous laissez aussi une caution : votre passeport, ou des espèces (300 $ US pour un scooter, 500 $ US pour une moto). Elle vous est rendue au retour de la moto.",
+      "Au départ, vous laissez aussi une caution : votre passeport, ou des espèces (300 $ US pour un scooter, 500 $ US pour une moto). Elle vous est rendue au retour de la moto, là où vous la rendez.",
     help: "Une question ? Écrivez-nous sur WhatsApp",
     helpMessageTrip:
       "Bonjour Red Lantern Bikes ! J'ai une question sur la réservation de la {bike} du {start} au {end}.",

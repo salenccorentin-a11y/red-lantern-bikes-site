@@ -225,6 +225,7 @@ export const vi: Messages = {
     feesIntro: "Phí tùy theo xe và được cộng một lần vào giá thuê.",
     feesBike: "Xe",
     feesTo: "Đến {city}",
+    feesToEither: "Đến {a} hoặc {b}",
     notOffered: "Không có",
     planningTitle: "Lên kế hoạch cho chuyến đi",
     planning: [
@@ -332,6 +333,7 @@ export const vi: Messages = {
     forDays: "cho {days}",
     perDay: "/ ngày",
     inclFee: "đã gồm phí một chiều {fee}",
+    plusFee: "+ phí một chiều {fee}, tính một lần",
     fromLongest: "từ {price} / ngày khi thuê dài",
     notForTrip: "Không có cho chuyến này",
     bookedOut: "Đã có người đặt vào những ngày này",
@@ -368,7 +370,7 @@ export const vi: Messages = {
     reserving: "Đang gửi…",
     fine: "Gửi yêu cầu miễn phí: bạn chưa phải trả gì. Chúng tôi giữ xe và trả lời qua email, thường trong vài giờ. Khi đã xác nhận, chúng tôi sẽ thống nhất khoản tiền đặt cọc với bạn.",
     security:
-      "Khi nhận xe, bạn cũng để lại tiền thế chân: hộ chiếu, hoặc tiền mặt (300 US$ cho xe tay ga, 500 US$ cho xe côn tay). Bạn nhận lại khi trả xe.",
+      "Khi nhận xe, bạn cũng để lại tiền thế chân: hộ chiếu, hoặc tiền mặt (300 US$ cho xe tay ga, 500 US$ cho xe côn tay). Bạn nhận lại khi trả xe, ngay tại nơi trả xe.",
     help: "Có câu hỏi? Hỏi chúng tôi qua WhatsApp",
     helpMessageTrip:
       "Chào Red Lantern Bikes! Mình có câu hỏi về việc đặt xe {bike} từ {start} đến {end}.",

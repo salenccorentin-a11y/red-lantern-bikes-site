@@ -225,6 +225,7 @@ export const ko: Messages = {
     feesIntro: "요금은 오토바이에 따라 다르며 대여료에 한 번만 추가됩니다.",
     feesBike: "오토바이",
     feesTo: "{city}행",
+    feesToEither: "{a} 또는 {b}행",
     notOffered: "이용 불가",
     planningTitle: "여행 계획",
     planning: [
@@ -330,6 +331,7 @@ export const ko: Messages = {
     forDays: "{days} 기준",
     perDay: "/ 1일",
     inclFee: "편도 요금 {fee} 포함",
+    plusFee: "+ 편도 요금 {fee} (1회)",
     fromLongest: "장기 대여 시 1일 {price}부터",
     notForTrip: "이 여행에는 이용 불가",
     bookedOut: "이 날짜에 예약 마감",
@@ -364,7 +366,7 @@ export const ko: Messages = {
     reserving: "보내는 중…",
     fine: "요청은 무료이며 지금은 결제하실 것이 없습니다. 오토바이를 확보해 두고 보통 몇 시간 안에 이메일로 답변드립니다. 확정되면 예약금 결제를 위해 연락드립니다.",
     security:
-      "픽업 시 보증금도 맡기셔야 합니다: 여권 또는 현금(스쿠터 미화 300달러, 오토바이 미화 500달러). 오토바이를 반납하면 돌려드립니다.",
+      "픽업 시 보증금도 맡기셔야 합니다: 여권 또는 현금(스쿠터 미화 300달러, 오토바이 미화 500달러). 오토바이를 반납하실 때 반납 장소에서 돌려드립니다.",
     help: "궁금한 점이 있으신가요? WhatsApp으로 문의하세요",
     helpMessageTrip:
       "안녕하세요 Red Lantern Bikes! {start}부터 {end}까지 {bike} 예약에 대해 문의드립니다.",

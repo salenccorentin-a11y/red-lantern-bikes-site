@@ -229,6 +229,7 @@ export const en = {
     feesIntro: "The fee depends on the bike and is added once to the rental price.",
     feesBike: "Bike",
     feesTo: "To {city}",
+    feesToEither: "To {a} or {b}",
     notOffered: "Not offered",
     planningTitle: "Planning the ride",
     planning: [
@@ -336,6 +337,7 @@ export const en = {
     forDays: "for {days}",
     perDay: "/ day",
     inclFee: "incl. one-way fee {fee}",
+    plusFee: "+ {fee} one-way fee, once",
     fromLongest: "from {price} / day on long rentals",
     notForTrip: "Not available for this trip",
     bookedOut: "Booked for these dates",
@@ -372,7 +374,7 @@ export const en = {
     reserving: "Sending…",
     fine: "Free request: nothing to pay now. We hold the bike and reply by email, usually within a few hours. Once we confirm, we arrange the booking deposit with you.",
     security:
-      "At pick-up you also leave a security deposit: your passport, or cash (US$300 for a scooter, US$500 for a motorcycle). You get it back when you return the bike.",
+      "At pick-up you also leave a security deposit: your passport, or cash (US$300 for a scooter, US$500 for a motorcycle). You get it back when and where you return the bike.",
     help: "Questions? Ask us on WhatsApp",
     helpMessageTrip:
       "Hi Red Lantern Bikes! I have a question about booking the {bike} from {start} to {end}.",

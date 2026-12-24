@@ -16,9 +16,9 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  /* The first screen, under the 64px header. */
-  min-height: calc(100svh - 64px);
-  padding: 48px var(--gutter) 36px;
+  /* The first screen, between the 64px header and the WhatsApp bar. */
+  min-height: calc(100svh - 64px - var(--whatsapp-bar));
+  padding: 28px var(--gutter) 20px;
   background: var(--night);
   color: var(--white);
   text-align: center;
@@ -41,19 +41,23 @@
 /* The photo keeps its own colours (owner's pick, 2026-11-22: option A; the
    Egyptian blue veil tinted it blue-purple). A neutral dark shade sits only
    under the words, a light one under the header, and a short fade at the
-   bottom joins the route band's blue. */
+   bottom joins the route band's blue. The shade is dark enough for white text
+   on the bright clouds: 3:1 for the title, 4.5:1 for the lines under it
+   (24 December 2026). */
 .heroMedia::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(
-      ellipse 50% 46% at 50% 54%,
-      rgb(4 8 22 / 0.58) 0%,
-      rgb(4 8 22 / 0.3) 55%,
-      rgb(4 8 22 / 0) 100%
+    linear-gradient(
+      to bottom,
+      rgb(4 8 22 / 0.4) 0%,
+      rgb(4 8 22 / 0.54) 10%,
+      rgb(4 8 22 / 0.54) 46%,
+      rgb(4 8 22 / 0.12) 64%,
+      rgb(4 8 22 / 0.12) 78%,
+      rgb(4 8 22 / 0.4) 96%
     ),
-    linear-gradient(to bottom, rgb(4 8 22 / 0.4) 0%, rgb(4 8 22 / 0) 16%),
     linear-gradient(to top, var(--night) 0%, rgb(12 34 112 / 0) 12%);
 }
 
@@ -71,7 +75,8 @@
   line-height: 1.03;
   letter-spacing: -0.03em;
   text-wrap: balance;
-  text-shadow: 0 2px 28px rgb(4 8 22 / 0.55);
+  /* No text shadow: the words arrive one by one (BlurHeading), and each word's
+     shadow would fall on the one before it and turn it grey. */
 }
 
 .lead {
@@ -245,6 +250,20 @@
   .hero {
     min-height: clamp(600px, calc(100svh - 64px), 900px);
     padding: 64px 48px 48px;
+  }
+
+  /* Wide screens: the shade stays behind the words, the sides keep their colours. */
+  .heroMedia::after {
+    background:
+      radial-gradient(
+        ellipse 46% 62% at 50% 42%,
+        rgb(4 8 22 / 0.6) 0%,
+        rgb(4 8 22 / 0.5) 50%,
+        rgb(4 8 22 / 0) 100%
+      ),
+      radial-gradient(ellipse 16% 12% at 50% 88%, rgb(4 8 22 / 0.5) 0%, rgb(4 8 22 / 0) 100%),
+      linear-gradient(to bottom, rgb(4 8 22 / 0.4) 0%, rgb(4 8 22 / 0) 16%),
+      linear-gradient(to top, var(--night) 0%, rgb(12 34 112 / 0) 12%);
   }
 
   .lead {

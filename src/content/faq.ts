@@ -56,7 +56,7 @@ export const FAQ: Faq[] = [
     id: "security-deposit",
     question: "Is there a security deposit?",
     answer: [
-      "Yes, at pick-up: leave your passport with us, or a cash deposit of US$300 for a scooter or US$500 for a motorcycle. You get it back when you return the bike.",
+      "Yes, at pick-up: leave your passport with us, or a cash deposit of US$300 for a scooter or US$500 for a motorcycle. You get it back when and where you return the bike.",
       "You need to be 18 or older to rent a bike.",
     ],
   },

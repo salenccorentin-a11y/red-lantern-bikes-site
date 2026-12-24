@@ -13,10 +13,11 @@ export const metadata: Metadata = {
   description: "The terms for renting a motorbike from Red Lantern Bikes in Saigon.",
 };
 
-// DRAFT. Written from the booking rules and the owner's answers (21 Oct 2026).
+// Written from the booking rules and the owner's answers (21 Oct 2026).
 // Insurance, return hours and late returns follow the rental contract of
 // 11 Nov 2026. The fine amounts stay in the contract, not on the site (owner,
-// 16 Nov 2026). Have it reviewed, ideally by a Vietnamese lawyer, before launch.
+// 16 Nov 2026). Public "Draft" notice removed by the owner, 24 Dec 2026. Not yet
+// read by a Vietnamese lawyer.
 
 export default function TermsPage() {
   return (
@@ -27,8 +28,6 @@ export default function TermsPage() {
       />
       <main className={styles.page}>
         <div className={styles.prose}>
-          <p className={styles.draftNote}>Draft: to be reviewed before the site goes live.</p>
-
           <h2>1. Who we are</h2>
           <p>
             {BUSINESS.name}, {ADDRESS_LINE}, {BUSINESS.country}. &quot;We&quot; means Red Lantern
@@ -68,7 +67,8 @@ export default function TermsPage() {
             <li>You must be 18 or older.</li>
             <li>
               At pick-up you leave a security deposit: your passport, or cash of US$300 for a
-              scooter or US$500 for a motorcycle. It is returned when you bring the bike back.
+              scooter or US$500 for a motorcycle. You get it back when and where you return the
+              bike.
             </li>
           </ul>
 

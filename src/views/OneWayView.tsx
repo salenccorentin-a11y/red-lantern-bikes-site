@@ -134,6 +134,12 @@ async function Fees({ lang }: { lang: Locale }) {
   const t = getMessages(lang).oneWayPage;
   const [models, settings] = await Promise.all([listModels(db), getSettings(db)]);
   const cities = [...new Set(models.flatMap((m) => m.oneWayFees.map((f) => f.toCity)))];
+  const feeTo = (m: (typeof models)[number], city: (typeof cities)[number]) =>
+    m.oneWayFees.find((f) => f.toCity === city)?.fee;
+  // While every bike costs the same to both cities, one column says it all.
+  const sameFee =
+    cities.length === 2 && models.every((m) => feeTo(m, cities[0]) === feeTo(m, cities[1]));
+  const columns = sameFee ? [cities[0]] : cities;
 
   return (
     <>
@@ -144,9 +150,14 @@ async function Fees({ lang }: { lang: Locale }) {
           <thead>
             <tr>
               <th>{t.feesBike}</th>
-              {cities.map((c) => (
+              {columns.map((c) => (
                 <th key={c} className={styles.num}>
-                  {fill(t.feesTo, { city: cityName(lang, c) })}
+                  {sameFee
+                    ? fill(t.feesToEither, {
+                        a: cityName(lang, cities[0]),
+                        b: cityName(lang, cities[1]),
+                      })
+                    : fill(t.feesTo, { city: cityName(lang, c) })}
                 </th>
               ))}
             </tr>
@@ -159,8 +170,8 @@ async function Fees({ lang }: { lang: Locale }) {
                     {m.name}
                   </Link>
                 </td>
-                {cities.map((c) => {
-                  const fee = m.oneWayFees.find((f) => f.toCity === c)?.fee;
+                {columns.map((c) => {
+                  const fee = feeTo(m, c);
                   return (
                     <td key={c} className={styles.num}>
                       {fee === undefined ? (
