@@ -148,44 +148,54 @@
   ],
   "honda-xr150": [
     {
-      "src": "/bikes/gallery/honda-xr150-1-6cd3623b.webp",
-      "alt": "A red XR150 loaded with bags outside the shop",
-      "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADQAQCdASoQAAwAA4BaJQBOgBeCbxRTAAD+g9uaSY0WTI+G7tbQExxOtf52w4nkUhZkpk0O3H8ODmhAf/gIfHgfsdNMXG5fnP8MAzKvjyssS5V7p4y1uFEDQAfIn7J97tVUduAA"
+      "src": "/bikes/gallery/honda-xr150-1-a4e6b104.webp",
+      "alt": "A red and white XR150 loaded with bags by a mountain road",
+      "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAwAgCdASoQAAwAA4BaJZQC7AEQe7OkzyqKAADN/eNDrlkJcipL/zuAH2JVt88omZcBFVLhV8vB+1lASPCSZpk/1XJbAdXPRcuQ6a7d6vBcJHwAAAA="
     },
     {
-      "src": "/bikes/gallery/honda-xr150-2-afa1ab45.webp",
-      "alt": "A loaded XR150 on a grassy hill",
-      "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoQAAwAA4BaJbACdAEQXCRelSAA9jpBNRoxMTQRLtrHwSmA8eI3fmjRhhQIfMjV+DPPxrqj5gqIPJTBrACTsyK0AAA="
-    },
-    {
-      "src": "/bikes/gallery/honda-xr150-3-57b57411.webp",
-      "alt": "An XR150 above a misty valley",
-      "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoQAAwAA4BaJZQCw7EVzNN39JAA/sHYOgZwQ/3rMPAePAWcUNeJBasOUCW6sQdMSduE9VxyhLt5hIIUb4AAAA=="
-    },
-    {
-      "src": "/bikes/gallery/honda-xr150-4-ecdf78c9.webp",
+      "src": "/bikes/gallery/honda-xr150-2-ecdf78c9.webp",
       "alt": "An XR150 on a ferry in the mountains",
       "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACwAQCdASoQAAwAA4BaJYwC7ACKMl4cAP6Cj4d6f9st6mowUZOhO1Y5vdQ193+SBfKG7FNQm4HWKC8Gxao9s/y8I4KejtNh0dFSNZJXcw4AAA=="
     },
     {
-      "src": "/bikes/gallery/honda-xr150-5-d0996113.webp",
+      "src": "/bikes/gallery/honda-xr150-3-5062d69b.webp",
+      "alt": "A rider on a white XR150 above a green river at sunset",
+      "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQAgCdASoQAAwAA4BaJZQAAvmG4TB2MIsAAP2dfSo1Lbefc7YgyHn53+I4+SdGW/rrZs27WshN33eQ/iCVAtA7yPDRZPqSV0QsH96VAyxUzLcCARkQAA=="
+    },
+    {
+      "src": "/bikes/gallery/honda-xr150-4-4227c984.webp",
+      "alt": "A red and a white XR150 with luggage, parked by the road",
+      "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoQAAwAA4BaJaACdACZ5WwVyAD+fqhDz9bEWLabXkSDohby61I6bf2s1wu8fguQbayHfhQ115RMSlRsQWQumUOVGw3Q6rEOQAA="
+    },
+    {
+      "src": "/bikes/gallery/honda-xr150-5-c4ebbb92.webp",
+      "alt": "Two loaded XR150s on a bridge in front of the mountains",
+      "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAwAA4BaJQBOgBuB8xd1QAD+59cnL17KmvLzHbvA0lF7FberWg7qqGts7hYvgSBbGwCpUWWbBi85SwAAAA=="
+    },
+    {
+      "src": "/bikes/gallery/honda-xr150-6-52301284.webp",
+      "alt": "Two XR150s on a small road through the jungle",
+      "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAwAgCdASoQAAwAA4BaJaACdAEfUcSwsgluAAD+2tdkIU32OEG3AIoMQNFWxpN3JwEDEyoHD15SRhj3vCXbFoF0Ii5Hh3fNkg3F0kAA"
+    },
+    {
+      "src": "/bikes/gallery/honda-xr150-7-84cf9412.webp",
+      "alt": "The XR150's handlebar with its phone holder",
+      "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABQAgCdASoQAAwAA4BaJaACdH8AgsSq+dAT7wAA/fvhSyucZ/eYyABME/jpO/gFxhm7gN8GOS7UpV2HLQaoA0mQR5m5BmT0gZe+gNeLjX7K+5ODiz9DOWCIUtDvuVlQGfC5P5QA"
+    },
+    {
+      "src": "/bikes/gallery/honda-xr150-8-afa1ab45.webp",
+      "alt": "A loaded XR150 on a grassy hill",
+      "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoQAAwAA4BaJbACdAEQXCRelSAA9jpBNRoxMTQRLtrHwSmA8eI3fmjRhhQIfMjV+DPPxrqj5gqIPJTBrACTsyK0AAA="
+    },
+    {
+      "src": "/bikes/gallery/honda-xr150-9-d0996113.webp",
       "alt": "A black and red XR150, side view",
       "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADQAQCdASoQAAwAA4BaJQBYdhmJF9oMAAD+YOUZ8TW7mq8zvHWxujms0fYo6aE7HsrdwtNW0NuxMmRJNKbrL4Fr5/ewi6UW0PQ7gR48s9vABJ9w3gxVj+asAAA="
     },
     {
-      "src": "/bikes/gallery/honda-xr150-6-1b077503.webp",
-      "alt": "A white XR, side view",
-      "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAABQAgCdASoQAAwAA4BaJZwAD45Q0rGFd64fhAAA/ryYxyVFHVoVYbtP7IoC5vL9Cl6NoM1lzR89k4/zbLbztYJOWqGr88X5foYbGsm7k9qdXvbc47NxI7X3RDIABAAA"
-    },
-    {
-      "src": "/bikes/gallery/honda-xr150-7-785f2c22.webp",
-      "alt": "White XRs lined up at the shop",
-      "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAQCdASoQAAwAA4BaJZQC7ADiW4VLKPAA/vSZR8JchNVL8lsMkeFOAQsVhtZyylnDMMMVfr+ngW7MW0cFgFx1D764dazu275Z/quizQBNcU06AAA="
-    },
-    {
-      "src": "/bikes/gallery/honda-xr150-8-7fa9b3fb.webp",
-      "alt": "Two riders with a white XR at a viewpoint",
-      "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoQAAwAA4BaJYwCdAEeYhgvKqwAAP7w64Bv9oDquuFQ7g15/V+QLeSkLIeVdLyIAWJS9aRM+LJiwku0svZ7UftbSEDK38vNIdVyDvXuuAA="
+      "src": "/bikes/gallery/honda-xr150-10-57b57411.webp",
+      "alt": "An XR150 above a misty valley",
+      "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoQAAwAA4BaJZQCw7EVzNN39JAA/sHYOgZwQ/3rMPAePAWcUNeJBasOUCW6sQdMSduE9VxyhLt5hIIUb4AAAA=="
     }
   ],
   "honda-cb150x": [

@@ -44,6 +44,7 @@ const BIKES = {
 // that isn't 4:3 after the box (most upright phone photos) is shown whole over
 // a blurred copy of itself rather than cut.
 const W = "Website image/";
+const XR_TRIP = "Honda XR150 125/WhatsApp Unknown 2026-12-24 at 5.49.20 PM/";
 const GALLERY = {
   "wave-alpha-110": [
     [W + "IMG_2093.JPG", "A black Wave Alpha parked on a Saigon street", [0, 0.1, 0.9, 1]],
@@ -107,23 +108,43 @@ const GALLERY = {
     ],
     [W + "IMG-20250820-WA0004.jpg", "A rider on a white and black Suzuki 150 at the shop"],
   ],
+  // A customer's trip on two XR150s (owner, 2026-12-24) with the best of the
+  // earlier photos, in the owner's order.
   "honda-xr150": [
     [
-      W + "493267865_1399762754604683_2218561016064431293_n.jpg",
-      "A red XR150 loaded with bags outside the shop",
-      [0.12, 0.15, 0.97, 1],
+      XR_TRIP + "WhatsApp Image 2026-12-24 at 5.24.02 PM.jpeg",
+      "A red and white XR150 loaded with bags by a mountain road",
+      [0, 0.4, 1, 0.9625],
+    ],
+    [W + "boat.jpeg", "An XR150 on a ferry in the mountains", [0, 0.18, 1, 1]],
+    [
+      XR_TRIP + "WhatsApp Image 2026-12-24 at 5.24.01 PM (2).jpeg",
+      "A rider on a white XR150 above a green river at sunset",
+      [0, 0.28, 1, 0.8425],
+    ],
+    [
+      XR_TRIP + "WhatsApp Image 2026-12-24 at 5.24.02 PM (1).jpeg",
+      "A red and a white XR150 with luggage, parked by the road",
+      [0, 0.36, 1, 0.9225],
+    ],
+    [
+      XR_TRIP + "WhatsApp Image 2026-12-24 at 5.23.58 PM.jpeg",
+      "Two loaded XR150s on a bridge in front of the mountains",
+    ],
+    [
+      XR_TRIP + "WhatsApp Image 2026-12-24 at 5.24.01 PM (4).jpeg",
+      "Two XR150s on a small road through the jungle",
+      [0, 0.42, 1, 0.9825],
+    ],
+    // Cropped to keep the customer's own gloves out of the picture.
+    [
+      XR_TRIP + "WhatsApp Image 2026-12-24 at 5.24.02 PM (2).jpeg",
+      "The XR150's handlebar with its phone holder",
+      [0, 0.04, 0.85, 0.518],
     ],
     [W + "Black XR tr.jpeg", "A loaded XR150 on a grassy hill", [0, 0.44, 1, 1]],
-    [W + "Black XR t.jpeg", "An XR150 above a misty valley", [0, 0.42, 1, 0.98]],
-    [W + "boat.jpeg", "An XR150 on a ferry in the mountains", [0, 0.18, 1, 1]],
     [W + "B XR.jpeg", "A black and red XR150, side view", [0.08, 0.08, 1, 1]],
-    [W + "XR 125 W.jpeg", "A white XR, side view"],
-    [
-      W + "WhatsApp Image 2025-10-27 at 11.53.41 AM.jpeg",
-      "White XRs lined up at the shop",
-      [0, 0.3, 1, 1],
-    ],
-    [W + "IMG-20250830-WA0010.jpg", "Two riders with a white XR at a viewpoint", [0, 0.12, 1, 1]],
+    [W + "Black XR t.jpeg", "An XR150 above a misty valley", [0, 0.42, 1, 0.98]],
   ],
   "honda-cb150x": [
     [W + "IMG-20250814-WA0004.jpg", "A black CB150X with side cases", [0, 0.3, 1, 0.92]],
