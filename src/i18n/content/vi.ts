@@ -144,7 +144,7 @@ export const viContent: TranslatedContent = {
       question: "Đặt xe và tiền đặt cọc hoạt động thế nào?",
       answer: [
         "Chọn ngày và xe trên trang đặt xe, bạn sẽ thấy tổng giá. Sau đó gửi yêu cầu đặt xe: hoàn toàn miễn phí. Chúng tôi giữ xe trong lúc xem yêu cầu và trả lời qua email, thường trong vài giờ và chậm nhất trong 24 giờ.",
-        "Khi đơn đã được xác nhận, chúng tôi liên hệ để thống nhất khoản tiền đặt cọc 1.500.000 ₫ (hoặc toàn bộ giá thuê, nếu thấp hơn). Tiền đặt cọc là một phần của giá thuê, không tính thêm, và không được hoàn lại. Phần còn lại trả khi nhận xe.",
+        "Khi đơn đã được xác nhận, chúng tôi liên hệ để thống nhất khoản tiền đặt cọc 1.500.000 ₫ mỗi xe (hoặc toàn bộ giá thuê, nếu thấp hơn). Tiền đặt cọc là một phần của giá thuê, không tính thêm, và không được hoàn lại. Phần còn lại trả khi nhận xe.",
       ],
     },
     {

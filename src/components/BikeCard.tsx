@@ -13,15 +13,18 @@ export function BikeCard({
   model,
   usdRate,
   lang = "en",
+  rowOnPhones = false,
 }: {
   model: PublicModel;
   usdRate: number;
   lang?: Locale;
+  /** Phones: a short row, photo on the left, instead of a full card. */
+  rowOnPhones?: boolean;
 }) {
   const content = modelContent(lang, model);
   const t = getMessages(lang).common;
   return (
-    <HoverLift className={styles.lift}>
+    <HoverLift className={rowOnPhones ? `${styles.lift} ${styles.row}` : styles.lift}>
       <Link href={localize(lang, `/bikes/${model.slug}`)} className={styles.card}>
         {/* Grows into the photo on the bike's page (same name there). */}
         <SharedElement name={`bike-${model.slug}`}>

@@ -62,6 +62,9 @@ export function DateRangePicker(props: {
   minDays?: number;
   /** "Now choose your drop-off day: at least {days} days." for a one-way trip. */
   hintEndMin?: string;
+  /** Trip length chosen on a bike's page: the first tap then fills in the
+   *  drop-off day too. The visitor can still change it from "Drop off". */
+  plannedDays?: number | null;
 }) {
   const { range, today, lang, labels } = props;
   const [open, setOpen] = useState(false);
@@ -160,10 +163,14 @@ export function DateRangePicker(props: {
 
   function choose(day: string) {
     if (tooEarly(day)) return;
-    const next =
+    let next =
       editing === "end" && range.start && day >= range.start
         ? { start: range.start, end: day }
         : pickDay(range, day, today);
+    if (next.start && !next.end && props.plannedDays) {
+      const days = Math.max(props.plannedDays, minDays);
+      next = { start: next.start, end: shiftDay(next.start, days - 1, next.start) };
+    }
     if (!next.end) setEditing("start");
     props.onChange(next);
     setFocusDay(day);

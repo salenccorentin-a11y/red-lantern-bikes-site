@@ -1,6 +1,7 @@
 /* Photos at the top of a bike's page (BikePhotos.tsx). */
 
 .photos {
+  position: relative;
   min-width: 0;
 }
 
@@ -14,8 +15,6 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  border-radius: var(--radius-photo);
-  border: 1px solid var(--rule);
   background: var(--mist);
 }
 
@@ -25,7 +24,7 @@
 
 .track:focus-visible {
   outline: 3px solid var(--night);
-  outline-offset: 3px;
+  outline-offset: -3px;
 }
 
 .slide {
@@ -54,79 +53,165 @@
   background: var(--white);
 }
 
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
+/* Phones: where you are in the row of photos. */
+.count {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(12 34 112 / 0.88);
+  color: var(--white);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 
-.dot,
-.dotOn {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--rule);
-}
-
-.dotOn {
-  background: var(--night);
-}
-
-.thumbs {
+.open,
+.all {
   display: none;
 }
 
+/* Wider screens: the first photo big, up to four under it. */
 @media (min-width: 900px) {
-  .dots {
+  .count {
     display: none;
   }
 
-  .thumbs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 12px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .thumb {
-    display: block;
-    width: 88px;
-    aspect-ratio: 4 / 3;
-    padding: 0;
-    border: 2px solid transparent;
-    border-radius: var(--radius-input);
+  .track {
+    display: grid;
+    grid-template-columns: repeat(var(--tiles, 1), minmax(0, 1fr));
+    gap: 8px;
     overflow: hidden;
-    background: var(--white);
-    cursor: pointer;
-    opacity: 0.7;
+    border-radius: var(--radius-photo);
+    background: transparent;
   }
 
-  .thumb:hover {
-    opacity: 1;
+  .track[data-tiles="2"] {
+    --tiles: 2;
   }
 
-  .thumb[aria-current="true"] {
-    border-color: var(--night);
-    opacity: 1;
+  .track[data-tiles="3"] {
+    --tiles: 3;
   }
 
-  .thumb:focus-visible {
-    outline: 3px solid var(--night);
-    outline-offset: 2px;
+  .track[data-tiles="4"] {
+    --tiles: 4;
   }
 
-  .thumb img {
+  .slide:first-child {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 10;
+  }
+
+  .slide:nth-child(n + 6) {
+    display: none;
+  }
+
+  .open {
+    position: absolute;
+    inset: 0;
     display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
   }
 
-  .thumb .thumbCutout {
-    object-fit: contain;
-    padding: 6%;
+  .open:hover {
+    background: rgb(12 34 112 / 0.12);
   }
+
+  .open:focus-visible {
+    outline: 3px solid var(--star);
+    outline-offset: -5px;
+  }
+
+  .all {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: block;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--night);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .all:hover {
+    background: var(--mist);
+  }
+}
+
+/* ─── All the photos, full size ────────────────────────────────────────── */
+
+.dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--night);
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: var(--night);
+}
+
+/* The page behind stays put. */
+:global(html:has(dialog[open])) {
+  overflow: hidden;
+}
+
+.close {
+  position: sticky;
+  top: 16px;
+  z-index: 1;
+  display: block;
+  min-height: 44px;
+  margin: 16px 24px 0 auto;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--night);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--mist);
+}
+
+.close:focus-visible {
+  outline: 3px solid var(--star);
+  outline-offset: 2px;
+}
+
+.full {
+  display: grid;
+  gap: 16px;
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+  list-style: none;
+}
+
+.full img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-photo);
+  background: var(--white);
 }

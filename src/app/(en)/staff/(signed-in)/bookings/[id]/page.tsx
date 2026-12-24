@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { dropoffLabel } from "@/lib/cities";
 import {
   formatDisplayDate,
@@ -91,6 +91,19 @@ async function BookingAdmin(props: {
       bike: { select: { plate: true } },
     },
   });
+  // The other bikes of the same online request, while it waits for an answer.
+  const requestMates =
+    booking.groupId && (booking.status === "PENDING_PAYMENT" || booking.status === "EXPIRED")
+      ? await db.booking.findMany({
+          where: {
+            groupId: booking.groupId,
+            id: { not: booking.id },
+            status: { in: ["PENDING_PAYMENT", "EXPIRED"] },
+          },
+          select: { id: true, reference: true, bikeModel: { select: { name: true } } },
+          orderBy: { createdAt: "asc" },
+        })
+      : [];
   const rentalIds = [booking.id, ...siblings.map((b) => b.id)].join(",");
   // Dates change while the booking isn't returned; the other bikes on the
   // same dates can change with it.
@@ -272,6 +285,21 @@ async function BookingAdmin(props: {
               ? "It ran out unanswered and the bike was released. You can still accept it while the bike is free."
               : "The customer is waiting. Either way, they get an email with your answer."}
           </p>
+          {requestMates.length > 0 && (
+            <p>
+              <b>This request is for {requestMates.length + 1} bikes</b>, and your answer is for all
+              of them. The others:{" "}
+              {requestMates.map((b, i) => (
+                <Fragment key={b.id}>
+                  {i > 0 && ", "}
+                  <Link href={`/staff/bookings/${b.id}`}>
+                    {b.bikeModel.name} ({b.reference})
+                  </Link>
+                </Fragment>
+              ))}
+              .
+            </p>
+          )}
           <div className={styles.row}>
             <form action={acceptRequestAction}>
               <input type="hidden" name="id" value={booking.id} />

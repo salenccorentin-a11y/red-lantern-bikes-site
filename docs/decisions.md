@@ -126,3 +126,27 @@ From the Impeccable audit (14/20) and critique (28/40); owner: booking page firs
 - **The 3D map waits for the visitor**: nothing loads until the first scroll, touch, key or mouse move. Its two pictures are decoded off the main thread (`dalle` in `public/relief/carte-relief.js`; the copy in the content studio does not have this).
 - **Booking form**: every message is tied to its field, the first field to fix gets the focus (the deposit box too), and a message goes away when its field is changed.
 - **"Helmet and more included"**, not "Helmet and gear" (owner): riding gear is not included.
+
+## Bike page redesign (24 December 2026)
+
+The owner found the layout of the bike pages "not optimal". They tried it on a test version first.
+
+- **Booking card** (`BikeBookingCard`): days, price per day by length, drop-off city, trip total with the one-way fee, one Book button. It replaces the price boxes, the one-way line, the "longer is cheaper" box and two of the three buttons. Same calculator as a booking (`src/lib/trip-estimate.ts`, tested against `quote()` for every length from 1 to 90 days). It starts on 14 days.
+- **A one-way trip raises the counter** to the route's minimum (7 or 12 days) instead of refusing it.
+- **Price cap shown**: when a longer rental costs the same (20 and 21 days), the card says so.
+- **The number of days goes along to the booking page** (`/book?days=14`): choosing the pick-up day fills in the drop-off day, once. "Drop off" still changes it.
+- **Phone bar** keeps "from" the lowest price per day (owner, 22 November) until the visitor sets a trip, then shows its total.
+- **Photos**: one big, up to four under it, all of them full size in a window; phones swipe them edge to edge.
+- **One list of specifications**; the four quick facts under the name are gone, as they repeated it.
+- **Three other bikes** at the bottom, picked by hand in `OTHER_BIKES` (`src/content/bikes.ts`).
+- **No floating WhatsApp button on bike pages on wider screens**: the card has WhatsApp in it and stays in view.
+
+## Several bikes in one booking (24 December 2026)
+
+Until now a customer could only book one bike at a time online.
+
+- **"How many bikes?"** at the top of step 3, 1 by default, up to 6 (`MAX_BIKES_ONLINE`; bigger groups write on WhatsApp). With two or more, buttons show which bike is being chosen, and each bike has its own extras. Dates and drop-off city are shared. With one bike the form is as before.
+- **The booking deposit is 1,500,000₫ per bike** (owner, 24 December 2026), or that bike's whole price if it's less. FAQ and terms say "per bike".
+- **One booking per bike**, as with walk-ins, all or nothing. The bookings of one online request share a `groupId`, so the shop gets one email and answers once for all of them (accept or decline). A bike can still be cancelled on its own from the staff area.
+- **One email per request**, not per bike: request, answer, reminder to the shop, notice when it ran out, day before pick-up.
+- **The address keeps the choice**: `/book?model=honda-xr150&also=wave-alpha-110,-` (`-` is a bike not chosen yet).

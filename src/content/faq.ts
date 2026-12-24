@@ -17,7 +17,7 @@ export const FAQ: Faq[] = [
     question: "How do booking and the booking deposit work?",
     answer: [
       "Choose your dates and bike on the booking page and you'll see the full price. Then send your booking request: it costs nothing. We hold the bike while we check it, and answer by email, usually within a few hours and within 24 hours at the latest.",
-      "Once we confirm, we contact you to arrange a 1,500,000₫ booking deposit (or the whole price, if it's less). The booking deposit is part of the price, not extra, and it's non-refundable. The balance is paid when you pick up.",
+      "Once we confirm, we contact you to arrange a booking deposit of 1,500,000₫ per bike (or the whole price, if it's less). The booking deposit is part of the price, not extra, and it's non-refundable. The balance is paid when you pick up.",
     ],
   },
   {

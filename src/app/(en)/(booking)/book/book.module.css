@@ -292,6 +292,139 @@
   height: 1px;
 }
 
+/* ─── Several bikes ─────────────────────────────────────────────────────── */
+
+.howMany {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--field-line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--night);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stepper button:hover:not(:disabled) {
+  border-color: var(--egyptian);
+}
+
+.stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepper output {
+  min-width: 36px;
+  text-align: center;
+  font-weight: 800;
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.slots {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 0;
+  overflow-x: auto;
+  background: var(--white);
+}
+
+.slot {
+  flex: 1 0 128px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 7px 12px;
+  border: 1.5px solid var(--field-line);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  color: var(--night);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.slot b,
+.slot span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slot span {
+  color: var(--slate);
+}
+
+.slot[aria-pressed="true"] {
+  border-color: var(--egyptian);
+  background: var(--egyptian);
+  color: var(--white);
+}
+
+.slot[aria-pressed="true"] span {
+  color: var(--white);
+}
+
+/* "Bike 1" on the model chosen for it. */
+.chosenFor {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--mist);
+  color: var(--egyptian);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.extrasBike {
+  margin: 18px 0 0;
+  font-weight: 700;
+}
+
+.extrasBike span {
+  margin-left: 8px;
+  color: var(--slate);
+  font-weight: 400;
+}
+
+.ticketSlot + .ticketSlot {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--night-line);
+}
+
+.ticketSlotName {
+  font-weight: 700;
+  font-size: 14px;
+}
+
 /* Phones and tablets: each bike is a compact row (photo, name and type,
    price), so the whole fleet fits in about a screen and a half. Bikes that
    can't be chosen for this trip are greyed out and listed last. Laptops keep

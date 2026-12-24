@@ -3,9 +3,9 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { bookingInput } from "@/lib/booking-input";
-import { bookingErrorMessage } from "@/lib/booking-messages";
+import { groupErrorMessage } from "@/lib/booking-messages";
 import { sendRequestEmails } from "@/server/booking-requests";
-import { reserveBike } from "@/server/bookings";
+import { reserveBikes } from "@/server/bookings";
 import { allowForm, clientIp } from "@/server/rate-limit";
 import { reportError } from "@/server/report-error";
 import { getMessages } from "@/i18n";
@@ -48,19 +48,28 @@ export async function createOnlineBooking(input: unknown): Promise<BookingFormSt
     return { error: getMessages(form.lang).bookingErrors.TOO_MANY_REQUESTS };
   }
 
-  const result = await reserveBike(db, {
-    source: "ONLINE",
-    modelId: form.modelId,
-    pickupCity: "SAIGON",
-    dropoffCity: form.dropoffCity,
-    startDate: form.startDate,
-    endDate: form.endDate,
-    addOns: form.addOns,
-    customer: { name: form.name, email: form.email, phone: form.phone, note: form.note },
-  });
-  if (!result.ok) return { error: bookingErrorMessage(result.error, form.lang) };
+  // One booking per bike, all or nothing; the shop answers them together.
+  const result = await reserveBikes(
+    db,
+    {
+      source: "ONLINE",
+      pickupCity: "SAIGON",
+      dropoffCity: form.dropoffCity,
+      startDate: form.startDate,
+      endDate: form.endDate,
+      customer: { name: form.name, email: form.email, phone: form.phone, note: form.note },
+    },
+    form.bikes,
+  );
+  if (!result.ok) {
+    const bike = { index: result.index, of: form.bikes.length };
+    return { error: groupErrorMessage(result.error, form.lang, bike) };
+  }
 
-  const { booking } = result;
+  const booking = await db.booking.findUniqueOrThrow({
+    where: { id: result.bookingIds[0] },
+    select: { id: true, reference: true, viewToken: true },
+  });
 
   // The request stands even if an email fails: it's in the staff area, and
   // the customer's booking page has everything.

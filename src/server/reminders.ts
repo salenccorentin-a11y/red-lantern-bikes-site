@@ -37,6 +37,16 @@ const EXPIRY_NOTICE_MAX_AGE_MS = 48 * 3_600_000;
 /** Day-before reminders go out from this hour, Saigon time (no night emails). */
 export const PICKUP_REMINDER_FROM_HOUR = 9;
 
+/** Bikes booked in one request get one email: puts the bookings of a group together. */
+function byRequest<T extends { id: string; groupId: string | null }>(bookings: T[]): T[][] {
+  const requests = new Map<string, T[]>();
+  for (const b of bookings) {
+    const key = b.groupId ?? b.id;
+    requests.set(key, [...(requests.get(key) ?? []), b]);
+  }
+  return [...requests.values()];
+}
+
 type Send = (email: Email) => Promise<unknown>;
 
 const bookingUrl = (viewToken: string) =>
@@ -80,18 +90,21 @@ export async function sendAnswerReminders(
         lte: new Date(now.getTime() + HOLD_REMINDER_HOURS * 3_600_000),
       },
     },
-    select: { id: true },
+    select: { id: true, groupId: true },
   });
 
   let sent = 0;
-  for (const b of due) {
+  for (const bookings of byRequest(due)) {
+    const [b] = bookings;
+    const ids = bookings.map((one) => one.id);
     const claimed = await db.booking.updateMany({
-      where: { id: b.id, holdReminderSentAt: null, status: "PENDING_PAYMENT" },
+      where: { id: { in: ids }, holdReminderSentAt: null, status: "PENDING_PAYMENT" },
       data: { holdReminderSentAt: now },
     });
     if (claimed.count === 0) continue;
     const ok = await sendClaimed(
-      () => db.booking.update({ where: { id: b.id }, data: { holdReminderSentAt: null } }),
+      () =>
+        db.booking.updateMany({ where: { id: { in: ids } }, data: { holdReminderSentAt: null } }),
       async () =>
         send(bookingRequestEmail(to, await requestEmailData(db, b.id), { reminder: true })),
     );
@@ -117,18 +130,21 @@ export async function sendExpiryNotices(
       customerEmail: { not: null },
       holdExpiresAt: { gte: new Date(now.getTime() - EXPIRY_NOTICE_MAX_AGE_MS), lte: now },
     },
-    select: { id: true, customerEmail: true },
+    select: { id: true, groupId: true, customerEmail: true },
   });
 
   let sent = 0;
-  for (const b of due) {
+  for (const bookings of byRequest(due)) {
+    const [b] = bookings;
+    const ids = bookings.map((one) => one.id);
     const claimed = await db.booking.updateMany({
-      where: { id: b.id, expiryNoticeSentAt: null, status: "EXPIRED" },
+      where: { id: { in: ids }, expiryNoticeSentAt: null, status: "EXPIRED" },
       data: { expiryNoticeSentAt: now },
     });
     if (claimed.count === 0) continue;
     const ok = await sendClaimed(
-      () => db.booking.update({ where: { id: b.id }, data: { expiryNoticeSentAt: null } }),
+      () =>
+        db.booking.updateMany({ where: { id: { in: ids } }, data: { expiryNoticeSentAt: null } }),
       async () => send(requestExpiredEmail(b.customerEmail!, await requestEmailData(db, b.id))),
     );
     if (ok) sent++;
@@ -163,28 +179,32 @@ export async function sendPickupReminders(
       startDate: tomorrow,
     },
     include: { bikeModel: true },
+    orderBy: { createdAt: "asc" },
   });
 
   let sent = 0;
-  for (const b of due) {
+  for (const bookings of byRequest(due)) {
+    const [b] = bookings;
+    const ids = bookings.map((one) => one.id);
     const claimed = await db.booking.updateMany({
-      where: { id: b.id, pickupReminderSentAt: null, status: "CONFIRMED" },
+      where: { id: { in: ids }, pickupReminderSentAt: null, status: "CONFIRMED" },
       data: { pickupReminderSentAt: now },
     });
     if (claimed.count === 0) continue;
     const ok = await sendClaimed(
-      () => db.booking.update({ where: { id: b.id }, data: { pickupReminderSentAt: null } }),
+      () =>
+        db.booking.updateMany({ where: { id: { in: ids } }, data: { pickupReminderSentAt: null } }),
       () =>
         send(
           pickupReminderEmail({
             to: b.customerEmail!,
             customerName: b.customerName,
-            reference: b.reference,
-            bikeName: b.bikeModel.name,
+            references: bookings.map((one) => one.reference),
+            bikeNames: bookings.map((one) => one.bikeModel.name),
             startDate: formatDisplayDate(toIsoDate(b.startDate)),
             endDate: formatDisplayDate(toIsoDate(b.endDate)),
             dropoffLabel: dropoffLabel(b.dropoffCity),
-            balanceVnd: b.balanceVnd,
+            balanceVnd: bookings.reduce((total, one) => total + one.balanceVnd, 0),
             address: ADDRESS_LINE,
             hours: BUSINESS.hours,
             mapsUrl: mapsLink(),

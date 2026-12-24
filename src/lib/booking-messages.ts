@@ -5,6 +5,27 @@ import { getMessages } from "@/i18n";
 import { fill, type Locale } from "@/i18n/config";
 import type { ReserveError } from "@/server/bookings";
 
+/** Problems with one bike; the others (dates, drop-off) are about the whole trip. */
+const ABOUT_ONE_BIKE: ReserveError["code"][] = [
+  "NO_BIKE_AVAILABLE",
+  "MODEL_NOT_FOUND",
+  "NO_ONE_WAY_FEE",
+  "ADD_ON_NOT_FOUND",
+  "INVALID_ADD_ON",
+  "TOO_MANY_ADD_ON",
+];
+
+/** With several bikes in the request, says which one the problem is about. */
+export function groupErrorMessage(
+  error: ReserveError,
+  lang: Locale,
+  bike: { index: number; of: number },
+): string {
+  const message = bookingErrorMessage(error, lang);
+  if (bike.of === 1 || !ABOUT_ONE_BIKE.includes(error.code)) return message;
+  return `${fill(getMessages(lang).book.bikeN, { n: bike.index + 1 })}: ${message}`;
+}
+
 export function bookingErrorMessage(error: ReserveError, lang: Locale = "en"): string {
   const t = getMessages(lang).bookingErrors;
   switch (error.code) {

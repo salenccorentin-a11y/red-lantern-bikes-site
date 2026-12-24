@@ -1,3 +1,6 @@
+/* A bike's page (src/views/BikeView.tsx). The booking card, the photos and the
+   engine choice have their own files beside their components. */
+
 .main {
   background: var(--white);
 }
@@ -9,413 +12,337 @@
   }
 }
 
-.top {
-  display: grid;
-  gap: 28px;
-  align-items: start;
+/* Two classes, to win over the general page's padding and title sizes. */
+.main .page {
+  padding-top: 14px;
+  padding-bottom: 56px;
 }
 
-@media (min-width: 900px) {
-  .top {
-    grid-template-columns: 1.15fr 1fr;
-    gap: 56px;
-  }
+.main .back {
+  margin-bottom: 10px;
+  padding: 6px 0;
 }
 
-.imagePanel {
+.main .page h2,
+.others h2 {
+  margin: 0 0 16px;
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+}
+
+/* ─── Layout ───────────────────────────────────────────────────────────── */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Phones open on the photo, edge to edge, then the name. */
+.photos {
+  order: -1;
+  min-width: 0;
+  margin: 0 calc(-1 * var(--gutter)) 20px;
+}
+
+.cardColumn {
+  min-width: 0;
+  margin-top: 24px;
+}
+
+/* About the card's height, so little moves when the prices arrive. */
+.cardLoading {
+  min-height: 560px;
+  border-radius: var(--radius-photo);
+  background: var(--night);
+}
+
+.more {
   min-width: 0;
 }
 
 @media (min-width: 900px) {
-  .imagePanel {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px;
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 40px;
+  }
+
+  .title,
+  .photos,
+  .intro,
+  .more {
+    grid-column: 1;
+  }
+
+  .photos {
+    order: 0;
+    margin: 18px 0 0;
+  }
+
+  .cardColumn {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    margin: 0;
+  }
+
+  /* Follows the reading, so the price and the button stay in view. */
+  .sticky {
     position: sticky;
-    top: 24px;
+    top: 16px;
   }
 }
 
-.kind {
-  margin: 0 0 4px;
-  color: var(--slate);
-  font-weight: 600;
+/* Small laptops: a slimmer card leaves the photos room. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    column-gap: 28px;
+  }
 }
+
+/* ─── Name and description ─────────────────────────────────────────────── */
 
 .name {
   margin: 0;
-  font-size: var(--text-4xl);
+  font-size: clamp(2.125rem, 4vw, 2.75rem);
 }
 
-.description {
-  margin: 14px 0 24px;
-  font-size: var(--text-lg);
-  max-width: 56ch;
-}
-
-/* ─── Engine choice on a shared page (NVX125/155) ──────────────────────── */
-/* Each engine's facts and prices are a [data-panel] (0, 1, 2 in the order of
-   the buttons): only the checked engine's panels show. No script needed. */
-
-.variants:has(.engine:nth-of-type(1) input:checked) [data-panel]:not([data-panel="0"]),
-.variants:has(.engine:nth-of-type(2) input:checked) [data-panel]:not([data-panel="1"]),
-.variants:has(.engine:nth-of-type(3) input:checked) [data-panel]:not([data-panel="2"]) {
-  display: none;
-}
-
-.engines {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
-  margin: 18px 0 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.enginesLegend {
-  margin-bottom: 8px;
-  padding: 0;
+.kind {
+  margin: 6px 0 0;
   color: var(--slate);
-  font-size: var(--text-sm);
   font-weight: 600;
+  line-height: 1.4;
 }
 
-.engine {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-card);
-  cursor: pointer;
-}
-
-/* The radio itself is hidden; the whole card is the button. */
-.engine input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.engine:has(input:checked) {
-  border-color: var(--night);
-  box-shadow: inset 0 0 0 1px var(--night);
-  background: var(--mist);
-}
-
-.engine:has(input:focus-visible) {
-  outline: 2px solid var(--night);
-  outline-offset: 2px;
-}
-
-.engineLabel {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--night);
-}
-
-.engineDetail {
-  font-size: var(--text-sm);
-  color: var(--slate);
-}
-
-/* ─── Quick facts under the name ─────────────────────────────────────── */
-
-.facts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 18px 0 0;
-  padding: 14px 0;
-  border-block: 1px solid var(--rule);
-}
-
-.fact {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  column-gap: 8px;
-  align-content: start;
-}
-
-.factIcon {
-  grid-row: 1 / 3;
-  width: 22px;
-  height: 22px;
-  margin-top: 1px;
-  color: var(--night);
-}
-
-.fact dt {
-  font-size: var(--text-sm);
-  color: var(--slate);
-  line-height: 1.3;
-}
-
-.fact dd {
-  margin: 0;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-/* Phones: icon above the words, so four fit in a row. */
-@media (max-width: 559px) {
-  .facts {
-    gap: 8px;
-  }
-
-  .fact {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 2px;
-  }
-
-  .factIcon {
-    grid-row: auto;
-    margin: 0 0 4px;
-  }
-
-  .fact dd {
-    font-size: var(--text-sm);
-  }
-}
-
-/* ─── Prices: three boxes, one-way fee underneath ────────────────────── */
-
-/* Two classes, to win over the page's general h2 style. */
-.priceTitle.priceTitle {
-  margin: 0 0 10px;
-  font-size: var(--text-lg);
-}
-
-.tiers {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tier {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-card);
-}
-
-/* Takes the spare height, so the prices line up even when one label wraps. */
-.tierLabel {
-  flex: 1;
-  font-size: var(--text-sm);
-  line-height: 1.3;
-  color: var(--slate);
-}
-
-/* Scales down on small phones, so "1.200.000₫" fits a third of the screen. */
-.tierPrice {
-  font-size: min(var(--text-lg), 4.1vw);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-@media (max-width: 399px) {
-  .tiers {
-    gap: 6px;
-  }
-
-  .tier {
-    padding: 10px 8px;
-  }
-}
-
-.tierUsd {
-  font-size: var(--text-sm);
-  color: var(--slate);
-}
-
-@media (min-width: 560px) {
-  .tier {
-    padding: 14px 16px;
-  }
-
-  .tierPrice {
-    font-size: var(--text-xl);
-  }
-}
-
-.oneWay {
-  margin: 10px 0 0;
-  font-size: 0.9375rem;
-  color: var(--slate);
-}
-
-/* ─── Phones: price and "Book this bike" fixed to the bottom ─────────── */
-
-.mobileBar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-height: 68px;
-  /* Right: room for the round WhatsApp button (FloatingWhatsApp.module.css). */
-  padding: 12px 72px calc(12px + env(safe-area-inset-bottom)) 16px;
-  background: var(--night);
-  color: var(--white);
-  box-shadow: 0 -4px 16px rgb(12 34 112 / 0.18);
-}
-
-.mobileBarPrice {
-  margin: 0;
-  min-width: 0;
-  color: var(--fog);
-  font-size: 0.8125rem;
-  line-height: 1.35;
-}
-
-.nowrap {
-  white-space: nowrap;
-}
-
-.mobileBarPrice b {
-  color: var(--white);
-  font-size: var(--text-base);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.mobileBarCta {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: var(--lantern-red);
-  font-size: 0.9375rem;
-  color: var(--white);
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.mobileBarCta:hover {
-  background: var(--lantern-red-deep);
-}
-
-.mobileBarCta:focus-visible {
-  outline: 2px solid var(--white);
-  outline-offset: 2px;
+.intro {
+  margin-top: 16px;
 }
 
 @media (min-width: 900px) {
-  .mobileBar {
-    display: none;
+  .intro {
+    margin-top: 28px;
   }
 }
 
-.small {
-  margin: 14px 0 0;
-  color: var(--slate);
-  font-size: 0.9375rem;
-}
-
-.details {
-  display: grid;
-  gap: 28px 40px;
-  margin-top: 48px;
-  padding-top: 32px;
-  border-top: 1px solid var(--rule);
-}
-
-/* Specifications, good for, licence, included: as many side by side as fit. */
-@media (min-width: 800px) {
-  .details {
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  }
-}
-
-/* Specifications: label left, value right, one per line. */
-.specs {
+.description {
   margin: 0;
-}
-
-.specs div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.specs dt {
-  color: var(--slate);
-}
-
-.specs dd {
-  margin: 0;
-  font-weight: 600;
-  text-align: right;
-}
-
-.details h2 {
-  margin: 0 0 10px !important;
-  font-size: var(--text-xl) !important;
-}
-
-.details p {
-  margin: 0 0 8px;
+  max-width: 60ch;
+  font-size: var(--text-lg);
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .tags li {
-  padding: 6px 12px;
+  padding: 5px 14px;
   border-radius: 999px;
   background: var(--mist);
   font-weight: 600;
   font-size: 0.9375rem;
 }
 
-.included {
+/* ─── Engine choice on a shared page (NVX125/155) ──────────────────────── */
+/* Each engine's specifications are a [data-panel] (0, 1, 2 in the order of the
+   buttons in the booking card): only the checked engine's panel shows. */
+
+.variants:has([data-engine]:nth-of-type(1) input:checked) [data-panel]:not([data-panel="0"]),
+.variants:has([data-engine]:nth-of-type(2) input:checked) [data-panel]:not([data-panel="1"]),
+.variants:has([data-engine]:nth-of-type(3) input:checked) [data-panel]:not([data-panel="2"]) {
+  display: none;
+}
+
+/* ─── Sections ─────────────────────────────────────────────────────────── */
+
+.section {
+  margin-top: 44px;
+}
+
+.small {
+  margin: 12px 0 0;
+  color: var(--slate);
+  font-size: 0.9375rem;
+}
+
+.licence {
   margin: 0;
-  padding-left: 1.1em;
+  max-width: 65ch;
 }
 
-.included li + li {
-  margin-top: 4px;
+/* Specifications: label over value, two or four to a row. */
+.specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  margin: 0;
 }
 
-/* "Longer is cheaper", under the prices. */
-.saving {
-  margin: 16px 0 0;
-  padding: 12px 14px;
-  border-radius: var(--radius-input);
-  background: var(--mist);
+.specs div {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.specs dt {
+  color: var(--slate);
   font-size: var(--text-sm);
-  line-height: 1.55;
+  line-height: 1.4;
 }
 
-/* The 3D guide that comes with the rental. */
+.specs dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+@media (min-width: 700px) {
+  .specs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .specs[data-count="2"] {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .specs[data-count="3"] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.included {
+  display: grid;
+  gap: 12px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.included li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  line-height: 1.45;
+}
+
+@media (min-width: 600px) {
+  .included {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tick {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  fill: var(--egyptian);
+  stroke: var(--white);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tick circle {
+  stroke: none;
+}
+
+/* ─── One-way: the route line ──────────────────────────────────────────── */
+
+.route {
+  --focus-ring: var(--star);
+  padding: 24px 16px;
+  border-radius: var(--radius-photo);
+  background: var(--night);
+  color: var(--white);
+}
+
+.main .page .route h2 {
+  margin-bottom: 6px;
+}
+
+.route p {
+  margin: 0;
+  color: var(--mist);
+}
+
+.stops {
+  display: flex;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each stop: a gold dot, then the red line to the next one. The last stop
+   takes only its own width, so the line runs the length of the band. */
+.stops li {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 8px 0 0;
+  line-height: 1.4;
+}
+
+.stops li:last-child {
+  flex: none;
+  padding-right: 0;
+}
+
+.stops li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--star);
+}
+
+.stops li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  width: 100%;
+  height: 4px;
+  background: var(--lantern-red);
+}
+
+.stops span {
+  color: var(--fog);
+  font-size: 0.9375rem;
+}
+
+.routeLink {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 8px 0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--lantern-red);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 700px) {
+  .route {
+    padding: 28px;
+  }
+}
+
+/* ─── The 3D guide that comes with the rental ──────────────────────────── */
+
 .workshop {
   display: grid;
+  grid-template-columns: 116px 1fr;
   overflow: hidden;
-  margin-top: 40px;
+  margin-top: 44px;
   border-radius: var(--radius-card);
   background: var(--mist);
 }
@@ -423,60 +350,67 @@
 .workshopPicture {
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: 10px;
   background: var(--star);
 }
 
 .workshopPicture img {
   width: 100%;
-  max-width: 440px;
   height: auto;
 }
 
 .workshopText {
   align-self: center;
-  padding: 24px 20px 28px;
+  padding: 16px;
 }
 
-.workshopText h2 {
-  margin: 0 0 10px !important;
-  font-size: var(--text-2xl) !important;
+.main .page .workshopText h2 {
+  margin: 0 0 6px;
+  font-size: var(--text-lg);
   /* Korean: never break inside a word. */
   word-break: keep-all;
 }
 
 .workshopText p {
-  max-width: 46ch;
+  max-width: 52ch;
   margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
 }
 
-@media (min-width: 700px) {
+@media (min-width: 560px) {
   .workshop {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 220px 1fr;
+  }
+
+  .workshopPicture {
+    padding: 14px;
   }
 
   .workshopText {
-    padding: 32px 40px;
+    padding: 20px 24px;
+  }
+
+  .main .page .workshopText h2 {
+    font-size: var(--text-xl);
   }
 }
 
-/* Route guides that name this bike. */
+/* ─── Route guides that name this bike ─────────────────────────────────── */
+
 .guides {
-  margin-top: 40px;
-  padding-top: 28px;
-  border-top: 1px solid var(--rule);
+  margin-top: 44px;
 }
 
-.guides h2 {
-  margin: 0 0 6px !important;
-  font-size: var(--text-xl) !important;
+.guides .small {
+  margin: -8px 0 16px;
 }
 
 .guideList {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-  margin: 16px 0 0;
+  gap: 0 24px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -486,17 +420,18 @@
   align-items: center;
   gap: 12px;
   height: 100%;
-  padding: 10px;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
   color: inherit;
   font-weight: 600;
+  line-height: 1.4;
   text-decoration: none;
 }
 
-.guideList a:hover,
-.guideList a:focus-visible {
-  border-color: currentColor;
+.guideList a:hover span {
+  text-decoration: underline;
+  text-decoration-color: var(--lantern-red);
+  text-underline-offset: 3px;
 }
 
 .guideList img {
@@ -505,4 +440,29 @@
   height: 54px;
   border-radius: 8px;
   object-fit: cover;
+}
+
+/* ─── Other bikes ──────────────────────────────────────────────────────── */
+
+.others {
+  padding: 40px 0 48px;
+  background: var(--mist);
+}
+
+.othersGrid {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 600px) {
+  .othersGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (min-width: 768px) {
+  .others {
+    padding: 56px 0 72px;
+  }
 }

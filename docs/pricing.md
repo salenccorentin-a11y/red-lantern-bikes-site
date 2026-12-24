@@ -50,7 +50,7 @@ These replace the earlier ranges (Hanoi 1,200,000 to 1,800,000; Da Nang 1,000,00
 
 ## Deposit
 
-A flat online deposit of 1,500,000 per booking, non-refundable. The rest is paid at pickup.
+A flat deposit of 1,500,000 per bike, non-refundable (owner, 24 December 2026: several bikes in one request = 1,500,000 each). The rest is paid at pickup.
 
 ## Pricing rules (decided 10 October 2026)
 

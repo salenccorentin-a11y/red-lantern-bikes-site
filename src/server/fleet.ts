@@ -1,7 +1,7 @@
 // Bike models for the public pages: prices, one-way fees and how many bikes
 // of each model are in the fleet.
 
-import { SHARED_PAGES, pageSlug } from "@/content/bikes";
+import { OTHER_BIKES, SHARED_PAGES, pageSlug } from "@/content/bikes";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { studioPhoto } from "./bike-photo";
 
@@ -53,4 +53,21 @@ export function onePerPage(models: PublicModel[]): PublicModel[] {
     if (!shared || group.length < 2) return [m];
     return [{ ...m, name: shared.name, units: group.reduce((n, o) => n + o.units, 0) }];
   });
+}
+
+/**
+ * Three other bikes for the bottom of a bike's page: the ones picked by hand
+ * that are on sale, then the closest in price. `cards` comes from onePerPage().
+ */
+export function otherBikes(cards: PublicModel[], slug: string, count = 3): PublicModel[] {
+  const page = pageSlug(slug);
+  const rate = cards.find((c) => pageSlug(c.slug) === page)?.dailyRate ?? 0;
+  const rest = cards.filter((c) => pageSlug(c.slug) !== page);
+  const picked = (OTHER_BIKES[page] ?? []).flatMap((s) =>
+    rest.filter((c) => pageSlug(c.slug) === s),
+  );
+  const closest = rest
+    .filter((c) => !picked.includes(c))
+    .sort((a, b) => Math.abs(a.dailyRate - rate) - Math.abs(b.dailyRate - rate));
+  return [...picked, ...closest].slice(0, count);
 }

@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { addOnText, getMessages, kindLabel } from "@/i18n";
 import { type Locale } from "@/i18n/config";
 import { languageAlternates, localize } from "@/i18n/paths";
+import { parseAlso } from "@/lib/bike-list";
 import { parseIsoDate, todayInSaigon } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { loadCatalog } from "@/server/catalog";
@@ -53,6 +54,9 @@ async function BookingLoader({ lang, searchParams }: { lang: Locale; searchParam
     addOns: loaded.addOns.map((a) => ({ ...a, ...addOnText(lang, a.slug, a) })),
   };
   const model = catalog.models.find((m) => m.slug === query.model);
+  const also = parseAlso(typeof query.also === "string" ? query.also : null).map(
+    (slug) => catalog.models.find((m) => m.slug === slug)?.id ?? null,
+  );
   const dropoff = catalog.routes.find((r) => r.toCity === query.dropoff)?.toCity ?? "SAIGON";
   const m = getMessages(lang);
   // Dates kept in the address (?start=&end=), so a reload keeps the trip.
@@ -68,6 +72,7 @@ async function BookingLoader({ lang, searchParams }: { lang: Locale; searchParam
       initialEnd={end}
       cancelHref={localize(lang, "/faq#cancel")}
       initialModelId={model?.id ?? null}
+      initialAlso={also}
       initialDropoff={dropoff}
       lang={lang}
       t={m.book}

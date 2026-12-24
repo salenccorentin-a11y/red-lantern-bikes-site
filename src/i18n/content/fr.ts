@@ -142,7 +142,7 @@ export const frContent: TranslatedContent = {
       question: "Comment fonctionnent la réservation et l'acompte de réservation ?",
       answer: [
         "Choisissez vos dates et votre moto sur la page de réservation et vous voyez le prix total. Envoyez ensuite votre demande de réservation : c'est gratuit. Nous bloquons la moto le temps de l'étudier et répondons par e-mail, en général en quelques heures et au plus tard sous 24 heures.",
-        "Une fois la réservation confirmée, nous vous contactons pour organiser un acompte de réservation de 1 500 000 ₫ (ou le prix total, s'il est inférieur). L'acompte de réservation fait partie du prix, il ne s'ajoute pas, et il n'est pas remboursable. Le solde se paie au départ.",
+        "Une fois la réservation confirmée, nous vous contactons pour organiser un acompte de réservation de 1 500 000 ₫ par moto (ou le prix total, s'il est inférieur). L'acompte de réservation fait partie du prix, il ne s'ajoute pas, et il n'est pas remboursable. Le solde se paie au départ.",
       ],
     },
     {

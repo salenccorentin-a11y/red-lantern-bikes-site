@@ -63,6 +63,12 @@
   padding-top: 8px;
 }
 
+/* Several bikes: the name above each one's lines. */
+.bikeName {
+  margin: 10px 0 0;
+  font-weight: 700;
+}
+
 .line {
   display: flex;
   justify-content: space-between;

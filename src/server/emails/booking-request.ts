@@ -8,23 +8,32 @@
 // - bookingAcceptedEmail, bookingDeclinedEmail, requestExpiredEmail: the
 //   answer, to the customer.
 
+import { allBikes, bikeList } from "@/lib/bike-list";
 import { formatVnd } from "@/lib/money";
 import type { Email } from "@/server/email";
 import { buttonHtml, escapeHtml, rowsHtml, wrapHtml } from "./html";
 
-export type RequestEmailData = {
+export type RequestEmailBike = {
   reference: string;
-  bikeName: string;
+  name: string;
   /** The physical bike the system picked. Shown to the shop only. */
   plate: string | null;
+  rentalVnd: number;
+  oneWayFeeVnd: number;
+  addOns: { name: string; quantity: number; totalVnd: number }[];
+};
+
+export type RequestEmailData = {
+  /** The first bike's reference: the one in the subject and in messages. */
+  reference: string;
+  /** One booking per bike; most requests have one. */
+  bikes: RequestEmailBike[];
   /** e.g. "Fri 20 Nov 2026". */
   startDate: string;
   endDate: string;
   days: number;
   dropoffLabel: string;
-  rentalVnd: number;
-  oneWayFeeVnd: number;
-  addOns: { name: string; quantity: number; totalVnd: number }[];
+  /** For every bike together, like the deposit and the balance. */
   totalVnd: number;
   depositVnd: number;
   balanceVnd: number;
@@ -48,28 +57,60 @@ export type RequestEmailData = {
 
 const days = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
 
-function tripRows(d: RequestEmailData): [string, string][] {
+const several = (d: RequestEmailData) => d.bikes.length > 1;
+const bikeNames = (d: RequestEmailData) => bikeList(d.bikes.map((b) => b.name));
+
+/** One line per bike; with several, each with its own reference. */
+function bikeRows(d: RequestEmailData, options: { plates?: boolean } = {}): [string, string][] {
+  const name = (b: RequestEmailBike) =>
+    options.plates && b.plate ? `${b.name} (${b.plate})` : b.name;
+  if (!several(d)) {
+    return [
+      ["Booking reference", d.reference],
+      ["Bike", name(d.bikes[0])],
+    ];
+  }
+  return d.bikes.map((b, i): [string, string] => [`Bike ${i + 1}`, `${name(b)}, ${b.reference}`]);
+}
+
+function tripRows(d: RequestEmailData, options: { plates?: boolean } = {}): [string, string][] {
   return [
-    ["Booking reference", d.reference],
-    ["Bike", d.bikeName],
+    ...bikeRows(d, options),
     ["Dates", `${d.startDate} to ${d.endDate} (${days(d.days)})`],
     ["Drop-off", d.dropoffLabel],
   ];
 }
 
+function totalRows(d: RequestEmailData): [string, string][] {
+  return [
+    ["Total", formatVnd(d.totalVnd)],
+    [
+      several(d)
+        ? `Booking deposit for ${d.bikes.length} bikes (non-refundable)`
+        : "Booking deposit (non-refundable)",
+      formatVnd(d.depositVnd),
+    ],
+    ["Balance at pick-up", formatVnd(d.balanceVnd)],
+  ];
+}
+
 function priceRows(d: RequestEmailData): [string, string][] {
   return [
-    [`Rental, ${days(d.days)}`, formatVnd(d.rentalVnd)],
-    ...(d.oneWayFeeVnd > 0
-      ? ([["One-way fee", formatVnd(d.oneWayFeeVnd)]] as [string, string][])
-      : []),
-    ...d.addOns.map((a): [string, string] => [
-      a.quantity > 1 ? `${a.name} × ${a.quantity}` : a.name,
-      formatVnd(a.totalVnd),
-    ]),
-    ["Total", formatVnd(d.totalVnd)],
-    ["Booking deposit (non-refundable)", formatVnd(d.depositVnd)],
-    ["Balance at pick-up", formatVnd(d.balanceVnd)],
+    ...d.bikes.flatMap((b, i): [string, string][] => {
+      const of = (label: string) =>
+        several(d) ? `Bike ${i + 1}, ${label.charAt(0).toLowerCase()}${label.slice(1)}` : label;
+      return [
+        [of(`Rental, ${days(d.days)}`), formatVnd(b.rentalVnd)],
+        ...(b.oneWayFeeVnd > 0
+          ? ([[of("One-way fee"), formatVnd(b.oneWayFeeVnd)]] as [string, string][])
+          : []),
+        ...b.addOns.map((a): [string, string] => [
+          of(a.quantity > 1 ? `${a.name} × ${a.quantity}` : a.name),
+          formatVnd(a.totalVnd),
+        ]),
+      ];
+    }),
+    ...totalRows(d),
   ];
 }
 
@@ -80,10 +121,12 @@ const SIGN_OFF = "Red Lantern Bikes, District 1, Ho Chi Minh City";
 export function bookingReceivedEmail(to: string, d: RequestEmailData): Email {
   const intro = `Thanks for your booking request. We're checking it now and will answer by email${
     d.answerBy ? `, by ${d.answerBy} (Saigon time) at the latest` : " soon"
-  }. Your ${d.bikeName} is held for you in the meantime.`;
+  }. ${
+    several(d) ? `Your ${d.bikes.length} bikes are` : `Your ${d.bikes[0].name} is`
+  } held for you in the meantime.`;
   const payment =
     "There's nothing to pay yet. Once we confirm your booking, we'll contact you to arrange the booking deposit. The balance is paid at pick-up.";
-  const rows = [...tripRows(d), ...priceRows(d).slice(-3)];
+  const rows = [...tripRows(d), ...totalRows(d)];
 
   const text = [
     `Hi ${d.customerName},`,
@@ -108,6 +151,9 @@ ${buttonHtml(d.bookingUrl, "View your request")}`);
   return { to, subject: `Booking request ${d.reference}: we've received it`, text, html };
 }
 
+const AFTER_ACCEPT =
+  "When you accept, the customer gets an email saying the booking is confirmed and that you'll contact them about payment. Reply to this email to write to them directly.";
+
 /** To the shop: a new request (or a reminder about one) with Accept / Decline. */
 export function bookingRequestEmail(
   to: string,
@@ -119,19 +165,16 @@ export function bookingRequestEmail(
     ...(d.customerEmail ? ([["Email", d.customerEmail]] as [string, string][]) : []),
     ...(d.customerPhone ? ([["Phone / WhatsApp", d.customerPhone]] as [string, string][]) : []),
   ];
-  const trip: [string, string][] = [
-    ["Booking reference", d.reference],
-    ["Bike", d.plate ? `${d.bikeName} (${d.plate})` : d.bikeName],
-    ...tripRows(d).slice(2),
-  ];
+  const trip = tripRows(d, { plates: true });
   const heading = options.reminder
     ? `Booking request ${d.reference} still needs your answer`
     : `New booking request from ${d.customerName}`;
   const deadline = d.answerBy
-    ? `The bike is held until ${d.answerBy} (Saigon time). With no answer by then, the request lapses, the bike is freed and the customer is told.`
+    ? several(d)
+      ? `The bikes are held until ${d.answerBy} (Saigon time). With no answer by then, the request lapses, the bikes are freed and the customer is told.`
+      : `The bike is held until ${d.answerBy} (Saigon time). With no answer by then, the request lapses, the bike is freed and the customer is told.`
     : "";
-  const after =
-    "When you accept, the customer gets an email saying the booking is confirmed and that you'll contact them about payment. Reply to this email to write to them directly.";
+  const after = `${several(d) ? `Your answer is for ${allBikes(d.bikes.length)}. ` : ""}${AFTER_ACCEPT}`;
   const accept = `${d.decisionUrl}?answer=accept`;
   const decline = `${d.decisionUrl}?answer=decline`;
 
@@ -174,7 +217,7 @@ ${deadline ? `<p>${escapeHtml(deadline)}</p>` : ""}
     to,
     subject: options.reminder
       ? `Reminder: booking request ${d.reference} is waiting for your answer`
-      : `Booking request ${d.reference}: ${d.bikeName}, ${d.startDate} to ${d.endDate}`,
+      : `Booking request ${d.reference}: ${bikeNames(d)}, ${d.startDate} to ${d.endDate}`,
     text,
     html,
     ...(d.customerEmail && { replyTo: d.customerEmail }),
@@ -183,13 +226,15 @@ ${deadline ? `<p>${escapeHtml(deadline)}</p>` : ""}
 
 /** To the customer: the shop accepted. */
 export function bookingAcceptedEmail(to: string, d: RequestEmailData): Email {
-  const intro = `Good news: your booking is confirmed, and your ${d.bikeName} is reserved for you.`;
+  const intro = `Good news: your booking is confirmed, and your ${
+    several(d) ? `${d.bikes.length} bikes are` : `${d.bikes[0].name} is`
+  } reserved for you.`;
   const payment = `We'll contact you shortly${
     d.customerPhone ? " by email or WhatsApp" : " by email"
   } to arrange the booking deposit of ${formatVnd(d.depositVnd)} (non-refundable).${
     d.balanceVnd > 0 ? ` The balance of ${formatVnd(d.balanceVnd)} is paid at pick-up.` : ""
   }`;
-  const rows = [...tripRows(d), ...priceRows(d).slice(-3)];
+  const rows = [...tripRows(d), ...totalRows(d)];
 
   const text = [
     `Hi ${d.customerName},`,
@@ -222,7 +267,7 @@ export function bookingDeclinedEmail(
   d: RequestEmailData,
   reason: string | null,
 ): Email {
-  const intro = `We're sorry: we can't confirm your booking request for the ${d.bikeName} from ${d.startDate} to ${d.endDate}.`;
+  const intro = `We're sorry: we can't confirm your booking request for the ${bikeNames(d)} from ${d.startDate} to ${d.endDate}.`;
   const next =
     "You haven't paid anything, and you don't owe anything. You're welcome to try other dates or another bike.";
 
@@ -257,9 +302,10 @@ ${d.whatsappUrl ? `<p>Or <a href="${escapeHtml(d.whatsappUrl)}">message us on Wh
 
 /** To the customer: nobody answered in time and the hold has ended. */
 export function requestExpiredEmail(to: string, d: RequestEmailData): Email {
-  const intro = `We're sorry: we didn't manage to answer your booking request for the ${d.bikeName} (${d.startDate} to ${d.endDate}) in time, so the hold on the bike has ended.`;
-  const next =
-    "You haven't paid anything. If you'd still like the bike, message us and we'll sort it out straight away, or send a new request.";
+  const intro = `We're sorry: we didn't manage to answer your booking request for the ${bikeNames(d)} (${d.startDate} to ${d.endDate}) in time, so the hold on the ${
+    several(d) ? "bikes" : "bike"
+  } has ended.`;
+  const next = `You haven't paid anything. If you'd still like the ${several(d) ? "bikes" : "bike"}, message us and we'll sort it out straight away, or send a new request.`;
 
   const text = [
     `Hi ${d.customerName},`,

@@ -7,6 +7,7 @@
 // re-checks it, and writes the booking. If another customer won that bike a
 // moment earlier, it moves on to the next free bike.
 
+import { randomUUID } from "node:crypto";
 import type { BookingSource, City, PrismaClient } from "@/generated/prisma/client";
 import { parseIsoDate, todayInSaigon } from "@/lib/dates";
 import { lastBlockedDay, rentalBlocks } from "@/lib/occupancy";
@@ -39,6 +40,8 @@ export type ReserveInput = {
   addOns: { addOnId: string; quantity: number }[];
   customer: { name: string; email?: string; phone?: string; note?: string };
   createdById?: string;
+  /** Set by reserveBikes() when an online request has several bikes. */
+  groupId?: string;
   /** For tests; defaults to the current time. */
   now?: Date;
 };
@@ -132,6 +135,7 @@ export async function reserveBike(db: PrismaClient, input: ReserveInput) {
     reference: generateReference(),
     status: online ? ("PENDING_PAYMENT" as const) : ("CONFIRMED" as const),
     source: input.source,
+    groupId: input.groupId,
     bikeModelId: model.id,
     bikeId,
     pickupCity: input.pickupCity,
@@ -209,33 +213,37 @@ export async function reserveBike(db: PrismaClient, input: ReserveInput) {
 export type GroupBike = Pick<ReserveInput, "modelId" | "bikeId" | "addOns">;
 
 /**
- * One customer renting several bikes at the counter: one booking per bike,
- * same dates, all linked to one customer so they show as one rental. All or
- * nothing: if a bike can't be booked, the ones already made are removed.
+ * One customer renting one or several bikes, at the counter or online: one
+ * booking per bike, same dates, all linked to one customer so they show as one
+ * rental. Several bikes in one online request also share a group, so the shop
+ * answers them together (src/server/booking-requests.ts). All or nothing: if a bike can't be booked, the ones already made are removed.
  * On failure, `index` is the bike (in the order given) that couldn't be booked.
  */
 export async function reserveBikes(
   db: PrismaClient,
-  input: Omit<ReserveInput, keyof GroupBike>,
+  input: Omit<ReserveInput, keyof GroupBike | "groupId">,
   bikes: GroupBike[],
 ) {
-  const made: { id: string }[] = [];
-  for (const [index, bike] of bikes.entries()) {
-    const result = await reserveBike(db, { ...input, ...bike });
-    if (!result.ok) {
-      await removeNewBookings(
-        db,
-        made.map((b) => b.id),
-      );
-      return { ok: false as const, error: result.error, index };
+  // One clock for every bike, so an online request runs out all at once.
+  const now = input.now ?? new Date();
+  const groupId = input.source === "ONLINE" && bikes.length > 1 ? randomUUID() : undefined;
+  const made: string[] = [];
+  try {
+    for (const [index, bike] of bikes.entries()) {
+      const result = await reserveBike(db, { ...input, ...bike, now, groupId });
+      if (!result.ok) {
+        await removeNewBookings(db, made);
+        return { ok: false as const, error: result.error, index };
+      }
+      made.push(result.booking.id);
     }
-    made.push(result.booking);
+  } catch (error) {
+    // Don't leave half a request holding bikes.
+    await removeNewBookings(db, made);
+    throw error;
   }
-  await linkBookingsToOneCustomer(
-    db,
-    made.map((b) => b.id),
-  );
-  return { ok: true as const, bookingIds: made.map((b) => b.id) };
+  await linkBookingsToOneCustomer(db, made);
+  return { ok: true as const, bookingIds: made };
 }
 
 /** Undoes bookings made a moment ago in reserveBikes(): no payments or incidents yet. */

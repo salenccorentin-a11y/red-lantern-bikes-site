@@ -5,12 +5,13 @@
 
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
+import { allBikes, bikeList } from "@/lib/bike-list";
 import { dropoffLabel } from "@/lib/cities";
 import { formatDisplayDate, formatSaigonDateTime, toIsoDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { formatVnd } from "@/lib/money";
-import { ANSWER_ERROR_TEXT, type AnswerError } from "@/server/booking-requests";
+import { ANSWER_ERROR_TEXT, bookingsTogether, type AnswerError } from "@/server/booking-requests";
 import { answerRequestAction } from "./actions";
 import styles from "../../staff.module.css";
 
@@ -31,12 +32,23 @@ export default function RequestPage(props: Props) {
 async function Request(props: Pick<Props, "params" | "searchParams">) {
   const [{ token }, query] = await Promise.all([props.params, props.searchParams]);
   await connection();
-  const booking = UUID.test(token)
+  const opened = UUID.test(token)
     ? await db.booking.findUnique({
         where: { decisionToken: token },
-        include: { bikeModel: true, bike: true, addOns: true },
+        select: { id: true, groupId: true },
       })
     : null;
+  // The link still works if this bike was cancelled on its own in the staff
+  // area: the page then goes by the other bikes of the request.
+  const other = opened?.groupId
+    ? await db.booking.findFirst({
+        where: { groupId: opened.groupId, status: { not: "CANCELLED" } },
+        select: { id: true },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      })
+    : null;
+  const bikes = opened ? await bookingsTogether(db, other?.id ?? opened.id) : [];
+  const booking = bikes[0];
 
   if (!booking) {
     return (
@@ -50,6 +62,11 @@ async function Request(props: Pick<Props, "params" | "searchParams">) {
     );
   }
 
+  const several = bikes.length > 1;
+  const theBike = several ? `The ${bikes.length} bikes are` : "The bike is";
+  const sum = (key: "totalVnd" | "depositVnd" | "balanceVnd") =>
+    bikes.reduce((total, b) => total + b[key], 0);
+
   const error = typeof query.error === "string" ? query.error : null;
   const waiting = booking.status === "PENDING_PAYMENT";
   const lapsed = booking.status === "EXPIRED";
@@ -62,9 +79,9 @@ async function Request(props: Pick<Props, "params" | "searchParams">) {
       <input type="hidden" name="answer" value="accept" />
       <h2>Accept</h2>
       <p>
-        The booking is confirmed and the bike stays reserved. {booking.customerName} gets an email
-        saying so, and that you&apos;ll contact them about paying the deposit of{" "}
-        {formatVnd(booking.depositVnd)}.
+        The booking is confirmed and {several ? `${allBikes(bikes.length)} stay` : "the bike stays"}{" "}
+        reserved. {booking.customerName} gets an email saying so, and that you&apos;ll contact them
+        about paying the deposit of {formatVnd(sum("depositVnd"))}.
       </p>
       <button className={styles.primary}>Accept this booking</button>
     </form>
@@ -74,7 +91,10 @@ async function Request(props: Pick<Props, "params" | "searchParams">) {
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="answer" value="decline" />
       <h2>Decline</h2>
-      <p>The request is cancelled and the bike is free again. The customer gets an email.</p>
+      <p>
+        The request is cancelled and {several ? `${allBikes(bikes.length)} are` : "the bike is"}{" "}
+        free again. The customer gets an email.
+      </p>
       <label className={styles.field}>
         <span>Message to the customer (optional)</span>
         <textarea
@@ -106,7 +126,7 @@ async function Request(props: Pick<Props, "params" | "searchParams">) {
       )}
       {query.done === "declined" && (
         <p className={styles.success}>
-          Declined. The bike is free again.{" "}
+          Declined. {theBike} free again.{" "}
           {query.email === "failed"
             ? "The email to the customer could not be sent, so please tell them yourself."
             : `${booking.customerName} has been emailed.`}
@@ -123,7 +143,7 @@ async function Request(props: Pick<Props, "params" | "searchParams">) {
           <span className={styles.badge}>Waiting for your answer</span>{" "}
           {booking.holdExpiresAt && (
             <span className={styles.muted}>
-              The bike is held until {formatSaigonDateTime(booking.holdExpiresAt)} (Saigon time).
+              {theBike} held until {formatSaigonDateTime(booking.holdExpiresAt)} (Saigon time).
             </span>
           )}
         </p>
@@ -132,9 +152,9 @@ async function Request(props: Pick<Props, "params" | "searchParams">) {
         <p>
           <span className={styles.badge}>Ran out unanswered</span>{" "}
           <span className={styles.muted}>
-            The bike was released
+            {several ? "The bikes were" : "The bike was"} released
             {booking.holdExpiresAt && ` on ${formatSaigonDateTime(booking.holdExpiresAt)}`}. You can
-            still accept, as long as nobody else has taken it since.
+            still accept, as long as nobody else has taken {several ? "one of them" : "it"} since.
           </span>
         </p>
       )}
@@ -144,8 +164,8 @@ async function Request(props: Pick<Props, "params" | "searchParams">) {
           name={booking.customerName}
           email={booking.customerEmail}
           phone={booking.customerPhone}
-          bikeName={booking.bikeModel.name}
-          depositVnd={booking.depositVnd}
+          bikeName={bikeList(bikes.map((b) => b.bikeModel.name))}
+          depositVnd={sum("depositVnd")}
         />
       )}
       {booking.status === "CANCELLED" && !query.done && (
@@ -196,11 +216,14 @@ async function Request(props: Pick<Props, "params" | "searchParams">) {
         <section className={styles.panel}>
           <h2>Trip</h2>
           <dl>
-            <dt className={styles.muted}>Bike</dt>
-            <dd>
-              {booking.bikeModel.name}
-              {booking.bike && ` · ${booking.bike.plate}`}
-            </dd>
+            <dt className={styles.muted}>{several ? "Bikes" : "Bike"}</dt>
+            {bikes.map((b) => (
+              <dd key={b.id}>
+                {b.bikeModel.name}
+                {b.bike && ` · ${b.bike.plate}`}
+                {several && ` · ${b.reference}`}
+              </dd>
+            ))}
             <dt className={styles.muted}>Dates</dt>
             <dd>
               {formatDisplayDate(toIsoDate(booking.startDate))} to{" "}
@@ -218,36 +241,45 @@ async function Request(props: Pick<Props, "params" | "searchParams">) {
           <h2>Price</h2>
           <table className={styles.table}>
             <tbody>
-              <tr>
-                <td>Rental ({booking.days} days)</td>
-                <td className={styles.num}>{formatVnd(booking.rentalVnd)}</td>
-              </tr>
-              {booking.oneWayFeeVnd > 0 && (
-                <tr>
-                  <td>One-way fee</td>
-                  <td className={styles.num}>{formatVnd(booking.oneWayFeeVnd)}</td>
-                </tr>
-              )}
-              {booking.addOns.map((a) => (
-                <tr key={a.id}>
-                  <td>
-                    {a.name}
-                    {a.quantity > 1 ? ` × ${a.quantity}` : ""}
-                  </td>
-                  <td className={styles.num}>{formatVnd(a.totalVnd)}</td>
-                </tr>
+              {bikes.map((b) => (
+                <Fragment key={b.id}>
+                  {several && (
+                    <tr>
+                      <th colSpan={2}>{b.bikeModel.name}</th>
+                    </tr>
+                  )}
+                  <tr>
+                    <td>Rental ({b.days} days)</td>
+                    <td className={styles.num}>{formatVnd(b.rentalVnd)}</td>
+                  </tr>
+                  {b.oneWayFeeVnd > 0 && (
+                    <tr>
+                      <td>One-way fee</td>
+                      <td className={styles.num}>{formatVnd(b.oneWayFeeVnd)}</td>
+                    </tr>
+                  )}
+                  {b.addOns.map((a) => (
+                    <tr key={a.id}>
+                      <td>
+                        {a.name}
+                        {a.quantity > 1 ? ` × ${a.quantity}` : ""}
+                      </td>
+                      <td className={styles.num}>{formatVnd(a.totalVnd)}</td>
+                    </tr>
+                  ))}
+                </Fragment>
               ))}
               <tr>
                 <th>Total</th>
-                <th className={styles.num}>{formatVnd(booking.totalVnd)}</th>
+                <th className={styles.num}>{formatVnd(sum("totalVnd"))}</th>
               </tr>
               <tr>
                 <td>Deposit (non-refundable)</td>
-                <td className={styles.num}>{formatVnd(booking.depositVnd)}</td>
+                <td className={styles.num}>{formatVnd(sum("depositVnd"))}</td>
               </tr>
               <tr>
                 <td>Balance at pick-up</td>
-                <td className={styles.num}>{formatVnd(booking.balanceVnd)}</td>
+                <td className={styles.num}>{formatVnd(sum("balanceVnd"))}</td>
               </tr>
             </tbody>
           </table>
@@ -255,8 +287,24 @@ async function Request(props: Pick<Props, "params" | "searchParams">) {
       </div>
 
       <p className={styles.muted}>
-        <Link href={`/staff/bookings/${booking.id}`}>Open this booking in the staff area</Link>{" "}
-        (needs sign-in) to add a note, cancel it later or check the bike out.
+        {several ? (
+          <>
+            In the staff area (needs sign-in), each bike has its own booking, for notes, check-out
+            or cancelling just that one:{" "}
+            {bikes.map((b, i) => (
+              <Fragment key={b.id}>
+                {i > 0 && ", "}
+                <Link href={`/staff/bookings/${b.id}`}>{b.reference}</Link>
+              </Fragment>
+            ))}
+            .
+          </>
+        ) : (
+          <>
+            <Link href={`/staff/bookings/${booking.id}`}>Open this booking in the staff area</Link>{" "}
+            (needs sign-in) to add a note, cancel it later or check the bike out.
+          </>
+        )}
       </p>
     </>
   );

@@ -80,3 +80,37 @@
   font-weight: 500;
   color: var(--slate);
 }
+
+/* Phones: photo on the left, words on the right (the other bikes on a bike's page). */
+@media (max-width: 599px) {
+  .row .card {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .row .image {
+    flex: none;
+    width: 124px;
+    padding-left: 8px;
+  }
+
+  .row .body {
+    gap: 2px;
+    padding: 14px 16px 14px 12px;
+  }
+
+  .row .name {
+    font-size: var(--text-lg);
+    line-height: 1.25;
+  }
+
+  .row .summary {
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+
+  .row .price {
+    margin-top: 6px;
+    font-size: var(--text-base);
+  }
+}

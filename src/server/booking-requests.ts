@@ -6,7 +6,7 @@
 // This file has the two answers and the emails around them. Creating the
 // request, and letting an unanswered one lapse, is in bookings.ts.
 
-import type { PrismaClient } from "@/generated/prisma/client";
+import type { BookingStatus, Prisma, PrismaClient } from "@/generated/prisma/client";
 import { whatsappLink } from "@/content/business";
 import { dropoffLabel } from "@/lib/cities";
 import { formatDisplayDate, formatSaigonDateTime, toIsoDate, todayInSaigon } from "@/lib/dates";
@@ -38,10 +38,46 @@ export type AnswerResult = { ok: true } | { ok: false; error: AnswerError };
 
 const fail = (error: AnswerError): AnswerResult => ({ ok: false, error });
 
+/** Requests the shop can still answer. */
+const OPEN = ["PENDING_PAYMENT", "EXPIRED"] as const;
+const isOpen = (b: { status: BookingStatus }) => OPEN.some((status) => status === b.status);
+
+/** Undoes the whole answer when one of the bikes can't be accepted. */
+class Refused extends Error {
+  constructor(readonly answer: AnswerError) {
+    super(answer);
+  }
+}
+
+type RequestBooking = Prisma.BookingGetPayload<{ include: { occupancies: true } }>;
+
+/** The bookings of one request: one per bike. A single bike has no group. */
+async function requestBookings(tx: Prisma.TransactionClient, bookingId: string) {
+  const booking = await tx.booking.findUnique({
+    where: { id: bookingId },
+    include: { occupancies: true },
+  });
+  if (!booking) return null;
+  const all: RequestBooking[] = booking.groupId
+    ? await tx.booking.findMany({
+        where: { groupId: booking.groupId },
+        include: { occupancies: true },
+        // Always in the same order, so two answers at once can't block each other.
+        orderBy: { bikeId: "asc" },
+      })
+    : [booking];
+  return { booking, open: all.filter(isOpen) };
+}
+
+/** Why a request with nothing left to answer can't be answered. */
+const alreadyAnswered = (b: { status: BookingStatus }): AnswerError =>
+  b.status === "CANCELLED" ? "ALREADY_DECLINED" : "ALREADY_ACCEPTED";
+
 /**
  * The shop accepts a request: the booking is confirmed and keeps its bike.
- * A request that lapsed unanswered can still be accepted, as long as its bike
- * is still free for those days.
+ * A request for several bikes is accepted whole, or not at all. A request that
+ * lapsed unanswered can still be accepted, as long as its bikes are still free
+ * for those days.
  */
 export async function acceptRequest(
   db: PrismaClient,
@@ -51,68 +87,67 @@ export async function acceptRequest(
   try {
     return await withTransientRetry(() =>
       db.$transaction(async (tx) => {
-        const booking = await tx.booking.findUnique({
-          where: { id: bookingId },
-          include: { occupancies: true },
-        });
-        if (!booking) return fail("NOT_FOUND");
-
-        if (booking.status === "PENDING_PAYMENT") {
-          // Only if it's still waiting: two clicks at once must not both count.
-          const { count } = await tx.booking.updateMany({
-            where: { id: bookingId, status: "PENDING_PAYMENT" },
-            data: { status: "CONFIRMED", holdExpiresAt: null },
-          });
-          return count === 1 ? { ok: true as const } : fail("ALREADY_ACCEPTED");
-        }
-
-        if (booking.status === "EXPIRED") {
-          if (toIsoDate(booking.startDate) < todayInSaigon(now)) return fail("TOO_LATE");
-          if (!booking.bikeId || booking.occupancies.length === 0) return fail("BIKE_TAKEN");
-          // Its days were freed when it lapsed. Take them back, if nobody
-          // else has booked or blocked the bike since.
-          const times = booking.occupancies.flatMap((o) => [o.startDate, o.endDate]);
-          const first = new Date(Math.min(...times.map((d) => d.getTime())));
-          const last = new Date(Math.max(...times.map((d) => d.getTime())));
-          await lockBike(tx, booking.bikeId);
-          if (!(await bikeIsFree(tx, booking.bikeId, first, last))) return fail("BIKE_TAKEN");
-          await tx.bikeOccupancy.updateMany({ where: { bookingId }, data: { releasedAt: null } });
-          await tx.booking.update({
-            where: { id: bookingId },
-            data: { status: "CONFIRMED", holdExpiresAt: null },
-          });
-          return { ok: true as const };
-        }
-
-        return fail(booking.status === "CANCELLED" ? "ALREADY_DECLINED" : "ALREADY_ACCEPTED");
+        const request = await requestBookings(tx, bookingId);
+        if (!request) return fail("NOT_FOUND");
+        if (request.open.length === 0) return fail(alreadyAnswered(request.booking));
+        for (const booking of request.open) await acceptOne(tx, booking, now);
+        return { ok: true as const };
       }, QUEUED_WRITE),
     );
   } catch (error) {
+    if (error instanceof Refused) return fail(error.answer);
     // Backstop: the database itself refused to give the days back.
     if (isOverlapViolation(error)) return fail("BIKE_TAKEN");
     throw error;
   }
 }
 
-/** The shop declines a request: it's cancelled and the bike is free again. */
+async function acceptOne(tx: Prisma.TransactionClient, booking: RequestBooking, now: Date) {
+  const { id, bikeId, occupancies } = booking;
+  if (booking.status === "PENDING_PAYMENT") {
+    // Only if it's still waiting: two clicks at once must not both count.
+    const { count } = await tx.booking.updateMany({
+      where: { id, status: "PENDING_PAYMENT" },
+      data: { status: "CONFIRMED", holdExpiresAt: null },
+    });
+    if (count === 0) throw new Refused("ALREADY_ACCEPTED");
+    return;
+  }
+
+  // It lapsed, and its days were freed. Take them back, if nobody else has
+  // booked or blocked the bike since.
+  if (toIsoDate(booking.startDate) < todayInSaigon(now)) throw new Refused("TOO_LATE");
+  if (!bikeId || occupancies.length === 0) throw new Refused("BIKE_TAKEN");
+  const times = occupancies.flatMap((o) => [o.startDate, o.endDate]);
+  const first = new Date(Math.min(...times.map((d) => d.getTime())));
+  const last = new Date(Math.max(...times.map((d) => d.getTime())));
+  await lockBike(tx, bikeId);
+  if (!(await bikeIsFree(tx, bikeId, first, last))) throw new Refused("BIKE_TAKEN");
+  await tx.bikeOccupancy.updateMany({ where: { bookingId: id }, data: { releasedAt: null } });
+  await tx.booking.update({ where: { id }, data: { status: "CONFIRMED", holdExpiresAt: null } });
+}
+
+/** The shop declines a request: every bike in it is cancelled and free again. */
 export async function declineRequest(
   db: PrismaClient,
   bookingId: string,
   now: Date = new Date(),
 ): Promise<AnswerResult> {
   return db.$transaction(async (tx) => {
+    const request = await requestBookings(tx, bookingId);
+    if (!request) return fail("NOT_FOUND");
+    const ids = request.open.map((b) => b.id);
     const { count } = await tx.booking.updateMany({
-      where: { id: bookingId, status: { in: ["PENDING_PAYMENT", "EXPIRED"] } },
+      where: { id: { in: ids }, status: { in: [...OPEN] } },
       data: { status: "CANCELLED", cancelledAt: now, holdExpiresAt: null },
     });
     if (count === 0) {
-      const booking = await tx.booking.findUnique({ where: { id: bookingId } });
-      if (!booking) return fail("NOT_FOUND");
       // An accepted booking is cancelled from the staff area, not from the email link.
-      return fail(booking.status === "CANCELLED" ? "ALREADY_DECLINED" : "ALREADY_ACCEPTED");
+      const answered = await tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
+      return fail(alreadyAnswered(answered));
     }
     await tx.bikeOccupancy.updateMany({
-      where: { bookingId, releasedAt: null },
+      where: { bookingId: { in: ids }, releasedAt: null, booking: { status: "CANCELLED" } },
       data: { releasedAt: now },
     });
     return { ok: true as const };
@@ -138,29 +173,52 @@ export function shopEmail(): string | null {
 
 const siteUrl = () => process.env.SITE_URL ?? "http://localhost:3000";
 
-/** Everything the emails say about one booking. */
+/**
+ * The bookings of a request that belong together now, first bike first: all
+ * the bikes still in the same state as this one. A bike the shop cancelled on
+ * its own is left out.
+ */
+export async function bookingsTogether(db: PrismaClient, bookingId: string) {
+  const include = { bikeModel: true, bike: true, addOns: true } as const;
+  const booking = await db.booking.findUniqueOrThrow({ where: { id: bookingId }, include });
+  if (!booking.groupId) return [booking];
+  return db.booking.findMany({
+    where: { groupId: booking.groupId, status: booking.status },
+    include,
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+}
+
+/** Everything the emails say about one request, whatever its number of bikes. */
 export async function requestEmailData(
   db: PrismaClient,
   bookingId: string,
 ): Promise<RequestEmailData> {
-  const b = await db.booking.findUniqueOrThrow({
-    where: { id: bookingId },
-    include: { bikeModel: true, bike: true, addOns: true },
-  });
+  const all = await bookingsTogether(db, bookingId);
+  const b = all[0];
+  const sum = (of: (booking: (typeof all)[number]) => number) =>
+    all.reduce((total, booking) => total + of(booking), 0);
   return {
     reference: b.reference,
-    bikeName: b.bikeModel.name,
-    plate: b.bike?.plate ?? null,
+    bikes: all.map((one) => ({
+      reference: one.reference,
+      name: one.bikeModel.name,
+      plate: one.bike?.plate ?? null,
+      rentalVnd: one.rentalVnd,
+      oneWayFeeVnd: one.oneWayFeeVnd,
+      addOns: one.addOns.map((a) => ({
+        name: a.name,
+        quantity: a.quantity,
+        totalVnd: a.totalVnd,
+      })),
+    })),
     startDate: formatDisplayDate(toIsoDate(b.startDate)),
     endDate: formatDisplayDate(toIsoDate(b.endDate)),
     days: b.days,
     dropoffLabel: dropoffLabel(b.dropoffCity),
-    rentalVnd: b.rentalVnd,
-    oneWayFeeVnd: b.oneWayFeeVnd,
-    addOns: b.addOns.map((a) => ({ name: a.name, quantity: a.quantity, totalVnd: a.totalVnd })),
-    totalVnd: b.totalVnd,
-    depositVnd: b.depositVnd,
-    balanceVnd: b.balanceVnd,
+    totalVnd: sum((one) => one.totalVnd),
+    depositVnd: sum((one) => one.depositVnd),
+    balanceVnd: sum((one) => one.balanceVnd),
     customerName: b.customerName,
     customerEmail: b.customerEmail,
     customerPhone: b.customerPhone,

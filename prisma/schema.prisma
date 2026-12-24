@@ -257,6 +257,9 @@ model Booking {
   decisionToken String        @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   status        BookingStatus
   source        BookingSource
+  // Several bikes in one online request: one booking per bike, all with the
+  // same group. The shop answers them together. Empty for a single bike.
+  groupId       String?       @db.Uuid
 
   bikeModelId String
   bikeModel   BikeModel @relation(fields: [bikeModelId], references: [id])
@@ -340,6 +343,7 @@ model Booking {
   @@index([bikeId])
   @@index([customerId])
   @@index([notionUrl])
+  @@index([groupId])
 }
 
 // ─── Customers ──────────────────────────────────────────────────────────────

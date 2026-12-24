@@ -43,9 +43,9 @@ export default function TermsPage() {
               the bike is released.
             </li>
             <li>
-              Once your booking is confirmed, we contact you to arrange a deposit of 1,500,000₫, or
-              the full price if it is lower. The deposit is part of the rental price. The balance is
-              paid when you pick up.
+              Once your booking is confirmed, we contact you to arrange a deposit of 1,500,000₫ per
+              bike, or the full price if it is lower. The deposit is part of the rental price. The
+              balance is paid when you pick up.
             </li>
             <li>
               <b>The deposit is non-refundable</b> once paid, including if you cancel. Nothing

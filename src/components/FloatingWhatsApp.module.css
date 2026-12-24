@@ -114,3 +114,11 @@
     padding: 0 22px 0 16px;
   }
 }
+
+/* Bike pages on wider screens: the booking card on the right has WhatsApp in
+   it and stays in view, so nothing floats over it. */
+@media (min-width: 900px) {
+  :global(body:has([data-bottom-bar="bike"])) .float {
+    display: none;
+  }
+}

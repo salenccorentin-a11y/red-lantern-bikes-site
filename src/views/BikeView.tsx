@@ -12,13 +12,13 @@ import { connection } from "next/server";
 import { cache, Suspense } from "react";
 import bike from "@/app/(en)/(public)/bikes/[slug]/bike.module.css";
 import styles from "@/app/(en)/(public)/content.module.css";
+import { BikeBookingCard } from "@/components/BikeBookingCard";
+import { BikeCard } from "@/components/BikeCard";
 import { BikePhotos } from "@/components/BikePhotos";
 import photoStyles from "@/components/BikePhotos.module.css";
-import { EngineChoice } from "@/components/EngineChoice";
 import { SharedElement } from "@/components/motion/SharedElement";
 import { BreadcrumbData } from "@/components/StructuredData";
 import ui from "@/components/ui.module.css";
-import { WhatsAppLink } from "@/components/WhatsAppLink";
 import galleries from "@/content/bike-gallery.json";
 import { BUSINESS } from "@/content/business";
 import { BIKE_CONTENT, SHARED_PAGES, pageSlug, type BikeFacts } from "@/content/bikes";
@@ -39,11 +39,10 @@ import {
 import { fill, type Locale } from "@/i18n/config";
 import { languageAlternates, localize } from "@/i18n/paths";
 import { db } from "@/lib/db";
-import { formatUsdApprox, formatVnd } from "@/lib/money";
-import { MONTHLY_FROM_DAYS, WEEKLY_FROM_DAYS, pricedTiers, savingVsDaily } from "@/lib/pricing";
+import { formatVnd } from "@/lib/money";
 import { getSettings } from "@/server/availability";
 import { PHOTO_PLACEHOLDER, studioPhoto } from "@/server/bike-photo";
-import { listModels, type PublicModel } from "@/server/fleet";
+import { listModels, onePerPage, otherBikes, type PublicModel } from "@/server/fleet";
 import { modelOnSale } from "@/server/model-on-sale";
 import { shareMetadata } from "@/seo/share";
 
@@ -84,6 +83,11 @@ const MODEL_NAME: Record<string, string> = Object.fromEntries(
   BIKE_MODELS.map((m) => [m.slug, m.name]),
 );
 
+/** Type of bike for the first paint; the page then shows the one from the fleet list. */
+const MODEL_KIND: Record<string, string> = Object.fromEntries(
+  BIKE_MODELS.map((m) => [m.slug, m.kind]),
+);
+
 export async function BikeView({ lang, slug }: { lang: Locale; slug: string }) {
   // The NVX155 has no page of its own: it's the NVX125/155 page, opened on
   // the 155 (see SHARED_PAGES).
@@ -94,6 +98,7 @@ export async function BikeView({ lang, slug }: { lang: Locale; slug: string }) {
   const added = BIKE_CONTENT[slug] ? null : await modelOnSale(slug);
   if (!BIKE_CONTENT[slug] && !added) notFound();
   const name = SHARED_PAGES[slug]?.name ?? MODEL_NAME[slug] ?? added?.name ?? "";
+  const content = bikeContent(lang, slug) ?? (added ? modelContent(lang, added) : undefined);
   const t = getMessages(lang).bike;
   return (
     <main className={bike.main}>
@@ -104,34 +109,62 @@ export async function BikeView({ lang, slug }: { lang: Locale; slug: string }) {
           { name, path: localize(lang, `/bikes/${slug}`) },
         ]}
       />
-      <div className={styles.page}>
-        <Link href={localize(lang, "/bikes")} className={styles.back}>
+      <div className={`${styles.page} ${bike.page}`}>
+        <Link href={localize(lang, "/bikes")} className={`${styles.back} ${bike.back}`}>
           {t.allBikes}
         </Link>
-        <article>
-          <div className={bike.top}>
-            {/* Outside the loading step, so the photos are there the moment
-                the page opens and the card's photo can grow into the first. */}
-            <div className={bike.imagePanel}>
-              <Photos lang={lang} slug={slug} name={name} />
-            </div>
-            <Suspense fallback={<div style={{ minHeight: 420 }} />}>
-              <BikeInfo lang={lang} slug={slug} />
+        {/* Wider screens: reading on the left, the booking card on the right,
+            in view all the way down. Phones: photos, name, card, the rest. */}
+        <article className={`${bike.layout} ${SHARED_PAGES[slug] ? bike.variants : ""}`}>
+          <div className={bike.title}>
+            <Suspense
+              fallback={<Title name={name} kind={kindLabel(lang, MODEL_KIND[slug] ?? "")} />}
+            >
+              <LiveTitle lang={lang} slug={slug} />
             </Suspense>
           </div>
-          <Suspense fallback={null}>
-            <BikeMore lang={lang} slug={slug} />
-          </Suspense>
-          <WorkshopGuide lang={lang} slug={slug} name={name} />
-          <RouteGuides lang={lang} slug={slug} />
+          {/* Outside the loading step, so the photos are there the moment
+              the page opens and the card's photo can grow into the first. */}
+          <div className={bike.photos}>
+            <Photos lang={lang} slug={slug} name={name} />
+          </div>
+          {content && (
+            <div className={bike.intro}>
+              <p className={bike.description}>{content.description}</p>
+              {content.bestFor.length > 0 && (
+                <ul className={bike.tags} aria-label={t.goodFor}>
+                  {content.bestFor.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          <div className={bike.cardColumn}>
+            <div className={bike.sticky}>
+              <Suspense fallback={<div className={bike.cardLoading} />}>
+                <Booking lang={lang} slug={slug} />
+              </Suspense>
+            </div>
+          </div>
+          <div className={bike.more}>
+            <Suspense fallback={null}>
+              <BikeMore lang={lang} slug={slug} />
+            </Suspense>
+            <WorkshopGuide lang={lang} slug={slug} name={name} />
+            <RouteGuides lang={lang} slug={slug} />
+          </div>
         </article>
       </div>
+      <Suspense fallback={null}>
+        <OtherBikes lang={lang} slug={slug} />
+      </Suspense>
     </main>
   );
 }
 
 // Prices and fleet numbers are edited by staff, so they're read on each
-// visit. cache() lets the two parts below share one database read.
+// visit. cache() lets the parts below share one database read.
 // A shared page (NVX125/155) has one "variant" per model on sale, in the
 // order of SHARED_PAGES; any other page has just its own model.
 const loadBike = cache(async (slug: string) => {
@@ -140,168 +173,187 @@ const loadBike = cache(async (slug: string) => {
   const slugs = SHARED_PAGES[slug]?.slugs ?? [slug];
   const variants = slugs.flatMap((s) => models.filter((m) => m.slug === s));
   if (variants.length === 0) notFound();
-  return { model: variants[0], variants, settings };
+  return { model: variants[0], variants, models, settings };
 });
 
-async function BikeInfo({ lang, slug }: { lang: Locale; slug: string }) {
-  const { model, variants, settings } = await loadBike(slug);
-  const content = bikeContent(lang, slug) ?? modelContent(lang, model);
-  const t = getMessages(lang).bike;
-  const shared = variants.length > 1;
-
-  // On a shared page, each engine's facts and prices are in a panel; CSS
-  // shows the panels of the engine checked in EngineChoice (.variants).
+function Title({ name, kind }: { name: string; kind: string }) {
   return (
-    <div className={shared ? bike.variants : undefined}>
-      <p className={bike.kind}>{kindLabel(lang, model.kind)}</p>
-      <h1 className={bike.name}>{shared ? SHARED_PAGES[slug].name : model.name}</h1>
-      {shared && (
-        <EngineChoice
-          legend={t.chooseEngine}
-          options={variants.map((v) => ({
-            slug: v.slug,
-            // "Yamaha NVX155" → "NVX155": the brand is in the title above.
-            label: v.name.replace(/^\S+\s+/, ""),
-            detail: `${formatVnd(v.dailyRate)} ${getMessages(lang).common.aDay}`,
-          }))}
-        />
-      )}
-      {variants.map((v, i) => (
-        <div key={v.slug} data-panel={i}>
-          <QuickFacts lang={lang} facts={bikeFacts(v.slug)} bestUse={content?.bestFor[0]} />
-        </div>
-      ))}
-      {content && <p className={bike.description}>{content.description}</p>}
-      {variants.map((v, i) => (
-        <div key={v.slug} data-panel={i}>
-          <Prices lang={lang} model={v} settings={settings} />
-        </div>
-      ))}
-    </div>
+    <>
+      <h1 className={bike.name}>{name}</h1>
+      <p className={bike.kind}>{kind}</p>
+    </>
   );
 }
 
-/** One model's prices, booking buttons and the phone booking bar. */
-function Prices({
-  lang,
-  model,
-  settings,
-}: {
-  lang: Locale;
-  model: PublicModel;
-  settings: Awaited<ReturnType<typeof getSettings>>;
-}) {
-  const t = getMessages(lang).bike;
-  const usd = (vnd: number) => formatUsdApprox(vnd, settings.usdToVndRate);
-  const to = (href: string) => localize(lang, href);
-  const [barBefore, barAfter = ""] = t.barFrom.split("{price}");
-
+async function LiveTitle({ lang, slug }: { lang: Locale; slug: string }) {
+  const { model, variants } = await loadBike(slug);
   return (
-    <>
-      <h2 className={bike.priceTitle}>{t.pricePerDay}</h2>
-      <ul className={bike.tiers}>
-        {tierRows(lang, model).map(([label, rate]) => (
-          <li key={label} className={bike.tier}>
-            <span className={bike.tierLabel}>{label}</span>
-            <b className={bike.tierPrice}>{formatVnd(rate)}</b>
-            <span className={bike.tierUsd}>{usd(rate)}</span>
-          </li>
-        ))}
-      </ul>
-      {model.oneWayFees.length > 0 && (
-        <p className={bike.oneWay}>{oneWayLine(lang, model.oneWayFees)}</p>
-      )}
+    <Title
+      name={variants.length > 1 ? SHARED_PAGES[slug].name : model.name}
+      kind={kindLabel(lang, model.kind)}
+    />
+  );
+}
 
-      <p className={bike.saving}>
-        {fill(t.savingStart, { weekDays: WEEKLY_FROM_DAYS })}{" "}
-        <b>{formatVnd(savingVsDaily(model, WEEKLY_FROM_DAYS))}</b>
-        {fill(t.savingMiddle, { monthDays: MONTHLY_FROM_DAYS })}{" "}
-        <b>{formatVnd(savingVsDaily(model, MONTHLY_FROM_DAYS))}</b>
-        {t.savingEnd}
-      </p>
+/** One-way drop-offs, nearest first. */
+const oneWayOf = (model: PublicModel) =>
+  [...model.oneWayFees].sort((a, b) => a.minDays - b.minDays);
 
-      <div className={ui.actions} style={{ marginTop: 24 }}>
-        <Link href={to(`/book?model=${model.slug}`)} className={ui.primary}>
-          {t.bookThis}
-        </Link>
-        {model.oneWayFees.length > 0 && (
-          <Link href={to(`/book?model=${model.slug}&dropoff=HANOI`)} className={ui.ghostLight}>
-            {t.rideOneWay}
-          </Link>
-        )}
-        <WhatsAppLink
-          label={getMessages(lang).common.askWhatsApp}
-          message={fill(t.whatsappMessage, { name: model.name })}
-        />
-      </div>
-      <p className={bike.small}>
-        {fill(t.depositNote, { deposit: formatVnd(settings.depositVnd) })}
-      </p>
-
-      {/* Phones: the price and the button stay in reach while scrolling. */}
-      <div className={bike.mobileBar} data-bottom-bar>
-        <p className={bike.mobileBarPrice}>
-          {barBefore}
-          {/* The price and "a day" stay together on one line. */}
-          <span className={bike.nowrap}>
-            {/* "From" the lowest price per day, on the longest rental (owner,
-                2026-11-22: it showed the 1–6 day price, the highest). */}
-            <b>{formatVnd(Math.min(...pricedTiers(model).map((tier) => tier.rate)))}</b>
-            {barAfter}
-          </span>
-        </p>
-        <Link href={to(`/book?model=${model.slug}`)} className={bike.mobileBarCta}>
-          {t.bookThis}
-        </Link>
-      </div>
-    </>
+/** The booking card: this model, or one choice per engine on a shared page. */
+async function Booking({ lang, slug }: { lang: Locale; slug: string }) {
+  const { variants, settings } = await loadBike(slug);
+  const m = getMessages(lang);
+  return (
+    <BikeBookingCard
+      lang={lang}
+      usdToVndRate={settings.usdToVndRate}
+      depositNote={fill(m.bike.depositNote, { deposit: formatVnd(settings.depositVnd) })}
+      models={variants.map((v) => ({
+        slug: v.slug,
+        name: v.name,
+        rates: {
+          dailyRate: v.dailyRate,
+          weeklyRate: v.weeklyRate,
+          threeWeekRate: v.threeWeekRate,
+          monthlyRate: v.monthlyRate,
+          fortyFiveDayRate: v.fortyFiveDayRate,
+        },
+        oneWay: oneWayOf(v).flatMap(({ toCity, fee, minDays }) =>
+          toCity === "SAIGON" ? [] : [{ city: toCity, fee, minDays }],
+        ),
+      }))}
+      // Only the words the card uses, so browsers don't get the whole list.
+      t={{
+        howLong: m.bike.howLong,
+        dayLess: m.bike.dayLess,
+        dayMore: m.bike.dayMore,
+        pricePerDay: m.bike.pricePerDay,
+        tierRange: m.bike.tierRange,
+        tierFrom: m.bike.tierFrom,
+        minDays: m.bike.minDays,
+        sameAs: m.bike.sameAs,
+        chooseDates: m.bike.chooseDates,
+        bookThis: m.bike.bookThis,
+        barFrom: m.bike.barFrom,
+        chooseEngine: m.bike.chooseEngine,
+        whatsappMessage: m.bike.whatsappMessage,
+        rental: m.book.rental,
+        oneWayFee: m.book.oneWayFee,
+        total: m.book.total,
+        savingYes: m.book.savingYes,
+        aDay: m.common.aDay,
+        day: m.common.day,
+        days: m.common.days,
+        city: m.common.city,
+        askWhatsApp: m.common.askWhatsApp,
+        dropoffQuestion: m.home.dropoffQuestion,
+      }}
+    />
   );
 }
 
 async function BikeMore({ lang, slug }: { lang: Locale; slug: string }) {
   const { model, variants } = await loadBike(slug);
-  const content = bikeContent(lang, slug) ?? modelContent(lang, model);
-  const facts = bikeFacts(slug);
   const t = getMessages(lang).bike;
   // A shared page counts the bikes of all its engines.
   const units = variants.reduce((n, v) => n + v.units, 0);
+  const oneWay = oneWayOf(model);
 
   return (
     <>
-      <div className={bike.details}>
-        {/* A shared page's engines differ: their facts are in the panels above. */}
-        {variants.length === 1 && <Specs lang={lang} facts={facts} />}
-        {content && content.bestFor.length > 0 && (
-          <section>
-            <h2>{t.goodFor}</h2>
-            <ul className={bike.tags}>
-              {content.bestFor.map((b) => (
-                <li key={b}>{b}</li>
-              ))}
-            </ul>
-            <p className={bike.small}>
-              {units === 1 ? t.unitsOne : fill(t.unitsMany, { n: units })}
-            </p>
-          </section>
-        )}
-        {/* The shop's choice: the permit wording only on 150cc and bigger
-            bikes, the same for all of them; nothing on the small ones. */}
-        {LICENCE_ON_PAGE.includes(slug) && (
-          <section>
-            <h2>{t.licence}</h2>
-            <p>{licenceText(lang, "IDP_OR_A1")}</p>
-          </section>
-        )}
-        <section>
-          <h2>{t.included}</h2>
-          <ul className={bike.included}>
-            {includedFor(lang).map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+      <section className={bike.section}>
+        <h2>{t.specsTitle}</h2>
+        {/* On a shared page each engine has its own list; CSS shows the one of
+            the engine checked in the booking card (.variants). */}
+        {variants.map((v, i) => (
+          <div key={v.slug} data-panel={i}>
+            <Specs lang={lang} facts={bikeFacts(v.slug)} />
+          </div>
+        ))}
+        <p className={bike.small}>{units === 1 ? t.unitsOne : fill(t.unitsMany, { n: units })}</p>
+      </section>
+
+      <section className={bike.section}>
+        <h2>{t.included}</h2>
+        <ul className={bike.included}>
+          {includedFor(lang).map((item) => (
+            <li key={item}>
+              <TickIcon />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* The shop's choice: the permit wording only on 150cc and bigger
+          bikes, the same for all of them; nothing on the small ones. */}
+      {LICENCE_ON_PAGE.includes(slug) && (
+        <section className={bike.section}>
+          <h2>{t.licence}</h2>
+          <p className={bike.licence}>{licenceText(lang, "IDP_OR_A1")}</p>
         </section>
-      </div>
+      )}
+
+      {oneWay.length > 0 && <OneWayBand lang={lang} oneWay={oneWay} />}
     </>
+  );
+}
+
+/** The one-way trip as the site's route line: pick-up, then each drop-off. */
+function OneWayBand({ lang, oneWay }: { lang: Locale; oneWay: PublicModel["oneWayFees"] }) {
+  const m = getMessages(lang);
+  const t = m.bike;
+  // Usually one fee for every destination; if not, each stop shows its own.
+  const sameFee = oneWay.every((o) => o.fee === oneWay[0].fee);
+  const cities = new Intl.ListFormat(lang, { type: "disjunction" }).format(
+    oneWay.map((o) => cityName(lang, o.toCity)),
+  );
+  return (
+    <section className={`${bike.section} ${bike.route}`}>
+      <h2>{fill(t.oneWayTitle, { cities })}</h2>
+      {sameFee && <p>{fill(t.oneWayOnce, { fee: formatVnd(oneWay[0].fee) })}</p>}
+      <ol className={bike.stops}>
+        <li>
+          <b>{cityName(lang, "SAIGON")}</b>
+          <span>{t.pickUpShort}</span>
+        </li>
+        {oneWay.map((o) => (
+          <li key={o.toCity}>
+            <b>{cityName(lang, o.toCity)}</b>
+            <span>{fill(t.minDays, { n: o.minDays })}</span>
+            {!sameFee && <span>{formatVnd(o.fee)}</span>}
+          </li>
+        ))}
+      </ol>
+      <Link href={localize(lang, "/one-way")} className={bike.routeLink}>
+        {m.home.seeOneWay}
+      </Link>
+    </section>
+  );
+}
+
+/** Three other bikes, for someone who isn't sure yet. */
+async function OtherBikes({ lang, slug }: { lang: Locale; slug: string }) {
+  const { models, settings } = await loadBike(slug);
+  const others = otherBikes(onePerPage(models), slug);
+  if (others.length === 0) return null;
+  return (
+    <section className={bike.others}>
+      <div className={ui.container}>
+        <h2>{getMessages(lang).bike.otherBikes}</h2>
+        <div className={bike.othersGrid}>
+          {others.map((model) => (
+            <BikeCard
+              key={model.slug}
+              model={model}
+              usdRate={settings.usdToVndRate}
+              lang={lang}
+              rowOnPhones
+            />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -317,7 +369,7 @@ function WorkshopGuide({ lang, slug, name }: { lang: Locale; slug: string; name:
           src={workshopPicture(slug)}
           alt={fill(t.workshopAlt, { name })}
           {...WORKSHOP_PICTURE}
-          sizes="(max-width: 699px) 88vw, 480px"
+          sizes="(max-width: 559px) 40vw, 240px"
         />
       </div>
       <div className={bike.workshopText}>
@@ -367,19 +419,6 @@ function titleIn(lang: Locale, post: { path: string; title: string }): string {
   return FRENCH_GUIDES.find((g) => g.english === post.path)?.title ?? post.title;
 }
 
-/** "1 to 6 days" … "30 days or more": one row per tier the model has a price for. */
-function tierRows(lang: Locale, model: PublicModel): [string, number][] {
-  const t = getMessages(lang).bike;
-  const tiers = pricedTiers(model);
-  return tiers.map((tier, i) => {
-    const next = tiers[i + 1];
-    const label = next
-      ? fill(t.tierRange, { from: tier.fromDays, to: next.fromDays - 1 })
-      : fill(t.tierFrom, { from: tier.fromDays });
-    return [label, tier.rate];
-  });
-}
-
 // ─── Photos ───────────────────────────────────────────────────────────────
 
 type Photo = {
@@ -421,7 +460,8 @@ function Photos({ lang, slug, name }: { lang: Locale; slug: string; name: string
         alt={p.alt}
         width={p.width}
         height={p.height}
-        sizes="(max-width: 899px) 100vw, 600px"
+        // Wider screens: the first is big, the others are the small ones under it.
+        sizes={`(max-width: 899px) 100vw, ${i === 0 ? 720 : photos.length > 4 ? 180 : 350}px`}
         // The first photo is what the page opens on: fetched straight away.
         preload={i === 0}
         placeholder={p.blur ? "blur" : "empty"}
@@ -439,80 +479,22 @@ function Photos({ lang, slug, name }: { lang: Locale; slug: string; name: string
     );
   });
 
-  const thumbs = photos.map((p) => (
-    <Image
-      key={p.src}
-      src={p.src}
-      alt=""
-      width={p.width}
-      height={p.height}
-      sizes="88px"
-      className={p.cutout ? photoStyles.thumbCutout : undefined}
-    />
-  ));
-
   return (
     <BikePhotos
       label={fill(t.photosLabel, { name })}
       slides={slides}
-      thumbs={thumbs}
+      photos={photos.map(({ src, alt, width, height }) => ({ src, alt, width, height }))}
       photoOf={t.photoOf}
       showPhoto={t.showPhoto}
+      seeAll={fill(t.seeAllPhotos, { n: photos.length })}
+      close={t.closePhotos}
     />
   );
 }
 
-// ─── Quick facts ──────────────────────────────────────────────────────────
+// ─── Specifications ───────────────────────────────────────────────────────
 
-/** Engine size, gearbox, fuel tank and best use: only the ones we know. */
-function QuickFacts({
-  lang,
-  facts,
-  bestUse,
-}: {
-  lang: Locale;
-  facts: BikeFacts;
-  /** The bike's first "best for" tag, in the page's language. */
-  bestUse?: string;
-}) {
-  const t = getMessages(lang).bike;
-  const num = numberIn(lang);
-  const items = [
-    facts.engineCc && {
-      icon: <EngineIcon />,
-      label: t.factEngine,
-      value: fill(t.engineCc, { cc: facts.engineCc }),
-    },
-    facts.gearbox && {
-      icon: <GearboxIcon />,
-      label: t.factGearbox,
-      value: gearboxText(lang, facts.gearbox),
-    },
-    facts.fuelTankL && {
-      icon: <TankIcon />,
-      label: t.factTank,
-      value: facts.rangeKm
-        ? fill(t.tankRange, { l: num(facts.fuelTankL), km: num(facts.rangeKm) })
-        : fill(t.litres, { l: num(facts.fuelTankL) }),
-    },
-    bestUse && { icon: <RouteIcon />, label: t.factBestUse, value: bestUse },
-  ].filter((item) => !!item);
-  if (items.length === 0) return null;
-
-  return (
-    <dl className={bike.facts} aria-label={t.factsLabel}>
-      {items.map((item) => (
-        <div key={item.label} className={bike.fact}>
-          {item.icon}
-          <dt>{item.label}</dt>
-          <dd>{item.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/** Specifications lower on the page: only the ones we know. */
+/** Only the ones we know: a missing value is not shown. */
 function Specs({ lang, facts }: { lang: Locale; facts: BikeFacts }) {
   const t = getMessages(lang).bike;
   const num = numberIn(lang);
@@ -539,21 +521,17 @@ function Specs({ lang, facts }: { lang: Locale; facts: BikeFacts }) {
     ],
   ];
   const known = rows.filter((r): r is [string, string] => !!r[1]);
-  // Engine and gearbox alone are already in the quick facts at the top.
-  if (known.length <= 2) return null;
+  if (known.length === 0) return null;
 
   return (
-    <section>
-      <h2>{t.specsTitle}</h2>
-      <dl className={bike.specs}>
-        {known.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <dl className={bike.specs} data-count={known.length}>
+      {known.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -571,80 +549,12 @@ const numberIn = (lang: Locale) => {
   return (n: number) => format.format(n);
 };
 
-// Small line icons (decorative: the label beside each says what it is).
-const iconProps = {
-  viewBox: "0 0 24 24",
-  "aria-hidden": true,
-  className: bike.factIcon,
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.8,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-} as const;
-
-/** A speedometer: engine size. */
-function EngineIcon() {
+/** The round tick of the home page's "Included" list (decorative). */
+function TickIcon() {
   return (
-    <svg {...iconProps}>
-      <path d="M3.5 18a9 9 0 1 1 17 0" />
-      <path d="M12 14l4.5-4.5" />
-      <circle cx="12" cy="14.5" r="1" />
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={bike.tick}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M8 12.5l2.7 2.7L16 9.8" />
     </svg>
   );
-}
-
-/** A gear-shift pattern: the gearbox. */
-function GearboxIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M6 5v14M12 5v14M18 5v7H6" />
-    </svg>
-  );
-}
-
-/** A fuel pump: the fuel tank. */
-function TankIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10" />
-      <path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3" />
-    </svg>
-  );
-}
-
-/** A winding route: best use. */
-function RouteIcon() {
-  return (
-    <svg {...iconProps}>
-      <circle cx="6" cy="19" r="2.5" />
-      <circle cx="18" cy="5" r="2.5" />
-      <path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5" />
-    </svg>
-  );
-}
-
-// ─── One-way fee ──────────────────────────────────────────────────────────
-
-/** e.g. "One-way to Da Nang (7+ days) or Hanoi (12+ days): 1.600.000₫ extra." */
-function oneWayLine(lang: Locale, fees: PublicModel["oneWayFees"]): string {
-  const t = getMessages(lang).bike;
-  const list = new Intl.ListFormat(lang, { type: "disjunction" });
-  // Usually one fee for every destination; if not, one sentence per fee.
-  const byFee = new Map<number, typeof fees>();
-  for (const f of [...fees].sort((a, b) => a.minDays - b.minDays)) {
-    byFee.set(f.fee, [...(byFee.get(f.fee) ?? []), f]);
-  }
-  return [...byFee]
-    .map(([fee, group]) =>
-      fill(t.oneWayLine, {
-        places: list.format(
-          group.map((f) =>
-            fill(t.oneWayPlace, { city: cityName(lang, f.toCity), days: f.minDays }),
-          ),
-        ),
-        fee: formatVnd(fee),
-      }),
-    )
-    .join(" ");
 }

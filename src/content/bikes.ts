@@ -50,7 +50,7 @@ export const BIKE_CONTENT: Record<string, BikeContent> = {
   "yamaha-nvx125": {
     summary: "An automatic scooter: twist and go.",
     description:
-      "No gears at all. The NVX is comfortable, has storage under the seat, and is the easiest ride for long and confortable road-trip if you don't want to think about shifting.",
+      "No gears at all. The NVX is comfortable, has storage under the seat, and is the easiest ride for a long, comfortable road trip if you don't want to think about shifting.",
     bestFor: ["City riding", "No gears", "Day trips"],
     licence: "IDP_OR_A1",
     seoTitle: "Yamaha NVX Rental Saigon | Red Lantern Bikes",
@@ -158,10 +158,29 @@ export function pageSlug(slug: string): string {
   return slug;
 }
 
+// ─── Other bikes to look at, at the bottom of each bike's page ────────────
+// Picked by hand: a close alternative first, then one a step simpler or
+// bigger. Never a word on what a bike can't do (owner, 2026-11-22). A bike
+// added from the staff area gets the closest in price (otherBikes in
+// src/server/fleet.ts).
+
+export const OTHER_BIKES: Record<string, string[]> = {
+  "wave-alpha-110": ["honda-vision-110cc", "suzuki-gd110", "honda-xr150"],
+  "suzuki-gd110": ["honda-cb125", "wave-alpha-110", "honda-xr150"],
+  "honda-cb125": ["suzuki-gd110", "honda-winner-x-150", "honda-xr150"],
+  "yamaha-nvx125": ["honda-vision-110cc", "honda-winner-x-150", "wave-alpha-110"],
+  "honda-vision-110cc": ["yamaha-nvx125", "wave-alpha-110", "honda-winner-x-150"],
+  "honda-winner-x-150": ["suzuki-gsx-r150", "yamaha-nvx125", "honda-xr150"],
+  "suzuki-gsx-r150": ["honda-winner-x-150", "honda-cb150x", "honda-xr150"],
+  "honda-xr150": ["honda-crf150", "honda-cb150x", "wave-alpha-110"],
+  "honda-cb150x": ["honda-xr150", "kawasaki-versys-x300", "honda-winner-x-150"],
+  "honda-crf150": ["honda-xr150", "yamaha-wr155r", "honda-cb150x"],
+  "yamaha-wr155r": ["honda-crf150", "honda-xr150", "honda-cb150x"],
+  "kawasaki-versys-x300": ["honda-cb150x", "honda-xr150", "yamaha-wr155r"],
+};
+
 // ─── Facts and specifications on each bike's page ─────────────────────────
 // Never guess a specification: a value left out here is simply not shown.
-// The quick facts under the name are the engine, gearbox, fuel tank and the
-// first "best for" tag; the rest is listed lower on the page.
 //
 // Sources (November 2026):
 // - Engine sizes: the shop.

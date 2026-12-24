@@ -1,0 +1,415 @@
+/* The booking card on a bike's page (BikeBookingCard.tsx): a night panel, so
+   it stands apart from the reading column and the scarlet button stands out. */
+
+.card {
+  --focus-ring: var(--star);
+  padding: 20px 16px;
+  border-radius: var(--radius-photo);
+  background: var(--night);
+  color: var(--white);
+  line-height: 1.5;
+}
+
+@media (min-width: 900px) {
+  .card {
+    padding: 20px 24px;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.question {
+  margin: 0;
+  padding: 0;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* ─── Days ─────────────────────────────────────────────────────────────── */
+
+.daysRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.counter {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.counter button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--night-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--white);
+  cursor: pointer;
+}
+
+.counter button:hover:not(:disabled) {
+  border-color: var(--white);
+}
+
+.counter button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.count {
+  min-width: 76px;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The slider, drawn the same in every browser. */
+.range {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 2px 0 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--star) var(--filled), var(--night-line) var(--filled));
+}
+
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--night-line);
+}
+
+.range::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--star);
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border: 4px solid var(--night);
+  border-radius: 50%;
+  background: var(--star);
+}
+
+.range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 4px solid var(--night);
+  border-radius: 50%;
+  background: var(--star);
+}
+
+/* ─── Price per day, by length ─────────────────────────────────────────── */
+
+.tiersTitle {
+  margin: 0 0 6px;
+  color: var(--fog);
+  font-size: var(--text-sm);
+}
+
+.tiers {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tier {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fog);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.bar {
+  border-radius: 4px 4px 0 0;
+  background: var(--night-line);
+}
+
+.tier:hover .bar {
+  background: var(--fog);
+}
+
+.tierPrice {
+  margin-top: 5px;
+  color: var(--white);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.tierDays {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier[aria-pressed="true"] .bar {
+  background: var(--star);
+}
+
+.tier[aria-pressed="true"] .tierPrice {
+  color: var(--star);
+}
+
+.tier[aria-pressed="true"] .tierDays {
+  color: var(--white);
+}
+
+/* ─── Where the bike is left ───────────────────────────────────────────── */
+
+.cities {
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.cityRow {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.city {
+  position: relative;
+  display: flex;
+}
+
+.city input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.city span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 4px;
+  border: 1.5px solid var(--night-line);
+  border-radius: var(--radius-input);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.city small {
+  color: var(--fog);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.city:hover span {
+  border-color: var(--fog);
+}
+
+.city input:checked + span {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--night);
+}
+
+.city input:checked + span small {
+  color: var(--slate);
+}
+
+.city input:focus-visible + span {
+  outline: 3px solid var(--star);
+  outline-offset: 2px;
+}
+
+/* ─── The price ────────────────────────────────────────────────────────── */
+
+.sum {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--night-line);
+}
+
+.line,
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  color: var(--mist);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.total {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-top: 4px;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.totalPrice {
+  white-space: nowrap;
+}
+
+.total small {
+  color: var(--fog);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.note {
+  min-height: 1.45em;
+  margin: 2px 0 0;
+  color: var(--star);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.book {
+  display: flex;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.deposit {
+  margin: 12px 0 0;
+  color: var(--mist);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.ask {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 0;
+}
+
+/* ─── Phones: price and "Book this bike" fixed to the bottom ───────────── */
+
+.phoneBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  /* Right: room for the round WhatsApp button (FloatingWhatsApp.module.css). */
+  padding: 12px 72px calc(12px + env(safe-area-inset-bottom)) 16px;
+  background: var(--night);
+  box-shadow: 0 -4px 16px rgb(12 34 112 / 0.18);
+}
+
+.phonePrice {
+  min-width: 0;
+  margin: 0;
+  color: var(--fog);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.phonePrice b {
+  display: block;
+  color: var(--white);
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.phonePrice .inline {
+  display: inline;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* French: a long button leaves no room for "par jour" beside the price. */
+.nowrap:lang(fr) {
+  white-space: normal;
+}
+
+.phoneBook {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--lantern-red);
+  color: var(--white);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.phoneBook:hover {
+  background: var(--lantern-red-deep);
+}
+
+@media (min-width: 900px) {
+  .phoneBar {
+    display: none;
+  }
+}

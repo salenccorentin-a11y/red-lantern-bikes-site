@@ -1,6 +1,7 @@
 // Sent the day before pick-up: when and where, what to bring, and what's left
 // to pay. The security deposit and licence rules are in the rental terms.
 
+import { bikeList } from "@/lib/bike-list";
 import { formatVnd } from "@/lib/money";
 import type { Email } from "@/server/email";
 import { buttonHtml, escapeHtml, rowsHtml, wrapHtml } from "./html";
@@ -8,8 +9,9 @@ import { buttonHtml, escapeHtml, rowsHtml, wrapHtml } from "./html";
 export type PickupReminderData = {
   to: string;
   customerName: string;
-  reference: string;
-  bikeName: string;
+  /** One of each per bike; most bookings have one. */
+  references: string[];
+  bikeNames: string[];
   /** e.g. "Fri 20 Nov 2026". */
   startDate: string;
   endDate: string;
@@ -24,9 +26,12 @@ export type PickupReminderData = {
 };
 
 export function pickupReminderEmail(d: PickupReminderData): Email {
+  const several = d.bikeNames.length > 1;
+  const bikes = bikeList(d.bikeNames);
+  const ready = several ? "are ready" : "is ready";
   const rows: [string, string][] = [
-    ["Booking reference", d.reference],
-    ["Bike", d.bikeName],
+    [several ? "Booking references" : "Booking reference", d.references.join(", ")],
+    [several ? "Bikes" : "Bike", bikes],
     ["Pick-up", `${d.startDate}, at our shop`],
     ["Drop-off", `${d.endDate}, ${d.dropoffLabel}`],
     ["Balance to pay at pick-up", formatVnd(d.balanceVnd)],
@@ -38,13 +43,14 @@ export function pickupReminderEmail(d: PickupReminderData): Email {
       : "Nothing else to pay: your booking is fully paid.",
   ];
   const shop = `${d.address}. ${d.hours}.`;
-  const delivery =
-    "Staying in or near District 1? Reply to this email or message us and we'll bring the bike to your hotel for free.";
+  const delivery = `Staying in or near District 1? Reply to this email or message us and we'll bring the ${
+    several ? "bikes" : "bike"
+  } to your hotel for free.`;
 
   const text = [
     `Hi ${d.customerName},`,
     "",
-    `Your ${d.bikeName} is ready for tomorrow. Here's what to know.`,
+    `Your ${bikes} ${ready} for tomorrow. Here's what to know.`,
     "",
     ...rows.map(([label, value]) => `${label}: ${value}`),
     "",
@@ -64,7 +70,7 @@ export function pickupReminderEmail(d: PickupReminderData): Email {
   ].join("\n");
 
   const html = wrapHtml(`<p>Hi ${escapeHtml(d.customerName)},</p>
-<p>Your <strong>${escapeHtml(d.bikeName)}</strong> is ready for tomorrow. Here's what to know.</p>
+<p>Your <strong>${escapeHtml(bikes)}</strong> ${ready} for tomorrow. Here's what to know.</p>
 ${rowsHtml(rows)}
 <p><strong>Please bring:</strong></p>
 <ul>${bring.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
@@ -75,7 +81,7 @@ ${buttonHtml(d.bookingUrl, "View your booking")}
 
   return {
     to: d.to,
-    subject: `Tomorrow: your ${d.bikeName} is ready (booking ${d.reference})`,
+    subject: `Tomorrow: your ${bikes} ${ready} (booking ${d.references[0]})`,
     text,
     html,
   };

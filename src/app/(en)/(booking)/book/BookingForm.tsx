@@ -10,6 +10,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { fill, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
+import { MAX_BIKES_ONLINE, NOT_CHOSEN, bikeList, parseAlso } from "@/lib/bike-list";
 import { shiftDay, tripDays } from "@/lib/date-range";
 import { formatDateRange, formatDisplayDate } from "@/lib/dates";
 import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
@@ -23,12 +24,16 @@ import {
   savingVsDaily,
   type AddOnChoice,
 } from "@/lib/pricing";
+import { parsePlannedDays } from "@/lib/trip-estimate";
 import type { Catalog, CatalogAddOn, CatalogModel, OneWayCity } from "@/server/catalog";
 import { createOnlineBooking, type BookingFormState } from "./actions";
 import { DateRangePicker } from "./DateRangePicker";
 import styles from "./book.module.css";
 
 type Dropoff = "SAIGON" | OneWayCity;
+
+/** One bike of the request: the model chosen, and its extras (how many of each, by id). */
+type Slot = { modelId: string | null; quantities: Record<string, number> };
 
 type Availability =
   | { state: "idle" }
@@ -40,6 +45,8 @@ export function BookingForm(props: {
   catalog: Catalog;
   today: string;
   initialModelId?: string | null;
+  /** The other bikes in the address (?also=), one per bike; null if not chosen yet. */
+  initialAlso?: (string | null)[];
   initialDropoff?: Dropoff;
   /** Dates from the address (?start=&end=), already checked by the page. */
   initialStart?: string;
@@ -63,9 +70,16 @@ export function BookingForm(props: {
   const [dropoff, setDropoff] = useState<Dropoff>(props.initialDropoff ?? "SAIGON");
   const [startDate, setStartDate] = useState(props.initialStart ?? "");
   const [endDate, setEndDate] = useState(props.initialEnd ?? "");
-  const [modelId, setModelId] = useState<string | null>(props.initialModelId ?? null);
-  // How many of each extra, by id. Extras not chosen are left out.
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  // Most requests have one bike; friends travelling together add more.
+  const [slots, setSlots] = useState<Slot[]>(() =>
+    [props.initialModelId ?? null, ...(props.initialAlso ?? [])].map((modelId) => ({
+      modelId,
+      quantities: {},
+    })),
+  );
+  // The bike the list of models is choosing for.
+  const [activeSlot, setActiveSlot] = useState(0);
+  const active = Math.min(activeSlot, slots.length - 1);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -81,20 +95,30 @@ export function BookingForm(props: {
 
   // The site keeps a visited page alive in the background (cacheComponents),
   // so this form's state would outlive a new link such as a bike page's
-  // "Book this bike" and keep the bike chosen on an earlier visit. When the
-  // address changes, the bike and trip in it win. The address follows the
-  // visitor's own choices (chooseModel, chooseDropoff), so it always says
+  // "Book this bike" and keep the bikes chosen on an earlier visit. When the
+  // address changes, the bikes and trip in it win. The address follows the
+  // visitor's own choices (changeSlots, chooseDropoff), so it always says
   // what the form shows.
   const searchParams = useSearchParams();
   const urlModel = searchParams.get("model");
+  const urlAlso = searchParams.get("also");
   const urlDropoff = searchParams.get("dropoff");
-  const urlKey = `${urlModel}|${urlDropoff}`;
+  // How long a trip was set on the bike's page (?days=14): choosing the pick-up
+  // day then fills in the drop-off day. Used once, then gone from the address.
+  const plannedDays = startDate ? null : parsePlannedDays(searchParams.get("days"));
+  const urlKey = `${urlModel}|${urlAlso}|${urlDropoff}`;
   const [appliedUrl, setAppliedUrl] = useState(urlKey);
   if (appliedUrl !== urlKey) {
     // Adjusting state while rendering, as React recommends over an effect.
     setAppliedUrl(urlKey);
-    const fromUrl = catalog.models.find((m) => m.slug === urlModel);
-    if (fromUrl) setModelId(fromUrl.id);
+    const idOf = (slug: string | null) => catalog.models.find((m) => m.slug === slug)?.id ?? null;
+    const also = parseAlso(urlAlso).map(idOf);
+    setSlots((now) =>
+      [idOf(urlModel) ?? now[0].modelId, ...also].map((modelId, i) => ({
+        modelId,
+        quantities: now[i]?.quantities ?? {},
+      })),
+    );
     const city = catalog.routes.find((r) => r.toCity === urlDropoff)?.toCity;
     setDropoff(city ?? "SAIGON");
   }
@@ -109,9 +133,17 @@ export function BookingForm(props: {
     window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
   }
 
-  function chooseModel(m: CatalogModel) {
-    setModelId(m.id);
-    updateAddress({ model: m.slug });
+  function changeSlots(next: Slot[]) {
+    const slug = (slot: Slot) => catalog.models.find((m) => m.id === slot.modelId)?.slug ?? null;
+    setSlots(next);
+    updateAddress({
+      model: slug(next[0]),
+      also:
+        next
+          .slice(1)
+          .map((slot) => slug(slot) ?? NOT_CHOSEN)
+          .join(",") || null,
+    });
   }
 
   function chooseDropoff(city: Dropoff) {
@@ -169,29 +201,81 @@ export function BookingForm(props: {
     return availability.counts[m.id] ?? 0;
   }
 
-  // The chosen bike, unless it's booked for the dates now selected.
-  const picked = catalog.models.find((m) => m.id === modelId) ?? null;
-  const model = picked && freeCount(picked) !== 0 ? picked : null;
+  // The chosen bikes, unless there are no more of them for the dates now selected.
+  const taken: Record<string, number> = {};
+  const models = slots.map((slot) => {
+    const model = catalog.models.find((m) => m.id === slot.modelId);
+    if (!model) return null;
+    const free = freeCount(model);
+    const already = taken[model.id] ?? 0;
+    if (free !== null && free <= already) return null;
+    taken[model.id] = already + 1;
+    return model;
+  });
+  const several = slots.length > 1;
+  const chosenNames = models.flatMap((m) => (m ? [m.name] : []));
+  const bikeN = (index: number) => fill(t.bikeN, { n: index + 1 });
+  const missingBike = models.indexOf(null);
+  const activeModel = models[active];
+
+  /** How many of this model the other bikes of the request already take. */
+  const takenByOthers = (m: CatalogModel) =>
+    models.filter((other, i) => i !== active && other?.id === m.id).length;
+
+  // Set by a tap or click in the list: then the next bike still to choose
+  // comes up by itself. Not with the keyboard, where moving through the list
+  // already chooses.
+  const pointerUsed = useRef(false);
+
+  function chooseModel(m: CatalogModel) {
+    changeSlots(slots.map((slot, i) => (i === active ? { ...slot, modelId: m.id } : slot)));
+    if (!pointerUsed.current) return;
+    const next = models.findIndex((other, i) => i !== active && other === null);
+    if (next !== -1) setActiveSlot(next);
+  }
+
+  function addBike() {
+    if (slots.length >= MAX_BIKES_ONLINE) return;
+    changeSlots([...slots, { modelId: null, quantities: {} }]);
+    // The first bike still to choose, which may be an earlier one.
+    setActiveSlot(missingBike === -1 ? slots.length : missingBike);
+  }
+
+  /** Takes out a bike that isn't chosen yet, or else the last one. */
+  function removeBike() {
+    if (!several) return;
+    const empty = models.lastIndexOf(null);
+    const gone = empty === -1 ? slots.length - 1 : empty;
+    changeSlots(slots.filter((_, i) => i !== gone));
+    setActiveSlot(gone <= active ? Math.max(0, active - 1) : active);
+  }
 
   // ── Prices ───────────────────────────────────────────────────────────────
-  const chosenAddOns: AddOnChoice[] = model
-    ? catalog.addOns
-        .filter((a) => (quantities[a.id] ?? 0) > 0)
-        .map((a) => ({
-          addOnId: a.id,
-          name: a.name,
-          pricing: a.pricing,
-          unitPrice: addOnUnitPrice(a, model.id),
-          quantity: quantities[a.id],
-        }))
-    : [];
+  const addOnsOf = (index: number): AddOnChoice[] => {
+    const model = models[index];
+    if (!model) return [];
+    const { quantities } = slots[index];
+    return catalog.addOns
+      .filter((a) => (quantities[a.id] ?? 0) > 0)
+      .map((a) => ({
+        addOnId: a.id,
+        name: a.name,
+        pricing: a.pricing,
+        unitPrice: addOnUnitPrice(a, model.id),
+        quantity: quantities[a.id],
+      }));
+  };
 
-  function setQuantity(addOnId: string, quantity: number) {
-    setQuantities((q) => ({ ...q, [addOnId]: quantity }));
+  function setQuantity(index: number, addOnId: string, quantity: number) {
+    setSlots((now) =>
+      now.map((slot, i) =>
+        i === index ? { ...slot, quantities: { ...slot.quantities, [addOnId]: quantity } } : slot,
+      ),
+    );
   }
 
   // The price next to an extra: for the chosen bike, or "from" the cheapest.
-  function extraPrice(a: CatalogAddOn): string {
+  function extraPrice(a: CatalogAddOn, model: CatalogModel | null): string {
     if (model) return formatVnd(addOnUnitPrice(a, model.id));
     const prices = catalog.models.map((m) => addOnUnitPrice(a, m.id));
     const low = Math.min(...prices);
@@ -212,9 +296,17 @@ export function BookingForm(props: {
         })
       : null;
 
-  const priced = model ? priceFor(model, chosenAddOns) : null;
-  // The booking deposit, next to the tick box: the whole price if it's less.
-  const depositVnd = priced?.ok ? priced.quote.depositVnd : catalog.depositVnd;
+  const quotes = models.map((m, i) => {
+    const priced = m ? priceFor(m, addOnsOf(i)) : null;
+    return m && priced?.ok ? { model: m, quote: priced.quote } : null;
+  });
+  // Every bike with its price, once they all have one.
+  const priced = quotes.every((q) => q !== null) ? quotes : null;
+  const sum = (key: "totalVnd" | "depositVnd" | "balanceVnd") =>
+    (priced ?? []).reduce((total, { quote: q }) => total + q[key], 0);
+  const totalVnd = sum("totalVnd");
+  // The booking deposit, next to the tick box: per bike, or its whole price if that's less.
+  const depositVnd = priced ? sum("depositVnd") : catalog.depositVnd * slots.length;
   const depositLabel = `${formatVnd(depositVnd)} (${usd(depositVnd)})`;
   // Known from the dates alone, before a bike is chosen.
   const tooShortForRoute = Boolean(route && tripLength && tripLength < route.minDays);
@@ -222,8 +314,7 @@ export function BookingForm(props: {
   const earliestDropoff =
     route && startDate ? shiftDay(startDate, route.minDays - 1, startDate) : null;
 
-  const canReserve =
-    datesReady && model !== null && priced?.ok === true && availability.state !== "loading";
+  const canReserve = datesReady && priced !== null && availability.state !== "loading";
 
   // The details are checked here before sending, so a missing field shows at
   // once, next to the field, instead of after a trip to the server.
@@ -251,7 +342,7 @@ export function BookingForm(props: {
   // ── Submit ───────────────────────────────────────────────────────────────
   function reserve(event: React.FormEvent) {
     event.preventDefault();
-    if (!canReserve || !model) return;
+    if (!canReserve || !priced) return;
     const missing = missingDetails();
     if (Object.keys(missing).length > 0) {
       setResult({ fieldErrors: missing, error: t.checkFields });
@@ -267,8 +358,10 @@ export function BookingForm(props: {
         dropoffCity: dropoff,
         startDate,
         endDate,
-        modelId: model.id,
-        addOns: chosenAddOns.map((a) => ({ addOnId: a.addOnId, quantity: a.quantity })),
+        bikes: priced.map(({ model }, i) => ({
+          modelId: model.id,
+          addOns: addOnsOf(i).map((a) => ({ addOnId: a.addOnId, quantity: a.quantity })),
+        })),
         name,
         email,
         phone: phone || undefined,
@@ -336,10 +429,11 @@ export function BookingForm(props: {
             onChange={(range) => {
               setStartDate(range.start);
               setEndDate(range.end);
-              updateAddress({ start: range.start || null, end: range.end || null });
+              updateAddress({ start: range.start || null, end: range.end || null, days: null });
             }}
             today={today}
             minDays={route?.minDays}
+            plannedDays={plannedDays}
             hintEndMin={route ? fill(t.datesHintEndMin, { days: route.minDays }) : undefined}
             lang={lang}
             daysLabel={daysLabel}
@@ -377,29 +471,81 @@ export function BookingForm(props: {
         {/* 3. Bike */}
         <fieldset className={styles.section}>
           <legend className={styles.heading}>{t.bikeTitle}</legend>
+          <div className={styles.howMany}>
+            <span id="how-many-bikes">{t.howManyBikes}</span>
+            <div role="group" aria-labelledby="how-many-bikes" className={styles.stepper}>
+              <button
+                type="button"
+                aria-label={t.bikeLess}
+                disabled={!several}
+                onClick={removeBike}
+              >
+                <span aria-hidden="true">−</span>
+              </button>
+              <output aria-live="polite">{slots.length}</output>
+              <button
+                type="button"
+                aria-label={t.bikeMore}
+                disabled={slots.length >= MAX_BIKES_ONLINE}
+                onClick={addBike}
+              >
+                <span aria-hidden="true">+</span>
+              </button>
+            </div>
+          </div>
+          {slots.length >= MAX_BIKES_ONLINE && (
+            <p className={styles.hint}>{fill(t.moreBikes, { n: MAX_BIKES_ONLINE })}</p>
+          )}
+          {/* Which bike the list below is for. Stays in view while scrolling it. */}
+          {several && (
+            <div className={styles.slots}>
+              {slots.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-pressed={i === active}
+                  className={styles.slot}
+                  onClick={() => setActiveSlot(i)}
+                >
+                  <b>{bikeN(i)}</b>
+                  <span>{models[i]?.name ?? t.chooseBike}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <div aria-live="polite" className={styles.hint}>
             {!datesReady && t.chooseDates}
             {availability.state === "loading" && t.checking}
             {availability.state === "error" && t.checkFailed}
           </div>
-          <div className={styles.bikes}>
+          <div
+            className={styles.bikes}
+            onPointerDown={() => (pointerUsed.current = true)}
+            onKeyDown={() => (pointerUsed.current = false)}
+          >
             {catalog.models.map((m) => {
               const free = freeCount(m);
               const price = priceFor(m);
               const noRoute =
                 route !== null && route !== undefined && m.oneWayFees[route.toCity] === undefined;
-              const soldOut = free === 0;
+              // Left for this bike of the request, after the others.
+              const left = free === null ? null : free - takenByOthers(m);
+              const soldOut = left !== null && left <= 0;
+              const on = m.id === activeModel?.id;
+              const chosenFor = several
+                ? models.flatMap((other, i) => (other?.id === m.id ? [bikeN(i)] : []))
+                : [];
               const disabled = soldOut || noRoute;
               return (
                 <label
                   key={m.id}
-                  className={`${styles.bike} ${m.id === model?.id ? styles.bikeOn : ""} ${disabled ? styles.bikeOff : ""}`}
+                  className={`${styles.bike} ${on ? styles.bikeOn : ""} ${disabled ? styles.bikeOff : ""}`}
                 >
                   <input
                     type="radio"
                     name="bike"
                     className={styles.visuallyHidden}
-                    checked={m.id === model?.id}
+                    checked={on}
                     disabled={disabled}
                     onChange={() => chooseModel(m)}
                   />
@@ -411,15 +557,24 @@ export function BookingForm(props: {
                     sizes="(max-width: 859px) 72px, 200px"
                     className={styles.bikeImage}
                   />
-                  <span className={styles.bikeName}>{m.name}</span>
+                  <span className={styles.bikeName}>
+                    {m.name}{" "}
+                    {chosenFor.length > 0 && (
+                      <span className={styles.chosenFor}>{chosenFor.join(", ")}</span>
+                    )}
+                  </span>
                   {/* The type and, if any, the availability note: one line in the
                       phone rows; on laptop cards the note stays at the bottom. */}
                   <span className={styles.bikeMeta}>
                     <span className={styles.small}>{m.kind}</span>
                     {noRoute && <span className={styles.status}>{t.notForTrip}</span>}
-                    {!noRoute && soldOut && <span className={styles.status}>{t.bookedOut}</span>}
-                    {!noRoute && free !== null && free > 0 && free <= 2 && (
-                      <span className={styles.statusLow}>{fill(t.onlyLeft, { n: free })}</span>
+                    {!noRoute && soldOut && (
+                      <span className={styles.status}>
+                        {free === 0 ? t.bookedOut : t.noMoreFree}
+                      </span>
+                    )}
+                    {!noRoute && left !== null && left > 0 && left <= 2 && (
+                      <span className={styles.statusLow}>{fill(t.onlyLeft, { n: left })}</span>
                     )}
                   </span>
                   {price?.ok ? (
@@ -457,60 +612,75 @@ export function BookingForm(props: {
               );
             })}
           </div>
-          {fieldError("modelId") && <p className={styles.warn}>{fieldError("modelId")}</p>}
+          {fieldError("bikes") && <p className={styles.warn}>{fieldError("bikes")}</p>}
         </fieldset>
 
         {/* 4. Extras */}
         {catalog.addOns.length > 0 && (
           <fieldset className={styles.section}>
             <legend className={styles.heading}>{t.extrasTitle}</legend>
-            {catalog.addOns.map((a) => {
-              const quantity = quantities[a.id] ?? 0;
-              const label = (
-                <span className={styles.grow}>
-                  {a.name}
-                  {a.description && <small className={styles.addonNote}>{a.description}</small>}
-                </span>
-              );
-              const price = (
-                <span className={styles.addonPrice}>
-                  <b>{extraPrice(a)}</b>
-                  <small>{a.pricing === "PER_DAY" ? t.perDayExtra : t.oneOffEach}</small>
-                </span>
-              );
-              // One allowed: a tick box. More (helmets, gloves): how many.
-              return a.maxQuantity === 1 ? (
-                <label key={a.id} className={styles.addon}>
-                  <input
-                    type="checkbox"
-                    checked={quantity > 0}
-                    onChange={(e) => setQuantity(a.id, e.target.checked ? 1 : 0)}
-                  />
-                  {label}
-                  {price}
-                </label>
-              ) : (
-                <div key={a.id} className={styles.addon}>
-                  <select
-                    aria-label={fill(t.howMany, { name: a.name })}
-                    value={quantity}
-                    onChange={(e) => setQuantity(a.id, Number(e.target.value))}
-                    className={styles.qty}
-                  >
-                    {Array.from({ length: a.maxQuantity + 1 }, (_, n) => (
-                      <option key={n} value={n}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
-                  {label}
-                  {price}
-                </div>
-              );
-            })}
-            {!model && catalog.addOns.some((a) => Object.keys(a.modelPrices).length > 0) && (
-              <p className={styles.small}>{t.chooseBikeInsurance}</p>
-            )}
+            {slots.map((slot, index) => (
+              <div
+                key={index}
+                role={several ? "group" : undefined}
+                aria-labelledby={several ? `extras-${index}` : undefined}
+              >
+                {several && (
+                  <p id={`extras-${index}`} className={styles.extrasBike}>
+                    {bikeN(index)}
+                    <span>{models[index]?.name ?? t.chooseBike}</span>
+                  </p>
+                )}
+                {catalog.addOns.map((a) => {
+                  const quantity = slot.quantities[a.id] ?? 0;
+                  const label = (
+                    <span className={styles.grow}>
+                      {a.name}
+                      {a.description && <small className={styles.addonNote}>{a.description}</small>}
+                    </span>
+                  );
+                  const price = (
+                    <span className={styles.addonPrice}>
+                      <b>{extraPrice(a, models[index])}</b>
+                      <small>{a.pricing === "PER_DAY" ? t.perDayExtra : t.oneOffEach}</small>
+                    </span>
+                  );
+                  // One allowed: a tick box. More (helmets, gloves): how many.
+                  return a.maxQuantity === 1 ? (
+                    <label key={a.id} className={styles.addon}>
+                      <input
+                        type="checkbox"
+                        checked={quantity > 0}
+                        onChange={(e) => setQuantity(index, a.id, e.target.checked ? 1 : 0)}
+                      />
+                      {label}
+                      {price}
+                    </label>
+                  ) : (
+                    <div key={a.id} className={styles.addon}>
+                      <select
+                        aria-label={`${several ? `${bikeN(index)}, ` : ""}${fill(t.howMany, { name: a.name })}`}
+                        value={quantity}
+                        onChange={(e) => setQuantity(index, a.id, Number(e.target.value))}
+                        className={styles.qty}
+                      >
+                        {Array.from({ length: a.maxQuantity + 1 }, (_, n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                      {label}
+                      {price}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+            {missingBike !== -1 &&
+              catalog.addOns.some((a) => Object.keys(a.modelPrices).length > 0) && (
+                <p className={styles.small}>{t.chooseBikeInsurance}</p>
+              )}
           </fieldset>
         )}
 
@@ -583,7 +753,9 @@ export function BookingForm(props: {
       {/* Summary */}
       <aside className={styles.ticket} id="summary" aria-label={t.summary}>
         <div className={styles.ticketLabel}>{t.summary}</div>
-        <div className={styles.ticketBike}>{model?.name ?? t.chooseBike}</div>
+        <div className={styles.ticketBike}>
+          {several ? fill(t.nBikes, { n: slots.length }) : (models[0]?.name ?? t.chooseBike)}
+        </div>
         <div className={styles.ticketMeta}>
           {fill(t.dateRange, {
             start: startDate ? date(startDate) : "—",
@@ -593,40 +765,53 @@ export function BookingForm(props: {
           {dropoffLabel(dropoff)}
         </div>
         <div className={styles.perf} />
-        {priced?.ok ? (
+        {priced ? (
           <div aria-live="polite">
-            <Line
-              label={fill(t.rental, { days: daysLabel(priced.quote.days) })}
-              value={formatVnd(priced.quote.rentalVnd)}
-            />
-            {model && <Saving model={model} days={priced.quote.days} t={t} />}
-            {priced.quote.oneWayFeeVnd > 0 && (
-              <Line label={t.oneWayFee} value={formatVnd(priced.quote.oneWayFeeVnd)} />
-            )}
-            {priced.quote.addOnLines.map((l) => (
-              <Line
-                key={l.addOnId}
-                label={l.quantity > 1 ? `${l.name} × ${l.quantity}` : l.name}
-                value={formatVnd(l.totalVnd)}
-              />
+            {priced.map(({ model, quote: q }, i) => (
+              <div key={i} className={several ? styles.ticketSlot : undefined}>
+                {several && (
+                  <div className={styles.ticketSlotName}>
+                    {bikeN(i)} · {model.name}
+                  </div>
+                )}
+                <Line
+                  label={fill(t.rental, { days: daysLabel(q.days) })}
+                  value={formatVnd(q.rentalVnd)}
+                />
+                {!several && <Saving model={model} days={q.days} t={t} />}
+                {q.oneWayFeeVnd > 0 && (
+                  <Line label={t.oneWayFee} value={formatVnd(q.oneWayFeeVnd)} />
+                )}
+                {q.addOnLines.map((l) => (
+                  <Line
+                    key={l.addOnId}
+                    label={l.quantity > 1 ? `${l.name} × ${l.quantity}` : l.name}
+                    value={formatVnd(l.totalVnd)}
+                  />
+                ))}
+              </div>
             ))}
             <div className={`${styles.line} ${styles.total}`}>
               <span>{t.total}</span>
               <span>
                 {/* Counts to the new total when extras or dates change. */}
-                <AnimatedNumber value={priced.quote.totalVnd} format={formatVnd} />
-                <small className={styles.usd}>{usd(priced.quote.totalVnd)}</small>
+                <AnimatedNumber value={totalVnd} format={formatVnd} />
+                <small className={styles.usd}>{usd(totalVnd)}</small>
               </span>
             </div>
             <Line
-              label={t.depositNow}
-              value={formatVnd(priced.quote.depositVnd)}
-              sub={usd(priced.quote.depositVnd)}
+              label={several ? fill(t.depositMany, { n: slots.length }) : t.depositNow}
+              value={formatVnd(depositVnd)}
+              sub={usd(depositVnd)}
             />
-            <Line label={t.balance} value={formatVnd(priced.quote.balanceVnd)} />
+            <Line label={t.balance} value={formatVnd(sum("balanceVnd"))} />
           </div>
         ) : (
-          <p className={styles.ticketMeta}>{t.choosePrompt}</p>
+          <p className={styles.ticketMeta}>
+            {several && datesReady && missingBike !== -1
+              ? fill(t.chooseNth, { n: missingBike + 1 })
+              : t.choosePrompt}
+          </p>
         )}
 
         <p className={styles.ticketSecurity}>{t.security}</p>
@@ -672,9 +857,9 @@ export function BookingForm(props: {
             variant="link"
             label={t.help}
             message={
-              model && startDate && endDate
+              chosenNames.length > 0 && startDate && endDate
                 ? fill(t.helpMessageTrip, {
-                    bike: model.name,
+                    bike: bikeList(chosenNames),
                     start: date(startDate),
                     end: date(endDate),
                   })
@@ -690,11 +875,11 @@ export function BookingForm(props: {
         className={`${styles.mobileBar} ${summaryInView ? styles.mobileBarAway : ""}`}
         data-bottom-bar="booking"
       >
-        {model && priced?.ok ? (
+        {priced ? (
           <>
             <div className={styles.mobileBarTrip}>
               <span className={styles.mobileBarBike}>
-                {model.name}{" "}
+                {several ? fill(t.nBikes, { n: slots.length }) : priced[0].model.name}{" "}
                 <span className={styles.mobileBarDates}>
                   {formatDateRange(startDate, endDate, lang)}
                 </span>
@@ -702,9 +887,9 @@ export function BookingForm(props: {
               <span className={styles.mobileBarLine}>
                 <b>
                   <span className={styles.srOnly}>{t.mobileTotal} </span>
-                  <AnimatedNumber value={priced.quote.totalVnd} format={formatVnd} />
+                  <AnimatedNumber value={totalVnd} format={formatVnd} />
                 </b>
-                <span className={styles.mobileBarUsd}>{usd(priced.quote.totalVnd)}</span>
+                <span className={styles.mobileBarUsd}>{usd(totalVnd)}</span>
               </span>
             </div>
             <a href="#summary" className={styles.mobileBarCta}>
@@ -712,7 +897,11 @@ export function BookingForm(props: {
             </a>
           </>
         ) : (
-          <p className={styles.mobileBarPrompt}>{t.barPrompt}</p>
+          <p className={styles.mobileBarPrompt}>
+            {several && datesReady && missingBike !== -1
+              ? fill(t.chooseNth, { n: missingBike + 1 })
+              : t.barPrompt}
+          </p>
         )}
       </div>
     </form>

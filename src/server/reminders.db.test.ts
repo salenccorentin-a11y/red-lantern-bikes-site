@@ -1,7 +1,8 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { formatVnd } from "@/lib/money";
 import type { Email } from "@/server/email";
 import { acceptRequest, declineRequest } from "@/server/booking-requests";
-import { releaseExpiredHolds, reserveBike } from "@/server/bookings";
+import { releaseExpiredHolds, reserveBike, reserveBikes } from "@/server/bookings";
 import { sendAnswerReminders, sendExpiryNotices, sendPickupReminders } from "@/server/reminders";
 import { createTestClient, resetDatabase } from "@/test/db";
 import { NOW, onlineBooking, seededFleet } from "@/test/fixtures";
@@ -154,5 +155,44 @@ describe("pick-up reminders", () => {
     await book({ startDate: "2026-10-13", endDate: "2026-10-20" }); // not answered yet
     const box = outbox();
     expect(await sendPickupReminders(db, dayBefore10am, box.send)).toBe(0);
+  });
+});
+
+describe("a request for several bikes", () => {
+  async function bookTwo(startDate = "2026-11-10") {
+    const trip = onlineBooking(fleet.xr150.id, { startDate });
+    const result = await reserveBikes(db, trip, [
+      { modelId: fleet.xr150.id, addOns: [] },
+      { modelId: fleet.wave.id, addOns: [] },
+    ]);
+    if (!result.ok) throw new Error(JSON.stringify(result));
+    return result.bookingIds;
+  }
+
+  it("gets one reminder to the shop and one notice when it ran out", async () => {
+    await bookTwo();
+    const box = outbox();
+    expect(await sendAnswerReminders(db, later(21.5), box.send)).toBe(1);
+    expect(await sendAnswerReminders(db, later(22), box.send)).toBe(0);
+    expect(box.sent[0].text).toContain("Honda Wave Alpha 110cc");
+
+    await releaseExpiredHolds(db, later(25));
+    expect(await sendExpiryNotices(db, later(25), box.send)).toBe(1);
+    expect(await sendExpiryNotices(db, later(26), box.send)).toBe(0);
+    expect(box.sent[1].text).toContain("the hold on the bikes has ended");
+  });
+
+  it("gets one email the day before pick-up, with both balances added up", async () => {
+    const ids = await bookTwo("2026-10-13");
+    await acceptRequest(db, ids[0]);
+    const box = outbox();
+    const dayBefore = new Date("2026-10-12T03:00:00Z");
+    expect(await sendPickupReminders(db, dayBefore, box.send)).toBe(1);
+    expect(await sendPickupReminders(db, dayBefore, box.send)).toBe(0);
+
+    const bookings = await db.booking.findMany({ where: { id: { in: ids } } });
+    const balance = bookings.reduce((sum, b) => sum + b.balanceVnd, 0);
+    expect(box.sent[0].text).toContain(`Balance to pay at pick-up: ${formatVnd(balance)}`);
+    for (const b of bookings) expect(box.sent[0].text).toContain(b.reference);
   });
 });
