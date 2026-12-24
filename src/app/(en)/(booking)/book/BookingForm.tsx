@@ -7,7 +7,7 @@
 
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { fill, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import { shiftDay, tripDays } from "@/lib/date-range";
@@ -288,6 +288,16 @@ export function BookingForm(props: {
   const fieldError = (field: string) =>
     result.fieldErrors?.[field] ? (fieldErrors[field] ?? result.fieldErrors[field]) : undefined;
 
+  // A message goes away as soon as its field is changed, and the one by the
+  // button goes with the last of them.
+  function clearError(field: string) {
+    setResult((r) => {
+      if (!r.fieldErrors?.[field]) return r;
+      const rest = Object.fromEntries(Object.entries(r.fieldErrors).filter(([k]) => k !== field));
+      return Object.keys(rest).length > 0 ? { ...r, fieldErrors: rest } : {};
+    });
+  }
+
   return (
     <form ref={formRef} className={styles.layout} onSubmit={reserve} noValidate>
       <div>
@@ -513,7 +523,10 @@ export function BookingForm(props: {
             <TextField
               label={t.fullName}
               value={name}
-              onChange={setName}
+              onChange={(v) => {
+                setName(v);
+                clearError("name");
+              }}
               error={fieldError("name")}
               autoComplete="name"
               required
@@ -522,7 +535,10 @@ export function BookingForm(props: {
               label={t.email}
               type="email"
               value={email}
-              onChange={setEmail}
+              onChange={(v) => {
+                setEmail(v);
+                clearError("email");
+              }}
               error={fieldError("email")}
               autoComplete="email"
               hint={t.emailHint}
@@ -532,7 +548,10 @@ export function BookingForm(props: {
               label={t.phone}
               type="tel"
               value={phone}
-              onChange={setPhone}
+              onChange={(v) => {
+                setPhone(v);
+                clearError("phone");
+              }}
               error={fieldError("phone")}
               autoComplete="tel"
               hint={t.phoneHint}
@@ -616,16 +635,24 @@ export function BookingForm(props: {
           <input
             type="checkbox"
             checked={acceptDeposit}
-            onChange={(e) => setAcceptDeposit(e.target.checked)}
+            onChange={(e) => {
+              setAcceptDeposit(e.target.checked);
+              clearError("acceptDeposit");
+            }}
+            required
+            aria-invalid={fieldError("acceptDeposit") ? true : undefined}
+            aria-describedby={fieldError("acceptDeposit") ? "accept-error" : undefined}
           />
           <span>{fill(t.accept, { deposit: depositLabel })}</span>
         </label>
+        {fieldError("acceptDeposit") && (
+          <p id="accept-error" className={styles.ticketWarn}>
+            {fieldError("acceptDeposit")}
+          </p>
+        )}
         <a href={props.cancelHref} className={styles.ticketLink}>
           {t.cancelLink}
         </a>
-        {fieldError("acceptDeposit") && (
-          <p className={styles.ticketWarn}>{fieldError("acceptDeposit")}</p>
-        )}
         {/* The reassurance sits right above the button (owner, 2026-11-22). */}
         <p className={styles.ticketFree}>{t.fine}</p>
 
@@ -718,23 +745,27 @@ function TextField(props: {
   autoComplete?: string;
   required?: boolean;
 }) {
+  const id = useId();
+  const note = props.error ?? props.hint;
   return (
-    <label className={styles.field}>
-      <span>{props.label}</span>
+    <div className={styles.field}>
+      <label htmlFor={id}>{props.label}</label>
       <input
+        id={id}
         type={props.type ?? "text"}
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
         autoComplete={props.autoComplete}
         required={props.required}
         aria-invalid={props.error ? true : undefined}
+        aria-describedby={note ? `${id}-note` : undefined}
       />
-      {props.error ? (
-        <small className={styles.fieldError}>{props.error}</small>
-      ) : (
-        props.hint && <small className={styles.fieldHint}>{props.hint}</small>
+      {note && (
+        <small id={`${id}-note`} className={props.error ? styles.fieldError : styles.fieldHint}>
+          {note}
+        </small>
       )}
-    </label>
+    </div>
   );
 }
 

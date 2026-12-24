@@ -9,6 +9,7 @@ import styles from "@/app/(en)/(public)/content.module.css";
 import oneWay from "@/app/(en)/(public)/one-way/one-way.module.css";
 import { OneWayTrips } from "@/components/oneway/OneWayTrips";
 import { PageHeader } from "@/components/PageHeader";
+import { PhoneBookButton } from "@/components/PhoneBookButton";
 import ui from "@/components/ui.module.css";
 import { pageSlug } from "@/content/bikes";
 import { cityName, getMessages, includedFor } from "@/i18n";
@@ -43,7 +44,7 @@ export function OneWayView({ lang }: { lang: Locale }) {
         intro={t.intro}
         photo={{ src: riverCrossing, alt: t.photoAlt, position: "50% 40%" }}
       >
-        <div className={ui.actions} style={{ marginTop: 24 }}>
+        <div className={ui.actions} style={{ marginTop: 24 }} data-book-top>
           <Link href={to("/book?dropoff=HANOI")} className={ui.primary}>
             {t.bookHanoi}
           </Link>
@@ -124,6 +125,10 @@ export function OneWayView({ lang }: { lang: Locale }) {
             </Suspense>
           </div>
         </section>
+
+        {/* Hanoi first, like the first button at the top; the booking page
+            starts with the choice of city. */}
+        <PhoneBookButton href={to("/book?dropoff=HANOI")} label={m.common.bookABike} />
       </main>
     </>
   );

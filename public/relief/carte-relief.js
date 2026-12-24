@@ -51,6 +51,18 @@
     return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error("Image introuvable : " + String(src).slice(0, 80))); i.src = src; });
   }
 
+  // Site : la photo est décodée hors du fil principal (≈ 0,2 s d'arrêt en moins par texture sur un téléphone).
+  // Sinon, ou si le navigateur ne sait pas faire : l'image ordinaire.
+  async function dalle(src, souffler) {
+    if (souffler && window.createImageBitmap) {
+      try {
+        const rep = await fetch(src);
+        if (rep.ok) return await createImageBitmap(await rep.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
+      } catch (e) { /* image ordinaire ci-dessous */ }
+    }
+    return image(src);
+  }
+
   // Interpolation monotone (Fritsch-Carlson) : la route ne recule jamais, la vitesse ne saute pas
   function monotone(xs, ys) {
     const n = xs.length, d = [], m = [];
@@ -71,7 +83,7 @@
     const [LON0, LON1, LAT0, LAT1] = D.emprise, [LONC, LATC] = D.centre;
     const X = (lon) => (lon - LONC) * D.cos * KM * U, Z = (lat) => -(lat - LATC) * KM * U;
     const GX = (u) => X(mix(LON0, LON1, u)), GZ = (v) => Z(mix(LAT1, LAT0, v));
-    const [imA, imV, imS] = await Promise.all([image(D.altitudes), image(o.textures.vietnam), image(o.textures.sol)]);
+    const [imA, imV, imS] = await Promise.all([image(D.altitudes), dalle(o.textures.vietnam, o.souffler), dalle(o.textures.sol, o.souffler)]);
 
     // Site : rend la main au navigateur entre deux étapes (option « souffler »), la page ne se fige pas.
     // Reels : tout d'un trait, sans minuterie.
@@ -103,7 +115,9 @@
     const rendu = new T.WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: !!o.transparent, preserveDrawingBuffer: !!o.garderImage, powerPreference: "high-performance" });
     rendu.setClearColor(new T.Color(o.fond || "#071548"), o.transparent ? 0 : 1);
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, 0.05, 200);
-    const tex = (im) => { const t = new T.Texture(im); t.anisotropy = Math.min(8, rendu.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; };
+    const tex = (im) => { const t = new T.Texture(im);
+      if (window.ImageBitmap && im instanceof ImageBitmap) { t.flipY = false; t.repeat.set(1, -1); t.offset.set(0, 1); }   // WebGL ne retourne pas un ImageBitmap
+      t.anisotropy = Math.min(8, rendu.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; };
 
     // Sol : mer et voisins
     const sol = new T.Mesh(new T.PlaneGeometry(GX(1) - GX(0), GZ(1) - GZ(0)), new T.MeshBasicMaterial({ map: tex(imS), transparent: true, depthWrite: false }));

@@ -30,6 +30,10 @@
   white-space: nowrap;
 }
 
+.short {
+  display: none;
+}
+
 /* Phones: a slim bar along the bottom edge. The round button sat on top of the
    text it floated over; the page scrolls under a bar (24 December 2026). */
 @media (max-width: 899px) {
@@ -47,6 +51,27 @@
 
   .float:focus-visible {
     outline-offset: -4px;
+  }
+}
+
+/* With the booking button beside it (PhoneBookButton): icon and "WhatsApp" on
+   the left, in every language; screen readers still read the full words. */
+@media (max-width: 899px) {
+  :global(body:has([data-book-button="on"])) .float {
+    justify-content: flex-start;
+    padding-left: 16px;
+  }
+
+  :global(body:has([data-book-button="on"])) .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :global(body:has([data-book-button="on"])) .short {
+    display: inline;
   }
 }
 

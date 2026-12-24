@@ -536,6 +536,11 @@
   cursor: not-allowed;
 }
 
+.accept input[aria-invalid="true"] {
+  outline: 2px solid #ff9f8a;
+  outline-offset: 2px;
+}
+
 .ticketWarn {
   margin: 10px 0 0;
   font-size: var(--text-sm);

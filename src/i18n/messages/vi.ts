@@ -54,7 +54,7 @@ export const vi: Messages = {
     seeOneWay: "Xem chuyến một chiều",
     dropoffQuestion: "Bạn trả xe ở đâu?",
     trustRating: "{rating} trên Google",
-    trustGear: "Có sẵn mũ bảo hiểm và phụ kiện",
+    trustGear: "Gồm mũ bảo hiểm và nhiều thứ khác",
     trustHelp: "Hỗ trợ dọc đường, khắp Việt Nam",
     oneWayTitle: "Chuyến một chiều",
     oneWayIntro:

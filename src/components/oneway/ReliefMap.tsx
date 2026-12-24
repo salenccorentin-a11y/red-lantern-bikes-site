@@ -7,8 +7,11 @@ import styles from "./OneWayTrips.module.css";
 // The 3D relief map of the one-way section (test branch, 2026-12-23). It lies
 // over the flat map (OneWayMap), which stays in the page as the fallback.
 //
-// - Nothing is downloaded until the section is about to come on screen:
-//   about 0.4 MB (three.js, shared with the Workshop, and public/relief).
+// - Nothing is downloaded until the visitor scrolls, touches or moves the mouse,
+//   and the section is about to come on screen: about 0.4 MB (three.js, shared
+//   with the Workshop, and public/relief). On phones the section starts on the
+//   first screen, and building the map while the page opened made it slow to
+//   answer (24 December 2026).
 // - The flat map stays, and nothing loads, with reduced motion, with the
 //   phone's data saver, or when the browser cannot draw in 3D.
 // - The film plays once and never holds the page: the visitor scrolls on at
@@ -18,6 +21,7 @@ import styles from "./OneWayTrips.module.css";
 // road in it is simplified on purpose: the detailed route map is for renters.
 
 const FILES = ["/workshop/three.min.js", "/relief/donnees.js", "/relief/carte-relief.js"];
+const SIGNS_OF_LIFE = ["scroll", "pointermove", "pointerdown", "keydown"] as const;
 const NIGHT = "#0c2270"; // --night, and the sea in public/relief/sol.webp
 
 // Seconds at which the road reaches each town.
@@ -102,10 +106,17 @@ export function ReliefMap({ labels }: { labels: Messages["oneWay"]["relief"] }) 
       },
       { rootMargin: "200px" },
     );
-    near.observe(el);
+    const wake = () => {
+      SIGNS_OF_LIFE.forEach((type) => removeEventListener(type, wake));
+      near.observe(el);
+    };
+    // Already scrolled: back to this page, or a link into the middle of it.
+    if (scrollY > 0) wake();
+    else SIGNS_OF_LIFE.forEach((type) => addEventListener(type, wake, { passive: true }));
 
     return () => {
       cancelled = true;
+      SIGNS_OF_LIFE.forEach((type) => removeEventListener(type, wake));
       near.disconnect();
       stop?.();
     };
@@ -146,7 +157,7 @@ async function start(
   const range = el.querySelector("input")!;
   const km = el.querySelector("output")!;
 
-  for (const file of FILES) await loadScript(file);
+  await Promise.all(FILES.map(loadScript));
   if (cancelled() || !window.CarteRelief) return;
 
   // Fresh elements each time: a canvas cannot get a second 3D context.

@@ -1,0 +1,56 @@
+/* Sits on the WhatsApp bar (FloatingWhatsApp.module.css makes the room). */
+.slot {
+  position: fixed;
+  right: 12px;
+  bottom: env(safe-area-inset-bottom);
+  z-index: 31;
+  display: flex;
+  align-items: center;
+  height: var(--whatsapp-bar);
+  transition:
+    opacity 180ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+
+.slot[data-book-button="off"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--lantern-red);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:hover {
+  background: var(--lantern-red-deep);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot {
+    transition: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .slot {
+    display: none;
+  }
+}

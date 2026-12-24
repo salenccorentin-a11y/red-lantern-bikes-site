@@ -56,7 +56,7 @@ export const en = {
     seeOneWay: "See one-way trips",
     dropoffQuestion: "Where do you leave the bike?",
     trustRating: "{rating} on Google",
-    trustGear: "Helmet and gear included",
+    trustGear: "Helmet and more included",
     trustHelp: "Help on the road, anywhere in Vietnam",
     oneWayTitle: "One-way trips",
     oneWayIntro:

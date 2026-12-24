@@ -118,3 +118,11 @@ From the Impeccable audit (14/20) and critique (28/40); owner: booking page firs
 - **Matching** is a plain table in `src/content/bike-game.ts`, checked by the owner. Two people never get the Wave Alpha, Vision or GD110. First-time riders planning a trip, or with a passenger, are sent to WhatsApp. Enduro offers the XR150, CRF150 and WR155R, which all have a clutch, so scooter-only riders are sent to WhatsApp for it. Scooter-only riders with a passenger get two bikes: only the NVX125 and NVX155 are automatic and carry two.
 - **No prices and no availability in the game**: both come from the booking page, so nothing here goes out of date. Adding or removing a bike model makes a test fail until the table is updated.
 - **All drawn in code** (`src/components/bikegame`): no image files for the scenes, no sound, nothing for the server to do beyond serving the page.
+
+## Phone bar, 3D map, booking form (24 December 2026)
+
+- **WhatsApp on phones** is a slim bar along the bottom instead of the round corner button, which covered text. Bike pages keep the icon in their price bar; the booking page has none.
+- **"Book a bike" in that bar** on the home and one-way pages (`PhoneBookButton`), only once the booking button at the top has scrolled away, so one scarlet button shows at a time.
+- **The 3D map waits for the visitor**: nothing loads until the first scroll, touch, key or mouse move. Its two pictures are decoded off the main thread (`dalle` in `public/relief/carte-relief.js`; the copy in the content studio does not have this).
+- **Booking form**: every message is tied to its field, the first field to fix gets the focus (the deposit box too), and a message goes away when its field is changed.
+- **"Helmet and more included"**, not "Helmet and gear" (owner): riding gear is not included.

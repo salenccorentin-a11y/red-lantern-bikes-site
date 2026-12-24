@@ -14,6 +14,7 @@ import { LocalBusinessData } from "@/components/LocalBusinessData";
 import { BlurHeading } from "@/components/motion/BlurHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import { OneWayTrips } from "@/components/oneway/OneWayTrips";
+import { PhoneBookButton } from "@/components/PhoneBookButton";
 import { RiderWall } from "@/components/RiderWall";
 import { ShopMap } from "@/components/ShopMap";
 import { WebSiteData } from "@/components/StructuredData";
@@ -81,7 +82,7 @@ export function HomeView({ lang }: { lang: Locale }) {
         <div className={styles.heroInner}>
           <BlurHeading text={t.title} className={styles.heroTitle} />
           <p className={styles.lead}>{t.lead}</p>
-          <form className={styles.heroBar} action={to("/book")} method="get">
+          <form className={styles.heroBar} action={to("/book")} method="get" data-book-top>
             <label className={styles.heroField}>
               <span className={styles.heroLabel}>{t.dropoffQuestion}</span>
               <select name="dropoff" defaultValue="SAIGON">
@@ -238,6 +239,8 @@ export function HomeView({ lang }: { lang: Locale }) {
           </p>
         </div>
       </section>
+
+      <PhoneBookButton href={to("/book")} label={m.common.bookABike} />
     </main>
   );
 }

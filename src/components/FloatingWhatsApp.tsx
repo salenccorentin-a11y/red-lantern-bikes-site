@@ -7,7 +7,8 @@ import styles from "./FloatingWhatsApp.module.css";
 // A WhatsApp button that stays in the bottom corner of every public page:
 // most customers are travellers who'd rather message than fill in a form.
 // On phones it's a slim bar along the bottom edge (a round icon inside the
-// price bar on bike pages, nothing on the booking page); on wider screens it's
+// price bar on bike pages, nothing on the booking page; PhoneBookButton joins it
+// on the home and one-way pages); on wider screens it's
 // a round-ended button in the corner.
 // Renders nothing if the WhatsApp number isn't set (src/content/business.ts).
 
@@ -25,6 +26,9 @@ export function FloatingWhatsApp({ lang }: { lang: Locale }) {
     >
       <ChatIcon size={30} />
       <span className={styles.label}>{m.common.chatWhatsApp}</span>
+      <span className={styles.short} aria-hidden="true">
+        WhatsApp
+      </span>
     </a>
   );
 }

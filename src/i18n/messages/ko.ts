@@ -54,7 +54,7 @@ export const ko: Messages = {
     seeOneWay: "편도 여행 보기",
     dropoffQuestion: "어디에서 오토바이를 반납하시나요?",
     trustRating: "Google 평점 {rating}",
-    trustGear: "헬멧과 장비 포함",
+    trustGear: "헬멧 등 포함",
     trustHelp: "베트남 어디서나 도로 위 지원",
     oneWayTitle: "편도 여행",
     oneWayIntro:

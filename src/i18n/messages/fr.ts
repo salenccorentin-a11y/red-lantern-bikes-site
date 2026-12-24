@@ -53,7 +53,7 @@ export const fr: Messages = {
     seeOneWay: "Voir les allers simples",
     dropoffQuestion: "Où laissez-vous la moto ?",
     trustRating: "{rating} sur Google",
-    trustGear: "Casque et équipement inclus",
+    trustGear: "Casque inclus, et plus encore",
     trustHelp: "Assistance sur la route, partout au Vietnam",
     oneWayTitle: "Allers simples",
     oneWayIntro:
