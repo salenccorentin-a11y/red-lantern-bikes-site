@@ -393,3 +393,135 @@
   max-width: none;
   padding: 10px 14px 0;
 }
+
+/* ─── Messages, money and small notices ─────────────────────────────────── */
+
+/* How many are waiting, next to a menu link. */
+.navCount {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--lantern);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.buttonRow a {
+  text-decoration: none;
+}
+
+/* Opens WhatsApp with a message ready. */
+.whatsapp {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid #1b7a43;
+  border-radius: 4px;
+  background: #fff;
+  color: #1b7a43;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* A message with its Undo button. */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.notice .linkButton {
+  min-height: 40px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Price, received, still to pay. */
+.sums {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.sums div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.sums dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sums dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sums .owed dd {
+  color: var(--lantern-ink);
+}
+
+.payments {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.payments li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.payments form {
+  margin-left: auto;
+}
+
+.crossedOut {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.more summary {
+  min-height: 40px;
+  padding: 8px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}

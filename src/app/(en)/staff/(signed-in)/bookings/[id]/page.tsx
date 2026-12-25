@@ -10,22 +10,30 @@ import {
   todayInSaigon,
 } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { daysLate, lateLabel } from "@/lib/late";
 import { formatVnd } from "@/lib/money";
 import { daysSinceOilChange, nextOilReminder, oilReminderDue, whatsappDigits } from "@/lib/oil";
+import { rentalMoney } from "@/lib/rental-money";
+import { messagesFor, whatsappTo } from "@/lib/staff-messages";
+import { bikesToSwapTo, swapFrom } from "@/server/bike-swap";
 import { linkBookingsToCustomers } from "@/server/customers";
+import { rentedWith } from "@/server/rentals";
 import { requireStaff } from "@/server/staff-session";
 import { KmMeter, RecordOilForm, SendReminderButton } from "../../oil/oil-forms";
 import {
   acceptRequestAction,
   cancelAction,
   changeDatesAction,
-  checkInAction,
-  checkOutAction,
   archiveBookingAction,
   declineRequestAction,
   saveRecordAction,
+  sendWorkshopAction,
+  swapBikeAction,
   unarchiveBookingAction,
+  undoCheckInAction,
 } from "./actions";
+import { CheckInForm, CheckOutForm, HandoverNotes } from "./handover";
+import { RentalMoneyPanel } from "./money";
 import styles from "../../../staff.module.css";
 
 const STATUS: Record<string, string> = {
@@ -58,6 +66,7 @@ async function BookingAdmin(props: {
       bike: true,
       bikeModel: true,
       addOns: true,
+      payments: true,
       createdBy: { select: { name: true } },
       customer: { select: { id: true, phone: true } },
     },
@@ -69,28 +78,7 @@ async function BookingAdmin(props: {
   const hasWhatsapp = whatsappDigits(booking.customer?.phone ?? booking.customerPhone) != null;
   const from = `/staff/bookings/${booking.id}`;
   // The other bikes of the same rental (same Notion row, or same customer and dates).
-  const siblings = await db.booking.findMany({
-    where: {
-      id: { not: booking.id },
-      status: { in: ["CONFIRMED", "CHECKED_OUT", "COMPLETED"] },
-      ...(booking.notionUrl
-        ? { notionUrl: booking.notionUrl }
-        : booking.customerId
-          ? {
-              customerId: booking.customerId,
-              startDate: booking.startDate,
-              endDate: booking.endDate,
-            }
-          : { id: "none" }),
-    },
-    select: {
-      id: true,
-      status: true,
-      startDate: true,
-      endDate: true,
-      bike: { select: { plate: true } },
-    },
-  });
+  const siblings = await rentedWith(db, booking);
   // The other bikes of the same online request, while it waits for an answer.
   const requestMates =
     booking.groupId && (booking.status === "PENDING_PAYMENT" || booking.status === "EXPIRED")
@@ -115,6 +103,29 @@ async function BookingAdmin(props: {
       b.endDate.getTime() === booking.endDate.getTime(),
   );
 
+  const late = onTheRoad ? daysLate(booking.endDate, today) : 0;
+  const swapDay = swapFrom(booking, today);
+  const swapChoices = swapDay ? await bikesToSwapTo(db, booking.id) : [];
+  const midway = onTheRoad && swapDay != null && swapDay > booking.startDate;
+
+  // One message covers all the bikes of the rental still in the same state.
+  const together = [booking, ...siblings.filter((b) => b.status === booking.status)];
+  const money = rentalMoney([booking, ...siblings]);
+  const phone = booking.customer?.phone ?? booking.customerPhone;
+  const messages = messagesFor(booking.status, late > 0, {
+    name: booking.customerName,
+    reference: booking.reference,
+    bikes: together.map((b) => b.bikeModel.name),
+    startDate: toIsoDate(booking.startDate),
+    endDate: toIsoDate(booking.endDate),
+    dropoffCity: booking.dropoffCity,
+    depositVnd: together.reduce((sum, b) => sum + b.depositVnd, 0),
+    // Without a recorded payment, a deposit may have been paid and not noted:
+    // better no amount than a wrong one.
+    dueVnd: money.hasPayments ? money.dueVnd : null,
+    siteUrl: process.env.SITE_URL ?? "http://localhost:3000",
+  }).filter((m) => m.id !== "deposit" || booking.depositVnd > 0);
+
   const canCheckOut = booking.status === "CONFIRMED" || booking.status === "PENDING_PAYMENT";
   const canCheckIn = booking.status === "CHECKED_OUT";
   const canCancel = canCheckOut;
@@ -134,6 +145,7 @@ async function BookingAdmin(props: {
       </h1>
       <p>
         <span className={styles.badge}>{STATUS[booking.status] ?? booking.status}</span>{" "}
+        {late > 0 && <span className={styles.badgeAlert}>{lateLabel(late)}</span>}{" "}
         <span className={styles.muted}>
           {booking.source === "WALK_IN"
             ? `Walk-in${booking.createdBy ? ` by ${booking.createdBy.name}` : ""}`
@@ -143,7 +155,17 @@ async function BookingAdmin(props: {
           on {formatSaigonDateTime(booking.createdAt)}
         </span>
       </p>
-      {typeof query.done === "string" && <p className={styles.success}>{query.done}</p>}
+      {typeof query.done === "string" && (
+        <div className={styles.notice}>
+          <p className={styles.success}>{query.done}</p>
+          {query.undo === "return" && booking.status === "COMPLETED" && (
+            <form action={undoCheckInAction}>
+              <input type="hidden" name="id" value={booking.id} />
+              <button className={styles.linkButton}>Undo</button>
+            </form>
+          )}
+        </div>
+      )}
       {typeof query.error === "string" && <p className={styles.error}>{query.error}</p>}
 
       <div className={styles.row}>
@@ -157,6 +179,12 @@ async function BookingAdmin(props: {
                 <>
                   {" · "}
                   <Link href={`/staff/bikes/${booking.bike.id}`}>{booking.bike.plate}</Link>
+                  {swapDay && (
+                    <>
+                      {" · "}
+                      <a href="#swap">Swap</a>
+                    </>
+                  )}
                 </>
               )}
             </dd>
@@ -232,11 +260,13 @@ async function BookingAdmin(props: {
         </section>
 
         <section className={styles.panel}>
-          <h2>Money</h2>
+          <h2>Price{siblings.length > 0 ? " of this bike" : ""}</h2>
           <table className={styles.table}>
             <tbody>
               <tr>
-                <td>Rental ({booking.days} days)</td>
+                <td>
+                  Rental ({booking.days} days){booking.priceAgreed && " · agreed price"}
+                </td>
                 <td className={styles.num}>{formatVnd(booking.rentalVnd)}</td>
               </tr>
               {booking.oneWayFeeVnd > 0 && (
@@ -271,7 +301,7 @@ async function BookingAdmin(props: {
           {booking.source === "ONLINE" && (
             <p className={styles.muted}>
               There is no online payment: after accepting, arrange the deposit with the customer
-              directly. Use the staff note below to record when it&apos;s paid.
+              directly and record it under Payments.
             </p>
           )}
         </section>
@@ -319,29 +349,71 @@ async function BookingAdmin(props: {
         </section>
       )}
 
-      <section className={styles.panel}>
-        <h2>Actions</h2>
-        <div className={styles.row}>
-          {canCheckOut && (
-            <form action={checkOutAction}>
-              <input type="hidden" name="id" value={booking.id} />
-              <button className={styles.primary}>Check out: customer takes the bike</button>
-            </form>
-          )}
-          {canCheckIn && (
-            <form action={checkInAction}>
-              <input type="hidden" name="id" value={booking.id} />
-              <button className={styles.primary}>Check in: bike is back</button>
-            </form>
-          )}
-          {booking.bike && (
-            <p>
-              <Link href={`/staff/bikes/${booking.bike.id}?booking=${booking.id}#incident`}>
-                Log damage or an incident on this rental
-              </Link>
+      {messages.length > 0 && (
+        <section className={styles.panel}>
+          <h2>Message on WhatsApp</h2>
+          {whatsappTo(phone, "") ? (
+            <>
+              <div className={styles.buttonRow}>
+                {messages.map((m) =>
+                  m.id === "workshop" ? (
+                    <form key={m.id} action={sendWorkshopAction}>
+                      <input type="hidden" name="id" value={booking.id} />
+                      <button className={styles.whatsapp}>
+                        {m.label}
+                        {booking.workshopSentAt && " (sent)"}
+                      </button>
+                    </form>
+                  ) : (
+                    <a
+                      key={m.id}
+                      className={styles.whatsapp}
+                      href={whatsappTo(phone, m.text)!}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {m.label}
+                    </a>
+                  ),
+                )}
+              </div>
+              <p className={styles.muted}>
+                Opens WhatsApp with the message ready. You can change it before you send it.
+              </p>
+            </>
+          ) : (
+            <p className={styles.muted}>
+              {phone
+                ? `${phone} has no country code, so WhatsApp can't open it. `
+                : "No phone number for this customer. "}
+              {booking.customer && (
+                <Link href={`/staff/customers/${booking.customer.id}`}>
+                  {phone ? "Correct it" : "Add their number"}
+                </Link>
+              )}
             </p>
           )}
-        </div>
+        </section>
+      )}
+
+      <section className={styles.panel}>
+        <h2>{canCheckOut ? "Pick-up" : canCheckIn ? "Return" : "Pick-up and return"}</h2>
+        {canCheckOut && <CheckOutForm b={booking} />}
+        {canCheckIn && <CheckInForm b={booking} />}
+        {(canCheckIn || booking.status === "COMPLETED") && <HandoverNotes b={booking} />}
+        {booking.status === "COMPLETED" && !booking.archivedAt && booking.bike && (
+          <form action={undoCheckInAction}>
+            <input type="hidden" name="id" value={booking.id} />
+            <button className={styles.linkButton}>Not back yet? Undo the return</button>
+          </form>
+        )}
+        {booking.bike && (
+          <p>
+            <Link href={`/staff/bikes/${booking.bike.id}?booking=${booking.id}#incident`}>
+              Log damage or an incident on this rental
+            </Link>
+          </p>
+        )}
         {canCancel && (
           <form action={cancelAction} className={styles.form} style={{ marginTop: 16 }}>
             <input type="hidden" name="id" value={booking.id} />
@@ -356,6 +428,8 @@ async function BookingAdmin(props: {
         )}
       </section>
 
+      <RentalMoneyPanel booking={booking} others={siblings} />
+
       {canChangeDates && (
         <section className={styles.panel} id="dates">
           <h2>Change dates or extend</h2>
@@ -364,9 +438,11 @@ async function BookingAdmin(props: {
             <input type="hidden" name="ids" value={sameDates.map((b) => b.id).join(",")} />
             <p className={styles.muted}>
               The bike&apos;s days move with the dates, after checking nobody else has it booked.
-              {booking.source === "IMPORT"
-                ? " The money stays in the rental record below."
-                : " The price is worked out again for the new number of days."}
+              {booking.priceAgreed
+                ? " The agreed price goes up or down by the usual price of the days added or removed."
+                : booking.source === "IMPORT"
+                  ? " The money stays in the rental record below."
+                  : " The price is worked out again for the new number of days."}
               {onTheRoad ? " The bike is out, so only the return date can change." : ""}
             </p>
             <div className={styles.inlineForm}>
@@ -412,6 +488,59 @@ async function BookingAdmin(props: {
               </label>
             )}
           </form>
+        </section>
+      )}
+
+      {swapDay && (
+        <section className={styles.panel} id="swap">
+          <h2>Swap the bike</h2>
+          {swapChoices.length === 0 ? (
+            <p className={styles.muted}>No other bike is free for these dates.</p>
+          ) : (
+            <form action={swapBikeAction} className={styles.form}>
+              <input type="hidden" name="id" value={booking.id} />
+              <p className={styles.muted}>
+                {midway
+                  ? `The customer has the new bike from today; ${booking.bike?.plate ?? "the first one"} keeps the days before.`
+                  : "The new bike takes over all the days of the booking."}{" "}
+                The price stays the same.
+              </p>
+              <div className={styles.inlineForm}>
+                <label className={styles.field}>
+                  <span>New bike (free on these dates)</span>
+                  <select name="bikeId" required defaultValue="">
+                    <option value="">Choose…</option>
+                    {[true, false].map((same) => {
+                      const list = swapChoices.filter((b) => b.sameModel === same);
+                      return (
+                        list.length > 0 && (
+                          <optgroup
+                            key={String(same)}
+                            label={same ? booking.bikeModel.name : "Other models"}
+                          >
+                            {list.map((b) => (
+                              <option key={b.id} value={b.id}>
+                                {same ? b.plate : `${b.model.name} · ${b.plate}`}
+                              </option>
+                            ))}
+                          </optgroup>
+                        )
+                      );
+                    })}
+                  </select>
+                </label>
+                <label className={styles.field}>
+                  <span>
+                    Block {booking.bike?.plate ?? "the old bike"} for repair until (optional)
+                  </span>
+                  <input type="date" name="repairUntil" min={todayInSaigon()} />
+                </label>
+              </div>
+              <div>
+                <button className={styles.secondary}>Swap the bike</button>
+              </div>
+            </form>
+          )}
         </section>
       )}
 

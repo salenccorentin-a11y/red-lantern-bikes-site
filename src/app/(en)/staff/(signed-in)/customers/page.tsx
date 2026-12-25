@@ -10,6 +10,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { formatDisplayDate, formatShortDate, toIsoDate, todayInSaigon } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { lateLabel } from "@/lib/late";
+import { formatVnd } from "@/lib/money";
 import { linkBookingsToCustomers, listCustomers } from "@/server/customers";
 import {
   archiveCount,
@@ -19,7 +21,7 @@ import {
   type RentalTab,
 } from "@/server/rentals";
 import { requireStaff } from "@/server/staff-session";
-import { archiveAction, markReturnedAction, unarchiveAction } from "./actions";
+import { archiveAction, markReturnedAction, unarchiveAction, undoReturnedAction } from "./actions";
 import { DragScroll } from "./drag-scroll";
 import { FitScreen } from "./fit-screen";
 import { viewPreference } from "../view-pref";
@@ -106,7 +108,17 @@ async function Customers({
         {tabLink("people", "People")}
       </nav>
 
-      {typeof query.done === "string" && <p className={styles.success}>{query.done}</p>}
+      {typeof query.done === "string" && (
+        <div className={styles.notice}>
+          <p className={styles.success}>{query.done}</p>
+          {typeof query.undo === "string" && query.undo && (
+            <form action={undoReturnedAction}>
+              <input type="hidden" name="ids" value={query.undo} />
+              <button className={styles.linkButton}>Undo</button>
+            </form>
+          )}
+        </div>
+      )}
       {typeof query.error === "string" && <p className={styles.error}>{query.error}</p>}
 
       <form className={styles.search} role="search">
@@ -218,13 +230,41 @@ const STATUS_CLASS: Record<string, string> = {
   Returned: list.returned,
 };
 
+/** What was paid: the recorded payments first, then the old free-text note. */
+function paidText(r: RentalRow): string | null {
+  const { money } = r;
+  const lines: string[] = [];
+  if (money.hasPayments) {
+    lines.push(`Received ${formatVnd(money.receivedVnd)}`);
+    if (money.dueVnd !== null) {
+      lines.push(money.dueVnd > 0 ? `Still to pay ${formatVnd(money.dueVnd)}` : "All paid");
+    }
+  } else if (!r.paid && money.dueVnd) {
+    // With a note but no recorded payment, the note is what counts.
+    lines.push(`To pay ${formatVnd(money.dueVnd)}`);
+  }
+  if (r.paid) lines.push(r.paid);
+  return lines.join("\n") || null;
+}
+
+function depositText(r: RentalRow): string | null {
+  return r.depositHeld ? `${r.deposit}\nNot marked as given back` : r.deposit;
+}
+
+const statusLabel = (r: RentalRow) =>
+  r.status === "On the road" && r.daysLate > 0 ? lateLabel(r.daysLate) : r.status;
+const statusClass = (r: RentalRow) =>
+  `${list.status} ${r.status === "On the road" && r.daysLate > 0 ? list.late : STATUS_CLASS[r.status]}`;
+
 function RentalLine({ r, tab, year }: { r: RentalRow; tab: RentalTab; year: number }) {
   // Long notes are cut to a few lines on a phone; tapping one opens it
   // (drag-scroll.tsx). Empty fields are left out of a card.
   const cell = (label: string, value: string | null, wide = false) => (
     <td
       data-label={label}
-      className={[wide ? list.wide : "", value ? "" : list.blank].join(" ").trim() || undefined}
+      className={
+        [wide ? list.wide : list.lines, value ? "" : list.blank].join(" ").trim() || undefined
+      }
       data-clamp={wide && value ? "" : undefined}
     >
       {value ? (
@@ -240,7 +280,7 @@ function RentalLine({ r, tab, year }: { r: RentalRow; tab: RentalTab; year: numb
   );
   const start = toIsoDate(r.startDate);
   const end = toIsoDate(r.endDate);
-  const status = <span className={`${list.status} ${STATUS_CLASS[r.status]}`}>{r.status}</span>;
+  const status = <span className={statusClass(r)}>{statusLabel(r)}</span>;
   const hidden = (
     <>
       <input type="hidden" name="ids" value={r.ids.join(",")} />
@@ -280,9 +320,9 @@ function RentalLine({ r, tab, year }: { r: RentalRow; tab: RentalTab; year: numb
         </div>
       </td>
       {cell("Destination", r.destination)}
-      {cell("Paid", r.paid)}
+      {cell("Paid", paidText(r))}
       {cell("Transfer", r.transfer)}
-      {cell("Deposit", r.deposit)}
+      {cell("Deposit", depositText(r))}
       {cell("Insurance", r.insurance)}
       {cell("Helmet", r.helmet)}
       {cell("Notes", r.notes, true)}
@@ -298,10 +338,16 @@ function RentalLine({ r, tab, year }: { r: RentalRow; tab: RentalTab; year: numb
           </form>
         )}
         {r.status === "Returned" && tab === "active" && (
-          <form action={archiveAction}>
-            {hidden}
-            <button className={styles.primary}>Archive</button>
-          </form>
+          <>
+            <form action={archiveAction}>
+              {hidden}
+              <button className={styles.primary}>Archive</button>
+            </form>
+            <form action={undoReturnedAction}>
+              {hidden}
+              <button className={styles.linkButton}>Not back yet</button>
+            </form>
+          </>
         )}
         {tab === "archive" && (
           <form action={unarchiveAction}>
@@ -390,7 +436,7 @@ function FitLine({ r, year }: { r: RentalRow; year: number }) {
     <tr>
       <td className={list.fitName}>
         {r.name}
-        <span className={`${list.status} ${STATUS_CLASS[r.status]}`}>{r.status}</span>
+        <span className={statusClass(r)}>{statusLabel(r)}</span>
       </td>
       <td>
         {formatShortDate(toIsoDate(r.startDate), year)} →{" "}
@@ -406,9 +452,9 @@ function FitLine({ r, year }: { r: RentalRow; year: number }) {
         ))}
       </td>
       {cell(r.destination)}
-      {cell(r.paid)}
+      {cell(paidText(r))}
       {cell(r.transfer)}
-      {cell(r.deposit)}
+      {cell(depositText(r))}
       {cell(r.insurance)}
       {cell(r.helmet)}
       {cell(r.notes)}

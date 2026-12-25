@@ -3,6 +3,7 @@
 
 import type { PrismaClient } from "@/generated/prisma/client";
 import { addDays, parseIsoDate, todayInSaigon } from "@/lib/dates";
+import { daysLate } from "@/lib/late";
 import { daysSinceOilChange, nextOilReminder, oilReminderDue, oilReminderLink } from "@/lib/oil";
 
 export type OilRow = Awaited<ReturnType<typeof oilList>>[number];
@@ -40,14 +41,16 @@ export async function oilList(db: PrismaClient, now: Date = new Date()) {
         // Over the shop's km interval for this model, if the customer told us.
         overKm: b.kmSinceOilChange != null && b.kmSinceOilChange >= b.bikeModel.oilIntervalKm,
         // Coming back today or tomorrow: no reminder needed, just so you know.
-        endingSoon: b.endDate <= addDays(today, 1),
+        // A late bike is still being ridden, so it keeps its reminders.
+        endingSoon: b.endDate >= today && b.endDate <= addDays(today, 1),
+        daysLate: daysLate(b.endDate, today),
         whatsappUrl: oilReminderLink(phone, b.customerName),
       };
     })
     .sort((a, b) => a.next.getTime() - b.next.getTime());
 }
 
-/** Rentals that need a reminder today, except those coming back by tomorrow. */
+/** Rentals that need a reminder today, except those due back today or tomorrow. */
 export async function oilDueToday(db: PrismaClient, now: Date = new Date()) {
   return (await oilList(db, now)).filter((r) => r.due && !r.endingSoon);
 }

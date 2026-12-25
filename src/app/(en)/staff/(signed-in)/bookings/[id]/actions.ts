@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { addDays, formatDisplayDate, toIsoDate } from "@/lib/dates";
 import { formatVnd } from "@/lib/money";
-import { changeDates, checkIn, checkOut } from "@/server/booking-admin";
+import { parseVnd, VND_HINT } from "@/lib/rental-money";
+import { staffMessage, whatsappTo } from "@/lib/staff-messages";
+import { swapBike } from "@/server/bike-swap";
+import { changeDates, checkIn, checkOut, undoCheckIn } from "@/server/booking-admin";
 import {
   ANSWER_ERROR_TEXT,
   acceptRequest,
@@ -12,10 +15,12 @@ import {
   sendAnswerEmail,
 } from "@/server/booking-requests";
 import { cancelBooking } from "@/server/bookings";
+import { savePickup, saveReturn } from "@/server/handover";
+import { cancelPayment, recordPayment, setAgreedPrice } from "@/server/payments";
 import { archiveRental, saveRentalRecord, unarchiveRental } from "@/server/rentals";
 import { requireStaff } from "@/server/staff-session";
 
-function back(id: string, message: { done?: string; error?: string }): never {
+function back(id: string, message: { done?: string; error?: string; undo?: "return" }): never {
   const query = new URLSearchParams(message as Record<string, string>);
   redirect(`/staff/bookings/${encodeURIComponent(id)}?${query}`);
 }
@@ -50,18 +55,149 @@ export async function declineRequestAction(form: FormData) {
   });
 }
 
+const text = (form: FormData, name: string) => String(form.get(name) ?? "");
+
+const pickupInput = (form: FormData) => ({
+  odometer: text(form, "odometer"),
+  helmets: text(form, "helmets"),
+  deposit: text(form, "deposit"),
+  workshopSent: form.get("workshop") === "yes",
+});
+
+const returnInput = (form: FormData) => ({
+  odometer: text(form, "odometer"),
+  helmets: text(form, "helmets"),
+  depositReturned: form.get("depositReturned") === "yes",
+});
+
+/** Saves the pick-up checklist, then checks the bike out. */
 export async function checkOutAction(form: FormData) {
   await requireStaff();
   const id = String(form.get("id"));
+  const saved = await savePickup(db, id, pickupInput(form));
+  if (!saved.ok) back(id, { error: `${saved.error} The bike isn't checked out yet.` });
   const result = await checkOut(db, id);
   back(id, result.ok ? { done: "Checked out. Have a good ride!" } : { error: result.error });
 }
 
+/** Saves the return checklist, then checks the bike in. */
 export async function checkInAction(form: FormData) {
   await requireStaff();
   const id = String(form.get("id"));
+  const saved = await saveReturn(db, id, returnInput(form));
+  if (!saved.ok) back(id, { error: `${saved.error} The bike isn't checked in yet.` });
   const result = await checkIn(db, id);
-  back(id, result.ok ? { done: "Checked in." } : { error: result.error });
+  back(id, result.ok ? { done: "Checked in.", undo: "return" } : { error: result.error });
+}
+
+export async function savePickupAction(form: FormData) {
+  await requireStaff();
+  const id = String(form.get("id"));
+  const result = await savePickup(db, id, pickupInput(form));
+  back(id, result.ok ? { done: "Pick-up details saved." } : { error: result.error });
+}
+
+export async function saveReturnAction(form: FormData) {
+  await requireStaff();
+  const id = String(form.get("id"));
+  const result = await saveReturn(db, id, returnInput(form));
+  back(id, result.ok ? { done: "Return details saved." } : { error: result.error });
+}
+
+/** "Check in" was pressed by mistake. */
+export async function undoCheckInAction(form: FormData) {
+  await requireStaff();
+  const id = String(form.get("id"));
+  const result = await undoCheckIn(db, [id]);
+  back(id, result.ok ? { done: "Undone: the bike is out again." } : { error: result.error });
+}
+
+export async function swapBikeAction(form: FormData) {
+  const staff = await requireStaff();
+  const id = String(form.get("id"));
+  const result = await swapBike(db, id, {
+    bikeId: text(form, "bikeId"),
+    repairUntil: text(form, "repairUntil") || undefined,
+    staffId: staff.id,
+  });
+  back(
+    id,
+    result.ok ? { done: `Swapped ${result.from} for ${result.to}.` } : { error: result.error },
+  );
+}
+
+export async function recordPaymentAction(form: FormData) {
+  const staff = await requireStaff();
+  const id = String(form.get("id"));
+  const result = await recordPayment(
+    db,
+    id,
+    {
+      amount: text(form, "amount"),
+      method: text(form, "method"),
+      purpose: text(form, "purpose"),
+      paidOn: text(form, "paidOn"),
+      note: text(form, "note"),
+    },
+    staff.id,
+  );
+  back(
+    id,
+    result.ok
+      ? { done: `Payment recorded: ${formatVnd(result.amountVnd!)}.` }
+      : { error: result.error },
+  );
+}
+
+export async function cancelPaymentAction(form: FormData) {
+  await requireStaff();
+  const id = String(form.get("id"));
+  const result = await cancelPayment(db, text(form, "paymentId"));
+  back(id, result.ok ? { done: "Payment crossed out." } : { error: result.error });
+}
+
+/** The agreed price of the whole rental; empty goes back to the usual price. */
+export async function setPriceAction(form: FormData) {
+  await requireStaff();
+  const id = String(form.get("id"));
+  const typed = text(form, "price").trim();
+  const amount = typed ? parseVnd(typed) : null;
+  if (typed && amount === null) back(id, { error: VND_HINT });
+  const ids = text(form, "ids").split(",").filter(Boolean).slice(0, 20);
+  const result = await setAgreedPrice(db, ids, amount);
+  if (!result.ok) back(id, { error: result.error });
+  back(id, {
+    done: amount === null ? "Agreed price removed." : `Agreed price saved: ${formatVnd(amount)}.`,
+  });
+}
+
+/** Notes that the Workshop link was sent, then opens WhatsApp with it. */
+export async function sendWorkshopAction(form: FormData) {
+  await requireStaff();
+  const id = String(form.get("id"));
+  const booking = await db.booking.findUnique({
+    where: { id },
+    include: { customer: { select: { phone: true } } },
+  });
+  if (!booking) back(id, { error: "Booking not found." });
+  const message = staffMessage("workshop", {
+    name: booking.customerName,
+    reference: booking.reference,
+    bikes: [],
+    startDate: toIsoDate(booking.startDate),
+    endDate: toIsoDate(booking.endDate),
+    dropoffCity: booking.dropoffCity,
+    depositVnd: booking.depositVnd,
+    dueVnd: null,
+    siteUrl: process.env.SITE_URL ?? "http://localhost:3000",
+  });
+  const link = whatsappTo(booking.customer?.phone ?? booking.customerPhone, message.text);
+  if (!link) back(id, { error: "No WhatsApp number with a country code for this customer." });
+  await db.booking.update({
+    where: { id },
+    data: { workshopSentAt: booking.workshopSentAt ?? new Date() },
+  });
+  redirect(link);
 }
 
 export async function cancelAction(form: FormData) {

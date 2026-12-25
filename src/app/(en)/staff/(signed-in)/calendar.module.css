@@ -41,6 +41,22 @@
   margin-left: 8px;
 }
 
+/* Bikes that should be back: the first thing to see. */
+.latePanel {
+  border-color: #b3261e;
+  box-shadow: inset 4px 0 0 #b3261e;
+}
+
+.latePanel h2 {
+  color: #b3261e;
+}
+
+.movements a.lateNext {
+  padding-top: 0;
+  color: #b3261e;
+  font-weight: 600;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -234,6 +250,11 @@
 
 .out {
   background: var(--ink);
+  color: #fff;
+}
+
+.late {
+  background: repeating-linear-gradient(135deg, #b3261e, #b3261e 6px, #8f1d17 6px, #8f1d17 12px);
   color: #fff;
 }
 

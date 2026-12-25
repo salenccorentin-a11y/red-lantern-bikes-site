@@ -309,6 +309,19 @@ model Booking {
   // Put in the archive by staff once the bike is back (Customers page).
   archivedAt    DateTime?
 
+  // Staff typed the rental price (a discount, or an imported rental's price):
+  // rentalVnd is then theirs, not the model's rate (src/server/payments.ts).
+  priceAgreed Boolean @default(false)
+
+  // Pick-up and return checklist (src/server/handover.ts). All optional.
+  // The security deposit itself is described in depositNote.
+  odometerOutKm     Int?
+  odometerInKm      Int?
+  helmetsOut        Int?
+  helmetsBack       Int?
+  workshopSentAt    DateTime?
+  depositReturnedAt DateTime?
+
   // Oil changes on the road (src/lib/oil.ts). The customer gets a WhatsApp
   // reminder 5 days after the last oil change (or pick-up), then every 2 days.
   oilChangedOn      DateTime? @db.Date
@@ -419,8 +432,11 @@ enum PaymentMethod {
 enum PaymentPurpose {
   DEPOSIT
   BALANCE
-  // Damage charges, extra days, fuel and the like.
+  // Late fees, luggage transfer and the like, on top of the rental price.
   EXTRA
+  // Damage the customer paid for. The repair log's "charged to customer" already
+  // counts it in the profit, so it isn't counted again there.
+  DAMAGE
   REFUND
 }
 
@@ -441,6 +457,9 @@ model Payment {
   status      PaymentStatus  @default(PENDING)
   // Bank or e-wallet transaction ID, when there is one.
   externalRef String?
+  // The day the money was received (or given back), as staff recorded it.
+  paidOn      DateTime?      @db.Date
+  note        String?
 
   confirmedAt   DateTime?
   confirmedById String?

@@ -1,4 +1,4 @@
-// The shop's 08:00 email: oil reminders to send, bikes going out and coming
+// The shop's 08:00 email: bikes that are late, oil reminders to send, bikes going out and coming
 // back today, and booking requests still waiting for an answer. Names and
 // bikes only; phone numbers stay in the staff area.
 
@@ -11,6 +11,7 @@ export type MorningListData = {
   to: string;
   /** e.g. "Thu 26 Nov 2026". */
   dateLabel: string;
+  late: MorningItem[];
   oil: MorningItem[];
   pickups: MorningItem[];
   returns: MorningItem[];
@@ -20,6 +21,7 @@ export type MorningListData = {
 
 export function morningListEmail(d: MorningListData): Email {
   const sections: [string, MorningItem[]][] = [
+    ["Late: should be back already", d.late],
     ["Oil reminders to send", d.oil],
     ["Going out today", d.pickups],
     ["Coming back today", d.returns],
@@ -52,6 +54,7 @@ ${shown
 ${d.oil.length > 0 ? `<p><a href="${escapeHtml(d.oilPageUrl)}">Open the Oil page to send the reminders</a></p>` : ""}`);
 
   const counts = [
+    d.late.length > 0 && `${d.late.length} late`,
     d.oil.length > 0 && `${d.oil.length} oil`,
     d.pickups.length > 0 && `${d.pickups.length} out`,
     d.returns.length > 0 && `${d.returns.length} back`,

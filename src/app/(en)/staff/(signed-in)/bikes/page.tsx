@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { parseIsoDate, todayInSaigon } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { daysLate, lateLabel } from "@/lib/late";
 import { overlapping } from "@/server/availability";
 import { requireStaff } from "@/server/staff-session";
 import styles from "../../staff.module.css";
@@ -31,6 +32,12 @@ async function BikeList() {
     include: {
       model: { select: { name: true } },
       occupancies: { where: overlapping(today, today), include: { booking: true } },
+      bookings: {
+        where: { status: "CHECKED_OUT", endDate: { lt: today } },
+        orderBy: { endDate: "desc" },
+        take: 1,
+        select: { id: true, customerName: true, endDate: true },
+      },
     },
   });
 
@@ -47,6 +54,7 @@ async function BikeList() {
         <tbody>
           {bikes.map((bike) => {
             const now = bike.occupancies[0];
+            const late = bike.bookings[0];
             return (
               <tr key={bike.id}>
                 <td>
@@ -57,6 +65,13 @@ async function BikeList() {
                 <td>
                   {bike.status === "RETIRED" ? (
                     <span className={styles.badge}>Retired</span>
+                  ) : late ? (
+                    <Link href={`/staff/bookings/${late.id}`}>
+                      <span className={styles.badgeAlert}>
+                        {lateLabel(daysLate(late.endDate, today))}
+                      </span>{" "}
+                      {late.customerName}
+                    </Link>
                   ) : now ? (
                     <>
                       {now.kind === "BOOKING" && now.booking?.status === "CHECKED_OUT"

@@ -1,0 +1,40 @@
+// Bikes rented together have one booking each. They are one rental when they
+// come from the same imported Notion row, or have the same customer and dates.
+
+type Grouped = {
+  id: string;
+  notionUrl: string | null;
+  customerId: string | null;
+  startDate: Date;
+  endDate: Date;
+};
+
+export function rentalKey(b: Grouped): string {
+  return b.notionUrl ?? `${b.customerId ?? b.id}|${b.startDate.getTime()}|${b.endDate.getTime()}`;
+}
+
+export function groupRentals<B extends Grouped>(
+  bookings: B[],
+  key: (b: B) => string = rentalKey,
+): B[][] {
+  const groups = new Map<string, B[]>();
+  for (const b of bookings) {
+    const k = key(b);
+    const group = groups.get(k);
+    if (group) group.push(b);
+    else groups.set(k, [b]);
+  }
+  return [...groups.values()];
+}
+
+/**
+ * One note for a rental of several bikes: the text itself when every bike that
+ * has one says the same, otherwise one line per bike, so nothing is hidden.
+ */
+export function mergeNotes(notes: { bike: string; text: string | null }[]): string | null {
+  const filled = notes.filter((n): n is { bike: string; text: string } => !!n.text?.trim());
+  if (filled.length === 0) return null;
+  const same = new Set(filled.map((n) => n.text.trim())).size === 1;
+  if (same) return filled[0].text.trim();
+  return filled.map((n) => `${n.bike}: ${n.text.trim()}`).join("\n");
+}

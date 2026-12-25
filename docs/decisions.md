@@ -82,7 +82,7 @@ Not in use yet: see "Booking requests" above.
 - **Two roles.** Owners see profit and can change prices and settings; staff handle bookings, bikes, maintenance and the incident log. There is always at least one active owner, and nobody can remove their own owner access.
 - **Requests can be checked out** without being accepted first (handing over the bike is the answer): the customer pays at the counter.
 - **Early returns.** Checking in a Saigon round trip before its end date frees the remaining days (after the cleaning gap) so the bike can be rented again. The price doesn't change. One-way trips keep their train-back days.
-- **Profit per bike** = revenue from rentals where the bike actually went out (counted in the period the rental started) minus the incident and repair log's parts, labour and other costs, plus anything recovered from the customer or insurer. Kept deposits from cancellations will be added once payments are recorded.
+- **Profit per bike** = revenue from rentals where the bike actually went out (counted in the period the rental started) minus the incident and repair log's parts, labour and other costs, plus anything recovered from the customer or insurer. Changed on 25 December 2026: see "Staff area: late bikes, swaps, payments".
 
 ## Fleet and prices from the staff area (18 November 2026)
 
@@ -150,3 +150,18 @@ Until now a customer could only book one bike at a time online.
 - **One booking per bike**, as with walk-ins, all or nothing. The bookings of one online request share a `groupId`, so the shop gets one email and answers once for all of them (accept or decline). A bike can still be cancelled on its own from the staff area.
 - **One email per request**, not per bike: request, answer, reminder to the shop, notice when it ran out, day before pick-up.
 - **The address keeps the choice**: `/book?model=honda-xr150&also=wave-alpha-110,-` (`-` is a bike not chosen yet).
+
+## Staff area: late bikes, swaps, payments (25 December 2026)
+
+Ten improvements the owner picked from a review of the staff area.
+
+- **Late bikes**: a rental blocks its bike up to its return date only, so a bike that wasn't back looked free. Now a bike still out after its return date counts as taken until tomorrow, moving on every day, until staff press Returned. Later trips can still be booked. Late bikes come first on the staff home and in the 08:00 email, and keep their oil reminders. The rule is in `src/lib/late.ts`.
+- **A bike can't be checked out twice**: the previous rental has to be marked returned first, or the booking gets another bike.
+- **Undo a return** (`undoCheckIn`): the rental gets its days back, unless the bike was booked or blocked meanwhile. Not once it's in the archive.
+- **Swap the bike** (`src/server/bike-swap.ts`): before pick-up all the days move; on the road the first bike keeps its days up to today. Any free bike can be chosen, the price stays, and the change is written in the staff note. The first bike can be blocked for repair in the same step.
+- **WhatsApp buttons** (`src/lib/staff-messages.ts`) only open WhatsApp with a text ready; staff send it. The amount left to pay is mentioned only when a payment is recorded, so a deposit nobody noted can't give a wrong amount.
+- **Pick-up and return checklist**: security deposit, odometer, helmets, Workshop link. All optional. No fuel level: the shop doesn't check it. Never a passport number.
+- **Payments** are typed in by staff, in VND, on the booking; a mistake is crossed out, never deleted. The money of a rental of several bikes is added up together. Late fees and damage don't count towards the rental price. The pick-up reminder email uses the recorded payments once there are any.
+- **Agreed price**: one total for the whole rental, shared between the bikes by their usual price. It changes the rental line, so every price list still adds up. Extending adds the usual price of the extra days.
+- **Profit** uses the money received; a rental with no payment recorded counts at its booked price, in its own column. Kept deposits count. Damage payments don't, because the repair log already takes them off the costs.
+- **Search** shows the whole rental when one of its bikes matches, so Returned and Archive never split a group.

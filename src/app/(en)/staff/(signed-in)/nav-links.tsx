@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import styles from "../staff.module.css";
 
-export function NavLinks({ links }: { links: { href: string; label: string }[] }) {
+export function NavLinks({ links }: { links: { href: string; label: string; count?: number }[] }) {
   const path = usePathname();
   const current = useRef<HTMLAnchorElement>(null);
   const isCurrent = (href: string) =>
@@ -30,6 +30,11 @@ export function NavLinks({ links }: { links: { href: string; label: string }[] }
         aria-current={on ? "page" : undefined}
       >
         {l.label}
+        {l.count ? (
+          <span className={styles.navCount} aria-label={`, ${l.count} waiting`}>
+            {l.count}
+          </span>
+        ) : null}
       </Link>
     );
   });

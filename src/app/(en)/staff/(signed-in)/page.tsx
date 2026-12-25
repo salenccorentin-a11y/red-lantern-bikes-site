@@ -1,5 +1,5 @@
-// Staff home: today's pick-ups and returns, then every bike's bookings and
-// blocks on a calendar. ?from=YYYY-MM-DD moves the window. Two views (the
+// Staff home: bikes that are late, today's pick-ups and returns, then every
+// bike's bookings and blocks on a calendar. ?from=YYYY-MM-DD moves the window. Two views (the
 // choice is remembered): Grid, bikes down the side and days across, and List,
 // one block per day with who goes out, who comes back and which bikes are
 // free; the list reads best on a phone.
@@ -17,9 +17,11 @@ import {
   todayInSaigon,
 } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { lateLabel } from "@/lib/late";
 import { releaseExpiredHolds } from "@/server/bookings";
 import { oilDueToday } from "@/server/oil";
 import {
+  lateReturns,
   loadCalendar,
   movementsBetween,
   todaysMovements,
@@ -62,8 +64,9 @@ async function Calendar({
 
   // Requests that ran out unanswered shouldn't clutter the calendar.
   await releaseExpiredHolds(db);
-  const [bikes, movements, requests, oilDue, window] = await Promise.all([
-    loadCalendar(db, from, length),
+  const [bikes, late, movements, requests, oilDue, window] = await Promise.all([
+    loadCalendar(db, from, length, today),
+    lateReturns(db, today),
     todaysMovements(db, today),
     waitingRequests(db),
     oilDueToday(db),
@@ -80,6 +83,34 @@ async function Calendar({
   return (
     <>
       {params["owner-only"] && <p className={staffStyles.error}>That page is for owners only.</p>}
+
+      {late.length > 0 && (
+        <section className={`${staffStyles.panel} ${styles.latePanel}`}>
+          <h2>Late: should be back already ({late.length})</h2>
+          <ul className={styles.movements}>
+            {late.map((b) => (
+              <li key={b.id}>
+                <Link href={`/staff/bookings/${b.id}`}>
+                  <b>{b.customerName}</b> · {b.bikeModel.name} {b.bike?.plate ?? ""} · was due{" "}
+                  {formatDisplayDate(toIsoDate(b.endDate))}
+                  {b.dropoffCity !== "SAIGON" && ` in ${CITY_NAME[b.dropoffCity]}`}
+                  <span className={staffStyles.badgeAlert}>{lateLabel(b.daysLate)}</span>
+                </Link>
+                {b.next && (
+                  <Link href={`/staff/bookings/${b.next.id}`} className={styles.lateNext}>
+                    {b.next.customerName} is waiting for this bike from{" "}
+                    {formatDisplayDate(toIsoDate(b.next.startDate))}: swap their bike →
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className={staffStyles.muted}>
+            A late bike can&apos;t be booked for today or tomorrow. Open the rental to press
+            &quot;Check in&quot; if it&apos;s back, or to extend it.
+          </p>
+        </section>
+      )}
 
       {requests.length > 0 && (
         <section className={staffStyles.panel}>
@@ -269,7 +300,25 @@ function BikeRow(props: {
           </Link>
         );
       })}
+      {bike.late && <LateBar late={bike.late} row={row} from={from} />}
     </>
+  );
+}
+
+/** After the return date, up to tomorrow: the bike isn't back yet. */
+function LateBar(props: { late: NonNullable<CalendarBike["late"]>; row: number; from: Date }) {
+  const { late, row, from } = props;
+  const place = placeInWindow(late.startDate, late.endDate, from, DAYS);
+  if (!place) return null;
+  return (
+    <Link
+      href={`/staff/bookings/${late.id}`}
+      className={`${styles.bar} ${styles.late}`}
+      style={{ gridRow: row, gridColumn: `${place.column + 1} / span ${place.span}` }}
+      title={`Late: ${late.customerName}`}
+    >
+      Late
+    </Link>
   );
 }
 
@@ -433,6 +482,7 @@ function Legend() {
     ["pending", "Request, not answered yet"],
     ["confirmed", "Confirmed"],
     ["out", "Out with customer"],
+    ["late", "Late"],
     ["done", "Returned"],
     ["transit", "Train back"],
     ["maintenance", "Maintenance"],

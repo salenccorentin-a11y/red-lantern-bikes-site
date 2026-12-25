@@ -9,7 +9,13 @@
 import type { BookingStatus, Prisma, PrismaClient } from "@/generated/prisma/client";
 import { whatsappLink } from "@/content/business";
 import { dropoffLabel } from "@/lib/cities";
-import { formatDisplayDate, formatSaigonDateTime, toIsoDate, todayInSaigon } from "@/lib/dates";
+import {
+  formatDisplayDate,
+  formatSaigonDateTime,
+  parseIsoDate,
+  toIsoDate,
+  todayInSaigon,
+} from "@/lib/dates";
 import { QUEUED_WRITE, bikeIsFree, lockBike } from "@/server/bike-lock";
 import { isOverlapViolation, withTransientRetry } from "@/server/db-errors";
 import { sendEmail, type Email } from "@/server/email";
@@ -103,7 +109,7 @@ export async function acceptRequest(
 }
 
 async function acceptOne(tx: Prisma.TransactionClient, booking: RequestBooking, now: Date) {
-  const { id, bikeId, occupancies } = booking;
+  const { id, bikeId } = booking;
   if (booking.status === "PENDING_PAYMENT") {
     // Only if it's still waiting: two clicks at once must not both count.
     const { count } = await tx.booking.updateMany({
@@ -117,13 +123,22 @@ async function acceptOne(tx: Prisma.TransactionClient, booking: RequestBooking, 
   // It lapsed, and its days were freed. Take them back, if nobody else has
   // booked or blocked the bike since.
   if (toIsoDate(booking.startDate) < todayInSaigon(now)) throw new Refused("TOO_LATE");
+  // Only the days it had when it lapsed (released together): older rows are
+  // from other dates or another bike, changed while the request was waiting.
+  const mine = booking.occupancies.filter((o) => o.bikeId === bikeId && o.releasedAt);
+  const lapsedAt = Math.max(...mine.map((o) => o.releasedAt!.getTime()));
+  const occupancies = mine.filter((o) => o.releasedAt!.getTime() === lapsedAt);
   if (!bikeId || occupancies.length === 0) throw new Refused("BIKE_TAKEN");
   const times = occupancies.flatMap((o) => [o.startDate, o.endDate]);
   const first = new Date(Math.min(...times.map((d) => d.getTime())));
   const last = new Date(Math.max(...times.map((d) => d.getTime())));
   await lockBike(tx, bikeId);
-  if (!(await bikeIsFree(tx, bikeId, first, last))) throw new Refused("BIKE_TAKEN");
-  await tx.bikeOccupancy.updateMany({ where: { bookingId: id }, data: { releasedAt: null } });
+  const today = parseIsoDate(todayInSaigon(now))!;
+  if (!(await bikeIsFree(tx, bikeId, first, last, today))) throw new Refused("BIKE_TAKEN");
+  await tx.bikeOccupancy.updateMany({
+    where: { id: { in: occupancies.map((o) => o.id) } },
+    data: { releasedAt: null },
+  });
   await tx.booking.update({ where: { id }, data: { status: "CONFIRMED", holdExpiresAt: null } });
 }
 

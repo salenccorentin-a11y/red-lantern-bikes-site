@@ -104,9 +104,9 @@ export async function importNotionRentals(
         missing = `model ${slug} not in the database`;
         break;
       }
-      const free = (await freeBikes(db, { modelId: model.id, first: start, last })).filter(
-        (b) => !picks.some((p) => p.bikeId === b.id),
-      );
+      const free = (
+        await freeBikes(db, { modelId: model.id, first: start, last, today: null })
+      ).filter((b) => !picks.some((p) => p.bikeId === b.id));
       if (free.length < count) {
         missing = `only ${free.length} free ${model.name} for these dates, ${count} needed`;
         break;

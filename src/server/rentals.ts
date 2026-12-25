@@ -7,6 +7,10 @@
 
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { CITY_NAME } from "@/lib/cities";
+import { parseIsoDate, todayInSaigon } from "@/lib/dates";
+import { daysLate } from "@/lib/late";
+import { groupRentals, mergeNotes, rentalKey } from "@/lib/rental-group";
+import { rentalMoney } from "@/lib/rental-money";
 import { checkIn } from "@/server/booking-admin";
 
 export type RentalTab = "active" | "archive";
@@ -33,42 +37,71 @@ function splitNote(note: string | null) {
   return { place: place ?? null, notes: rest.join("\n") || null };
 }
 
-export async function listRentals(db: PrismaClient, tab: RentalTab, search = "") {
+/** The bookings a search finds, plus the other bikes rented with them. */
+async function searchWhere(
+  db: PrismaClient,
+  base: Prisma.BookingWhereInput,
+  q: string,
+  take: number,
+): Promise<Prisma.BookingWhereInput> {
+  const text = { contains: q, mode: "insensitive" } as const;
+  const found = await db.booking.findMany({
+    where: {
+      ...base,
+      OR: [
+        { customerName: text },
+        { staffNote: text },
+        { bikeModel: { name: text } },
+        { bike: { plate: text } },
+      ],
+    },
+    select: { id: true, notionUrl: true, customerId: true, startDate: true, endDate: true },
+    orderBy: { startDate: "desc" },
+    take,
+  });
+  // "Returned" and "Archive" act on the whole row, so a row is never cut to
+  // the one bike that matched.
+  const mates = groupRentals(found).map(([b]): Prisma.BookingWhereInput => {
+    if (b.notionUrl) return { notionUrl: b.notionUrl };
+    if (!b.customerId) return { id: b.id };
+    return { customerId: b.customerId, startDate: b.startDate, endDate: b.endDate };
+  });
+  return { ...base, OR: mates.length > 0 ? mates : [{ id: "none" }] };
+}
+
+export async function listRentals(
+  db: PrismaClient,
+  tab: RentalTab,
+  search = "",
+  now: Date = new Date(),
+) {
   const q = search.trim();
-  const where: Prisma.BookingWhereInput = {
+  const take = tab === "archive" ? 600 : 300;
+  const base: Prisma.BookingWhereInput = {
     status: { in: [...SHOWN] },
     archivedAt: tab === "archive" ? { not: null } : null,
-    ...(q
-      ? {
-          OR: [
-            { customerName: { contains: q, mode: "insensitive" } },
-            { staffNote: { contains: q, mode: "insensitive" } },
-            { bikeModel: { name: { contains: q, mode: "insensitive" } } },
-            { bike: { plate: { contains: q, mode: "insensitive" } } },
-          ],
-        }
-      : {}),
   };
   const bookings = await db.booking.findMany({
-    where,
-    include: { bike: { select: { plate: true } }, bikeModel: { select: { name: true } } },
+    where: q ? await searchWhere(db, base, q, take) : base,
+    include: {
+      bike: { select: { plate: true } },
+      bikeModel: { select: { name: true } },
+      payments: { select: { amountVnd: true, purpose: true, status: true } },
+    },
     orderBy: [{ startDate: "desc" }, { createdAt: "asc" }],
-    take: tab === "archive" ? 600 : 300,
+    take,
   });
+  const today = parseIsoDate(todayInSaigon(now))!;
 
   // Bikes rented together: same Notion row, or same customer and dates.
-  const groups = new Map<string, typeof bookings>();
-  for (const b of bookings) {
-    const key =
-      b.notionUrl ??
-      `${b.customerId ?? b.id}|${b.startDate.getTime()}|${b.endDate.getTime()}|${b.archivedAt ? 1 : 0}`;
-    groups.set(key, [...(groups.get(key) ?? []), b]);
-  }
-
-  return [...groups.values()].map((list) => {
+  return groupRentals(bookings).map((list) => {
     const first = list[0];
-    const { place, notes } = splitNote(first.staffNote);
+    const split = list.map((b) => splitNote(b.staffNote));
+    const place = split.find((n) => n.place)?.place ?? null;
     const status = rowStatus(list.map((b) => b.status));
+    // Each bike has its own record: show them all, not only the first one's.
+    const merged = (of: (b: (typeof list)[number], i: number) => string | null) =>
+      mergeNotes(list.map((b, i) => ({ bike: b.bike?.plate ?? b.bikeModel.name, text: of(b, i) })));
     return {
       key: first.id,
       ids: list.map((b) => b.id),
@@ -81,13 +114,23 @@ export async function listRentals(db: PrismaClient, tab: RentalTab, search = "")
       endDate: first.endDate,
       days: first.days,
       destination: place ?? CITY_NAME[first.dropoffCity],
-      paid: first.paidNote,
-      transfer: first.transferNote,
-      deposit: first.depositNote,
-      insurance: first.insuranceNote,
-      helmet: first.helmetNote,
-      notes,
-      problems: first.problemsNote,
+      daysLate: Math.max(
+        0,
+        ...list.filter((b) => b.status === "CHECKED_OUT").map((b) => daysLate(b.endDate, today)),
+      ),
+      money: rentalMoney(list),
+      paid: merged((b) => b.paidNote),
+      transfer: merged((b) => b.transferNote),
+      deposit: merged((b) => b.depositNote),
+      /** Returned, but the deposit isn't marked as given back. */
+      depositHeld:
+        status === "Returned" &&
+        !first.archivedAt &&
+        list.some((b) => b.depositNote?.trim() && !b.depositReturnedAt),
+      insurance: merged((b) => b.insuranceNote),
+      helmet: merged((b) => b.helmetNote),
+      notes: merged((_, i) => split[i].notes),
+      problems: merged((b) => b.problemsNote),
       archivedAt: first.archivedAt,
     };
   });
@@ -114,12 +157,7 @@ export async function archiveCount(db: PrismaClient) {
     where: { archivedAt: { not: null }, status: { in: [...SHOWN] } },
     select: { notionUrl: true, customerId: true, id: true, startDate: true, endDate: true },
   });
-  return new Set(
-    rows.map(
-      (b) =>
-        b.notionUrl ?? `${b.customerId ?? b.id}|${b.startDate.getTime()}|${b.endDate.getTime()}`,
-    ),
-  ).size;
+  return new Set(rows.map(rentalKey)).size;
 }
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -129,7 +167,7 @@ export async function markRentalReturned(
   db: PrismaClient,
   ids: string[],
   now: Date = new Date(),
-): Promise<Result> {
+): Promise<{ ok: true; ids: string[] } | { ok: false; error: string }> {
   const out = await db.booking.findMany({
     where: { id: { in: ids }, status: "CHECKED_OUT" },
     select: { id: true },
@@ -139,7 +177,7 @@ export async function markRentalReturned(
     const result = await checkIn(db, b.id, now);
     if (!result.ok) return result;
   }
-  return { ok: true };
+  return { ok: true, ids: out.map((b) => b.id) };
 }
 
 /** Puts a rental in the archive. Only once every bike is back. */
@@ -190,5 +228,52 @@ export async function saveRentalRecord(db: PrismaClient, bookingId: string, inpu
       staffNote: text(input.notes, 2000),
       problemsNote: text(input.problems, 2000),
     },
+  });
+}
+
+/**
+ * The other bikes of the same rental. A request still waiting for an answer
+ * goes with the bikes of that same request only.
+ */
+export async function rentedWith(
+  db: PrismaClient,
+  b: {
+    id: string;
+    status: string;
+    groupId: string | null;
+    notionUrl: string | null;
+    customerId: string | null;
+    startDate: Date;
+    endDate: Date;
+  },
+) {
+  const include = {
+    bike: { select: { id: true, plate: true } },
+    bikeModel: { select: { name: true } },
+    payments: true,
+  } as const;
+  const orderBy = [{ createdAt: "asc" }, { id: "asc" }] as const;
+  if (b.status === "PENDING_PAYMENT") {
+    if (!b.groupId) return [];
+    return db.booking.findMany({
+      where: { id: { not: b.id }, groupId: b.groupId, status: "PENDING_PAYMENT" },
+      include,
+      orderBy: [...orderBy],
+    });
+  }
+  const same: Prisma.BookingWhereInput | null = b.notionUrl
+    ? { notionUrl: b.notionUrl }
+    : b.customerId
+      ? { customerId: b.customerId, startDate: b.startDate, endDate: b.endDate }
+      : null;
+  if (!same) return [];
+  return db.booking.findMany({
+    where: {
+      id: { not: b.id },
+      status: { in: ["CONFIRMED", "CHECKED_OUT", "COMPLETED"] },
+      ...same,
+    },
+    include,
+    orderBy: [...orderBy],
   });
 }

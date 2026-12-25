@@ -4,9 +4,10 @@
 // claim. Nothing to report means no email.
 
 import type { PrismaClient } from "@/generated/prisma/client";
-import { formatDisplayDate, parseIsoDate, todayInSaigon } from "@/lib/dates";
+import { formatDisplayDate, parseIsoDate, toIsoDate, todayInSaigon } from "@/lib/dates";
+import { lateLabel } from "@/lib/late";
 import { shopEmail } from "@/server/booking-requests";
-import { waitingRequests, todaysMovements } from "@/server/calendar";
+import { lateReturns, waitingRequests, todaysMovements } from "@/server/calendar";
 import { sendEmail, type Email } from "@/server/email";
 import { morningListEmail, type MorningItem } from "@/server/emails/morning-list";
 import { isUniqueViolation } from "@/server/db-errors";
@@ -36,7 +37,8 @@ export async function sendMorningList(
     return false;
   }
 
-  const [oil, movements, requests] = await Promise.all([
+  const [late, oil, movements, requests] = await Promise.all([
+    lateReturns(db, today),
     oilDueToday(db, now),
     todaysMovements(db, today),
     waitingRequests(db),
@@ -51,6 +53,12 @@ export async function sendMorningList(
   const data = {
     to,
     dateLabel: formatDisplayDate(todayIso),
+    late: late.map((b) =>
+      item(
+        b.id,
+        `${b.customerName} · ${bike(b)} · ${lateLabel(b.daysLate)}${b.next ? ` · next customer: ${b.next.customerName}, ${formatDisplayDate(toIsoDate(b.next.startDate))}` : ""}`,
+      ),
+    ),
     oil: oil.map((r) =>
       item(
         r.id,
@@ -63,7 +71,12 @@ export async function sendMorningList(
     oilPageUrl: staffUrl("/staff/oil"),
   };
   const empty =
-    data.oil.length + data.pickups.length + data.returns.length + data.requests.length === 0;
+    data.late.length +
+      data.oil.length +
+      data.pickups.length +
+      data.returns.length +
+      data.requests.length ===
+    0;
 
   // Claim today's email (also when there's nothing to say, so we don't check
   // again every hour).

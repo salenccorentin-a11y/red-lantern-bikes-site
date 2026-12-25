@@ -70,7 +70,7 @@ describe("rental list", () => {
     const [r] = await listRentals(db, "active");
     expect(await archiveRental(db, r.ids, NOW)).toMatchObject({ ok: false });
 
-    expect(await markRentalReturned(db, r.ids, NOW)).toEqual({ ok: true });
+    expect(await markRentalReturned(db, r.ids, NOW)).toMatchObject({ ok: true });
     const [back] = await listRentals(db, "active");
     expect(back.status).toBe("Returned");
 
@@ -80,6 +80,43 @@ describe("rental list", () => {
 
     await unarchiveRental(db, r.ids);
     expect(await listRentals(db, "active")).toHaveLength(1);
+  });
+
+  it("keeps every bike of the rental in the row when the search matches one plate", async () => {
+    await importNotionRentals(db, [
+      row(),
+      row({ url: "https://app.notion.com/row-2", name: "Lo", bike: "CB125" }),
+    ]);
+    const all = await listRentals(db, "active");
+    const markus = all.find((r) => r.name === "Markus")!;
+    const found = await listRentals(db, "active", markus.bikes[1].plate!);
+    expect(found).toHaveLength(1);
+    expect([...found[0].ids].sort()).toEqual([...markus.ids].sort());
+  });
+
+  it("shows the notes of every bike, and once when they're the same", async () => {
+    await importNotionRentals(db, [row()]);
+    const [before] = await listRentals(db, "active");
+    expect(before.deposit).toBe("900e Coco");
+
+    const [one, two] = before.bikes;
+    await db.booking.update({ where: { id: two.id }, data: { depositNote: "Passport" } });
+    const [after] = await listRentals(db, "active");
+    expect(after.deposit).toBe(`${one.plate}: 900e Coco\n${two.plate}: Passport`);
+  });
+
+  it("says how many days late, and whether the deposit went back", async () => {
+    await importNotionRentals(db, [row({ end: "2026-11-23" })]);
+    const [late] = await listRentals(db, "active", "", NOW);
+    expect(late).toMatchObject({ daysLate: 2, depositHeld: false });
+
+    const returned = await markRentalReturned(db, late.ids, NOW);
+    expect(returned).toMatchObject({ ok: true });
+    const [back] = await listRentals(db, "active", "", NOW);
+    expect(back).toMatchObject({ status: "Returned", daysLate: 0, depositHeld: true });
+
+    await db.booking.updateMany({ data: { depositReturnedAt: NOW } });
+    expect((await listRentals(db, "active", "", NOW))[0].depositHeld).toBe(false);
   });
 
   it("saves the rental record from the booking page", async () => {

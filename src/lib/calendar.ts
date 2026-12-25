@@ -42,16 +42,19 @@ export function windowDays(windowStart: Date, days: number): Date[] {
 }
 
 type Blocked = { startDate: Date; endDate: Date };
+type Row = { occupancies: Blocked[]; late?: Blocked | null };
 
 /**
  * The bikes with nothing booked or blocked on `day` (start and end days
  * included), for the calendar's day list. Occupancies are already limited to
- * live ones (not released) by the query.
+ * live ones (not released) by the query. A late bike isn't free either.
  */
-export function freeOn<B extends { occupancies: Blocked[] }>(bikes: B[], day: Date): B[] {
+export function freeOn<B extends Row>(bikes: B[], day: Date): B[] {
   const t = day.getTime();
   return bikes.filter((b) =>
-    b.occupancies.every((o) => o.endDate.getTime() < t || o.startDate.getTime() > t),
+    [...b.occupancies, ...(b.late ? [b.late] : [])].every(
+      (o) => o.endDate.getTime() < t || o.startDate.getTime() > t,
+    ),
   );
 }
 

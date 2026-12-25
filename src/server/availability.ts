@@ -1,8 +1,9 @@
 // Which physical bikes are free. Reads only; reserving happens in bookings.ts,
 // where the database's no-overlap rule settles any race.
 
-import type { City, PrismaClient, Route, SiteSettings } from "@/generated/prisma/client";
-import { parseIsoDate } from "@/lib/dates";
+import type { City, Prisma, PrismaClient, Route, SiteSettings } from "@/generated/prisma/client";
+import { parseIsoDate, todayInSaigon } from "@/lib/dates";
+import { lateHoldEnd } from "@/lib/late";
 import { lastBlockedDay, rentalBlocks } from "@/lib/occupancy";
 
 /** Works with the client or inside a transaction. */
@@ -17,17 +18,33 @@ export function overlapping(first: Date, last: Date) {
   return { releasedAt: null, startDate: { lte: last }, endDate: { gte: first } };
 }
 
-/** Active bikes with nothing booked or blocked from `first` to `last` inclusive. */
+/**
+ * Filter for rentals that should be back but aren't, and so still take their
+ * bike on some day from `first` to `last` (src/lib/late.ts). Null when a late
+ * bike doesn't matter for those days.
+ */
+export function lateRentals(first: Date, last: Date, today: Date): Prisma.BookingWhereInput | null {
+  if (first > lateHoldEnd(today)) return null;
+  return { status: "CHECKED_OUT", endDate: { lt: last < today ? last : today } };
+}
+
+/**
+ * Active bikes with nothing booked or blocked from `first` to `last` inclusive.
+ * With `today`, bikes that are late coming back are left out too; null ignores
+ * them (importing old rentals).
+ */
 export async function freeBikes(
   db: PrismaClient,
-  where: { modelId?: string; bikeId?: string; first: Date; last: Date },
+  where: { modelId?: string; bikeId?: string; first: Date; last: Date; today: Date | null },
 ) {
+  const late = where.today && lateRentals(where.first, where.last, where.today);
   return db.bike.findMany({
     where: {
       status: "ACTIVE",
       ...(where.modelId && { modelId: where.modelId }),
       ...(where.bikeId && { id: where.bikeId }),
       occupancies: { none: overlapping(where.first, where.last) },
+      ...(late && { bookings: { none: late } }),
     },
     // The shop's own bikes first; a partner bike only when none is free.
     orderBy: [{ partner: "asc" }, { plate: "asc" }],
@@ -79,6 +96,7 @@ export function transitDaysFor(route: Route | null): number | null {
 export async function availabilityByModel(
   db: PrismaClient,
   input: { startDate: string; endDate: string; pickupCity: City; dropoffCity: City },
+  now: Date = new Date(),
 ): Promise<Map<string, number>> {
   const start = parseIsoDate(input.startDate);
   const end = parseIsoDate(input.endDate);
@@ -95,7 +113,11 @@ export async function availabilityByModel(
     transitDays: transitDaysFor(trip.route),
   });
 
-  const bikes = await freeBikes(db, { first: start, last: lastBlockedDay(blocks) });
+  const bikes = await freeBikes(db, {
+    first: start,
+    last: lastBlockedDay(blocks),
+    today: parseIsoDate(todayInSaigon(now)),
+  });
   const counts = new Map<string, number>();
   for (const bike of bikes) counts.set(bike.modelId, (counts.get(bike.modelId) ?? 0) + 1);
   return counts;

@@ -123,11 +123,13 @@ export async function reserveBike(db: PrismaClient, input: ReserveInput) {
     transitDays: transitDaysFor(route),
   });
 
+  const today = parseIsoDate(todayInSaigon(now))!;
   const candidates = await freeBikes(db, {
     modelId: model.id,
     bikeId: input.bikeId,
     first: start,
     last: lastBlockedDay(blocks),
+    today,
   });
 
   const last = lastBlockedDay(blocks);
@@ -187,7 +189,7 @@ export async function reserveBike(db: PrismaClient, input: ReserveInput) {
             // Take turns with anyone else booking this bike right now, then
             // check it's still free: another customer may have just won it.
             await lockBike(tx, bike.id);
-            if (!(await bikeIsFree(tx, bike.id, start, last))) return null;
+            if (!(await bikeIsFree(tx, bike.id, start, last, today))) return null;
             // The booking, its add-ons and its blocked days: all or nothing.
             return tx.booking.create({
               data: bookingData(bike.id),

@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
-import { parseIsoDate } from "@/lib/dates";
+import { parseIsoDate, toIsoDate } from "@/lib/dates";
 import { normaliseEmail } from "@/server/auth";
 
 const HOUR_MS = 3_600_000;
@@ -82,6 +82,30 @@ export async function createEnquiry(
     },
   });
   return { ok: true, enquiryId: enquiry.id };
+}
+
+/** Enquiries nobody has answered yet, for the number in the staff menu. */
+export function openEnquiries(db: PrismaClient): Promise<number> {
+  return db.enquiry.count({ where: { handledAt: null } });
+}
+
+/**
+ * What an enquiry already tells us for the walk-in form. The message goes in
+ * the note, cut to what the form accepts.
+ */
+export async function bookingFromEnquiry(db: PrismaClient, id: string) {
+  const e = await db.enquiry.findUnique({ where: { id } });
+  if (!e) return null;
+  const about = [e.topic, e.riders && `${e.riders} ${e.riders === 1 ? "rider" : "riders"}`];
+  const lead = about.filter(Boolean).join(", ");
+  return {
+    enquiryId: e.id,
+    name: e.name,
+    email: e.email,
+    phone: e.phone ?? "",
+    startDate: e.preferredStart ? toIsoDate(e.preferredStart) : null,
+    note: `Enquiry${lead ? ` (${lead})` : ""}: ${e.message}`.slice(0, 1000),
+  };
 }
 
 export async function markEnquiryHandled(

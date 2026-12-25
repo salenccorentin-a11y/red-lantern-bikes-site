@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { formatVnd } from "@/lib/money";
 import { addOnUnitPrice, quote } from "@/lib/pricing";
 import type { Catalog } from "@/server/catalog";
@@ -11,6 +11,15 @@ type Props = {
   catalog: Catalog;
   bikes: { id: string; plate: string; modelId: string }[];
   today: string;
+  /** Details from an enquiry ("Turn into booking"). */
+  prefill: {
+    enquiryId: string;
+    name: string;
+    email: string;
+    phone: string;
+    startDate: string | null;
+    note: string;
+  } | null;
 };
 
 /** One bike of the rental. `key` stays the same when another line is removed. */
@@ -27,12 +36,21 @@ const lineBox = {
   gap: 12,
 } as const;
 
-export function WalkInForm({ catalog, bikes, today }: Props) {
+export function WalkInForm({ catalog, bikes, today, prefill }: Props) {
   const [state, action, pending] = useActionState<WalkInState, FormData>(createWalkIn, {});
   const [lines, setLines] = useState<Line[]>([{ key: 0, modelId: "", bikeId: "", quantities: {} }]);
   const [dropoff, setDropoff] = useState<"SAIGON" | "HANOI" | "DA_NANG">("SAIGON");
-  const [startDate, setStartDate] = useState(today);
+  const [startDate, setStartDate] = useState(prefill?.startDate ?? today);
   const [endDate, setEndDate] = useState("");
+
+  // Sent by hand rather than through the form's action: React empties a form
+  // after its action, so an error would lose the name and the agreed price,
+  // and put the drop-off back to Saigon.
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    startTransition(() => action(form));
+  };
 
   const route = dropoff === "SAIGON" ? null : catalog.routes.find((r) => r.toCity === dropoff);
 
@@ -83,7 +101,16 @@ export function WalkInForm({ catalog, bikes, today }: Props) {
   const several = lines.length > 1;
 
   return (
-    <form action={action} className={`${styles.form} ${styles.panel}`}>
+    <form onSubmit={submit} className={`${styles.form} ${styles.panel}`}>
+      {prefill && (
+        <>
+          <input type="hidden" name="enquiryId" value={prefill.enquiryId} />
+          <p className={styles.muted} style={{ margin: 0 }}>
+            Filled in from {prefill.name}&apos;s enquiry, which is marked as handled once the
+            booking is created.
+          </p>
+        </>
+      )}
       <div className={styles.row}>
         <label className={styles.field}>
           <span>Pick-up</span>
@@ -232,20 +259,36 @@ export function WalkInForm({ catalog, bikes, today }: Props) {
       <div className={styles.row}>
         <label className={styles.field}>
           <span>Customer name</span>
-          <input name="name" autoComplete="off" required />
+          <input name="name" defaultValue={prefill?.name} autoComplete="off" required />
         </label>
         <label className={styles.field}>
           <span>Phone or WhatsApp</span>
-          <input name="phone" type="tel" autoComplete="off" />
+          <input name="phone" defaultValue={prefill?.phone} type="tel" autoComplete="off" />
         </label>
         <label className={styles.field}>
           <span>Email (optional)</span>
-          <input name="email" type="email" autoComplete="off" />
+          <input name="email" defaultValue={prefill?.email} type="email" autoComplete="off" />
         </label>
       </div>
       <label className={styles.field}>
         <span>Note (optional)</span>
-        <textarea name="note" rows={2} maxLength={1000} />
+        <textarea
+          name="note"
+          defaultValue={prefill?.note}
+          rows={prefill ? 5 : 2}
+          maxLength={1000}
+        />
+      </label>
+      <label className={styles.field}>
+        <span>
+          Agreed price in VND, for the whole rental with extras and one-way fee (optional)
+        </span>
+        <input
+          name="price"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder={allPriced ? `Usual price: ${formatVnd(total)}` : "Empty = usual price"}
+        />
       </label>
 
       <div aria-live="polite">

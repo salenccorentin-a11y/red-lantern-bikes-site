@@ -1,10 +1,14 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { bookingErrorMessage } from "@/lib/booking-messages";
+import { VND_HINT, parseVnd } from "@/lib/rental-money";
 import { reserveBikes } from "@/server/bookings";
+import { markEnquiryHandled } from "@/server/enquiries";
+import { setAgreedPrice } from "@/server/payments";
 import { requireStaff } from "@/server/staff-session";
 
 /** Most bikes one walk-in can take at once. */
@@ -71,6 +75,9 @@ export async function createWalkIn(_previous: WalkInState, form: FormData): Prom
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const input = parsed.data;
+  const typedPrice = String(form.get("price") ?? "").trim();
+  const price = typedPrice ? parseVnd(typedPrice) : null;
+  if (typedPrice && price === null) return { error: `Agreed price: ${VND_HINT}` };
 
   const chosen = input.bikes.flatMap((b) => (b.bikeId ? [b.bikeId] : []));
   if (new Set(chosen).size < chosen.length) {
@@ -123,5 +130,16 @@ export async function createWalkIn(_previous: WalkInState, form: FormData): Prom
     result.bookingIds.length > 1
       ? `Walk-in booking created: ${result.bookingIds.length} bikes.`
       : "Walk-in booking created.";
-  redirect(`/staff/bookings/${result.bookingIds[0]}?done=${encodeURIComponent(done)}`);
+  const message = new URLSearchParams({ done });
+  if (price !== null) {
+    const priced = await setAgreedPrice(db, result.bookingIds, price);
+    if (!priced.ok) message.set("error", `The agreed price wasn't saved. ${priced.error}`);
+  }
+  const enquiryId = form.get("enquiryId");
+  if (typeof enquiryId === "string" && enquiryId) {
+    // The booking exists already: a deleted enquiry mustn't hide it.
+    await markEnquiryHandled(db, enquiryId, staff.id, true).catch(() => {});
+    revalidatePath("/staff", "layout");
+  }
+  redirect(`/staff/bookings/${result.bookingIds[0]}?${message}`);
 }

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { formatShortDate, parseIsoDate, toIsoDate, todayInSaigon } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { lateLabel } from "@/lib/late";
 import { linkBookingsToCustomers } from "@/server/customers";
 import { oilList, type OilRow } from "@/server/oil";
 import { requireStaff } from "@/server/staff-session";
@@ -28,7 +29,7 @@ export default function OilPage(props: PageProps<"/staff/oil">) {
             Reminder 5 days after the last oil change (or pick-up), then every 2 days. When the
             customer tells you their km, save it: the next reminder moves to 2 days later. When the
             oil change is done, save it: the next reminder is 5 days after it. Bikes coming back
-            today or tomorrow need no reminder.
+            today or tomorrow need no reminder; a late bike still gets them.
           </p>
         </details>
       </div>
@@ -130,10 +131,10 @@ async function OilRentals({
 
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 
-/** "today", "tomorrow", "in 3 days"; past days are "overdue" (or "late"). */
-function whenFrom(date: Date, today: Date, past = "overdue") {
+/** "today", "tomorrow", "in 3 days"; past days are "overdue". */
+function whenFrom(date: Date, today: Date) {
   const n = Math.round((date.getTime() - today.getTime()) / DAY_MS);
-  if (n < 0) return `${days(-n)} ${past}`;
+  if (n < 0) return `${days(-n)} overdue`;
   if (n === 0) return "today";
   if (n === 1) return "tomorrow";
   return `in ${days(n)}`;
@@ -182,7 +183,10 @@ function DueCard({ r, today }: { r: OilRow; today: Date }) {
         </div>
         <div>
           <dt>Back on</dt>
-          <dd>{formatShortDate(toIsoDate(r.endDate), year)}</dd>
+          <dd>
+            {formatShortDate(toIsoDate(r.endDate), year)}
+            {r.daysLate > 0 && ` (${lateLabel(r.daysLate)})`}
+          </dd>
         </div>
       </dl>
 
@@ -233,7 +237,7 @@ function OilLine({ r, today }: { r: OilRow; today: Date }) {
             {r.endingSoon ? (
               <>
                 <small>Back</small>
-                {whenFrom(r.endDate, today, "late")}
+                {whenFrom(r.endDate, today)}
               </>
             ) : (
               <>
@@ -256,6 +260,7 @@ function OilLine({ r, today }: { r: OilRow; today: Date }) {
             )}
             <span className={styles.muted}>
               Back on {formatShortDate(toIsoDate(r.endDate), year)}
+              {r.daysLate > 0 && ` (${lateLabel(r.daysLate)})`}
             </span>
           </div>
           <RecordOilForm

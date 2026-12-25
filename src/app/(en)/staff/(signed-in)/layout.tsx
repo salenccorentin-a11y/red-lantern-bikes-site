@@ -4,6 +4,8 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
+import { db } from "@/lib/db";
+import { openEnquiries } from "@/server/enquiries";
 import { requireStaff } from "@/server/staff-session";
 import { signOut } from "./actions";
 import { NavLinks } from "./nav-links";
@@ -28,6 +30,7 @@ export default function SignedInLayout({ children }: { children: React.ReactNode
 async function StaffNav() {
   const staff = await requireStaff();
   const owner = staff.role === "OWNER";
+  const waiting = await openEnquiries(db);
   return (
     <nav className={styles.nav} aria-label="Staff">
       <div className={styles.navLinks}>
@@ -37,7 +40,7 @@ async function StaffNav() {
             { href: "/staff/walk-in", label: "Walk-in" },
             { href: "/staff/customers", label: "Customers" },
             { href: "/staff/oil", label: "Oil" },
-            { href: "/staff/enquiries", label: "Enquiries" },
+            { href: "/staff/enquiries", label: "Enquiries", count: waiting },
             { href: "/staff/bikes", label: "Bikes" },
             ...(owner
               ? [
