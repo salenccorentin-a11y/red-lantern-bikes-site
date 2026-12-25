@@ -14,6 +14,9 @@ export const BUSINESS = {
   postalCode: null as string | null,
   /** For the "Open in Google Maps" link. */
   mapsQuery: "235B/A11/9 Nguyen Van Cu, District 1, Ho Chi Minh City",
+  /** The shop's own Google Maps listing. Without it, a search for the address
+   *  shows the neighbours (25 December 2026). */
+  mapsPlaceId: "ChIJw_XOcwAvdTERn4o_2qKgBg0",
   /** Opening hours, shown on the site. */
   hours: "Open every day, 8am to 8pm",
   /** The same hours for search engines (24-hour clock, every day). */
@@ -62,7 +65,8 @@ export function whatsappLink(message?: string): string | null {
 }
 
 export function mapsLink(): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BUSINESS.mapsQuery)}`;
+  const query = encodeURIComponent(`${BUSINESS.name}, ${BUSINESS.mapsQuery}`);
+  return `https://www.google.com/maps/search/?api=1&query=${query}&query_place_id=${BUSINESS.mapsPlaceId}`;
 }
 
 export const ADDRESS_LINE = `${BUSINESS.street}, ${BUSINESS.district}, ${BUSINESS.city}`;
