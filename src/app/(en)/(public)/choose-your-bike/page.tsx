@@ -64,7 +64,7 @@ export default function ChooseYourBikePage() {
       <div className={styles.page}>
         <h1 className={styles.title}>Which bike is right for you?</h1>
         <p className={styles.intro}>
-          Four questions and a short ride, then the bikes that fit your trip.
+          {Object.keys(GAME_BIKES).length} bikes are waiting. Which ones will stay?
         </p>
         <BikeGame bikes={bikes} />
         <p className={styles.after}>

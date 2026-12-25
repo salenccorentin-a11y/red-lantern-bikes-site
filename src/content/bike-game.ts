@@ -1,5 +1,6 @@
-// "Choose your bike" (/choose-your-bike): four questions, a short 8-bit ride,
-// then the bikes that fit, side by side. The matching below was checked by the owner
+// "Choose your bike" (/choose-your-bike): four questions, with the bikes that
+// don't fit riding away after each one, a short 8-bit ride, then the bikes that
+// are left, side by side. The matching below was checked by the owner
 // on 2026-12-23. Change a bike here and the tests next to this file check that
 // nobody is offered a bike that doesn't fit.
 
@@ -30,6 +31,11 @@ export type PeopleId = "solo" | "two";
 export type BagsId = "light" | "big";
 
 export type Answers = { route: RouteId; rider: RiderId; people: PeopleId; bags: BagsId };
+
+const ROUTES: readonly RouteId[] = ["saigon", "da-lat", "da-nang", "hanoi", "enduro"];
+const RIDERS: readonly RiderId[] = ["never", "scooter", "gears", "regular"];
+const PEOPLE: readonly PeopleId[] = ["solo", "two"];
+const BAGS: readonly BagsId[] = ["light", "big"];
 
 /** Where the rental ends: only the one-way trips have their own drop-off. */
 export const DROPOFF: Record<RouteId, City | null> = {
@@ -186,14 +192,35 @@ export function matchBikes({ route, rider, people, bags }: Answers): Picks | nul
   return MATCHES[rider][people][bags][route];
 }
 
+const ALL_BIKES = Object.keys(GAME_BIKES) as BikeSlug[];
+
+/**
+ * The bikes that can still come out as a match after the answers so far, in the
+ * order they are parked. All of them before the first answer; none when every
+ * way on ends with "talk to us".
+ */
+export function bikesLeft(answers: Partial<Answers>): BikeSlug[] {
+  if (Object.values(answers).every((a) => !a)) return ALL_BIKES;
+  const fits = new Set<BikeSlug>();
+  for (const rider of answers.rider ? [answers.rider] : RIDERS)
+    for (const people of answers.people ? [answers.people] : PEOPLE)
+      for (const bags of answers.bags ? [answers.bags] : BAGS)
+        for (const route of answers.route ? [answers.route] : ROUTES)
+          for (const slug of MATCHES[rider][people][bags][route] ?? []) fits.add(slug);
+  return ALL_BIKES.filter((slug) => fits.has(slug));
+}
+
 /** The booking page with the bike and the drop-off already chosen. */
 export function bookingHref(slug: BikeSlug, route: RouteId): string {
   const dropoff = DROPOFF[route];
   return `/book?model=${slug}${dropoff ? `&dropoff=${dropoff}` : ""}`;
 }
 
+/** The game can end here before the passenger and the bags are asked about. */
+export type TalkFirstAnswers = Pick<Answers, "route" | "rider"> & Partial<Answers>;
+
 /** First WhatsApp message for riders the game sends to the shop. */
-export function talkFirstMessage({ route, rider, people }: Answers): string {
+export function talkFirstMessage({ route, rider, people }: TalkFirstAnswers): string {
   const trip = {
     saigon: "ride around Saigon",
     "da-lat": "ride to Da Lat and back",

@@ -1,19 +1,12 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef } from "react";
-import type { Answers, Picks } from "@/content/bike-game";
+import { bikesLeft, type Answers, type Picks } from "@/content/bike-game";
 import styles from "./BikeGame.module.css";
+import { Garage } from "./garage";
 import { Pixels } from "./pixels";
-import { bumpiness, drawLand, drawShop, drawSplash, ROAD, STOPS } from "./scenery";
-import {
-  BIKE_SPRITE,
-  drawBike,
-  drawCoveredBike,
-  drawLuggage,
-  drawParkedBike,
-  drawPerson,
-  PERSON_SPRITE,
-} from "./sprites";
+import { bumpiness, drawLand, drawSplash, ROAD, STOPS } from "./scenery";
+import { BIKE_SPRITE, drawBike, drawParkedBike } from "./sprites";
 
 /** The picture is always this many pixels high; its width follows the screen. */
 const HEIGHT = 116;
@@ -22,21 +15,27 @@ const FPS = 30;
 const SECONDS_PER_LEG = 1.7;
 /** Time at the last place before the result shows. */
 const SECONDS_AT_END = 1;
+/** Time to see the last bikes leave, and which ones stay, before the ride. */
+const SECONDS_TO_SEE_PICKS = 2.2;
 const DISSOLVE_SECONDS = 0.45;
 /** Pixels of road a second. */
 const SPEED = 95;
 
 type Props = {
-  phase: "ask" | "ride" | "result";
+  phase: "ask" | "picked" | "ride" | "result";
   answers: Partial<Answers>;
   /** The bikes that fit: the first is ridden, all are parked at the end. */
   picks: Picks | null;
+  onSetOff: () => void;
   onStop: (stop: number) => void;
   onArrive: () => void;
 };
 
-export function GameScreen({ phase, answers, picks, onStop, onArrive }: Props) {
+export function GameScreen({ phase, answers, picks, onSetOff, onStop, onArrive }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  // Kept from one answer to the next: the bikes move on from where they are.
+  const garage = useRef<Garage | null>(null);
+  const setOff = useEffectEvent(onSetOff);
   const reachStop = useEffectEvent(onStop);
   const arrive = useEffectEvent(onArrive);
 
@@ -56,7 +55,7 @@ export function GameScreen({ phase, answers, picks, onStop, onArrive }: Props) {
           )
         : onRoad && phase === "result"
           ? parkedPainter(route, picks)
-          : shopPainter(answers);
+          : garagePainter((garage.current ??= new Garage()), answers, !still);
     const stops = route ? STOPS[route].length : 0;
     const rideSeconds = stops * SECONDS_PER_LEG - SECONDS_PER_LEG + SECONDS_AT_END;
 
@@ -84,7 +83,7 @@ export function GameScreen({ phase, answers, picks, onStop, onArrive }: Props) {
       show(0);
     });
 
-    const moving = phase === "ride" || (phase === "ask" && !still);
+    const moving = phase === "ride" || (!still && !(phase === "result" && picks));
     if (!moving) {
       resize.observe(el);
       return () => resize.disconnect();
@@ -104,6 +103,10 @@ export function GameScreen({ phase, answers, picks, onStop, onArrive }: Props) {
       drawn = clock;
       fit();
       show(clock);
+      if (phase === "picked" && clock >= SECONDS_TO_SEE_PICKS) {
+        cancelAnimationFrame(frame);
+        setOff();
+      }
       if (phase !== "ride") return;
       const reached = Math.min(stops - 1, Math.floor(clock / SECONDS_PER_LEG));
       if (reached !== stop) {
@@ -125,21 +128,14 @@ export function GameScreen({ phase, answers, picks, onStop, onArrive }: Props) {
 
 type Painter = (p: Pixels, spare: Pixels, seconds: number) => void;
 
-/** Outside the shop: the rider, then a passenger and bags as people answer. */
-function shopPainter({ rider, people, bags }: Partial<Answers>): Painter {
-  const you = drawPerson("rider", rider ?? null, bags === "light" && people !== "two");
-  const friend = people === "two" ? drawPerson("friend", null, bags === "light") : null;
-  const cover = drawCoveredBike();
-  const luggage = bags === "big" ? drawLuggage() : null;
+/** Outside the shop: the bikes that still fit, and the people as they answer. */
+function garagePainter(garage: Garage, answers: Partial<Answers>, animate: boolean): Painter {
+  const crowd = answers.people === "two" ? 2 : answers.rider ? 1 : 0;
+  garage.keep(bikesLeft(answers), crowd, animate);
+  let last = 0;
   return (p, _spare, seconds) => {
-    drawShop(p, seconds);
-    const middle = Math.round(p.width / 2);
-    const ground = HEIGHT - 9;
-    const breathe = Math.floor(seconds * 1.6) % 2;
-    p.stamp(cover, middle - 12, ground - 34);
-    p.stamp(you, middle - 36, ground - PERSON_SPRITE.ground + (breathe ? 0 : 1) - 1);
-    if (friend) p.stamp(friend, middle - 55, ground - PERSON_SPRITE.ground - (breathe ? 1 : 0));
-    if (luggage) p.stamp(luggage, middle + 42, ground - 20);
+    garage.paint(p, answers, seconds, seconds - last);
+    last = seconds;
   };
 }
 

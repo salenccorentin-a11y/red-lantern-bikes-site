@@ -2,23 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useReducer, useRef } from "react";
+import { Fragment, useEffect, useMemo, useReducer, useRef } from "react";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import ui from "@/components/ui.module.css";
 import {
+  bikesLeft,
   bookingHref,
+  GAME_BIKES,
   matchBikes,
   talkFirstMessage,
   type Answers,
   type BikeSlug,
   type Picks,
+  type TalkFirstAnswers,
 } from "@/content/bike-game";
 import styles from "./BikeGame.module.css";
 import { GameScreen } from "./GameScreen";
 import { STOPS } from "./scenery";
 
-// The "Choose your bike" game: four questions, a short ride through the places
-// on the way, then three bikes that fit, to choose from. The scene is painted in code
+// The "Choose your bike" game: the whole fleet is parked outside the shop, and
+// after each of four questions the bikes that don't fit ride away. Then a short
+// ride through the places on the way, and the bikes that are left to choose from. The scene is painted in code
 // (scenery.ts, sprites.ts); everything people read or press is ordinary HTML,
 // so it works with a keyboard and a screen reader.
 //
@@ -81,7 +85,7 @@ const QUESTIONS: Question[] = [
 ];
 
 type State = {
-  phase: "ask" | "ride" | "result";
+  phase: "ask" | "picked" | "ride" | "result";
   answers: Partial<Answers>;
   /** The place the ride has reached. */
   stop: number;
@@ -90,11 +94,19 @@ type State = {
 type Action =
   | { type: "answer"; answer: Partial<Answers>; ride: boolean }
   | { type: "back" }
+  | { type: "set-off" }
   | { type: "stop"; stop: number }
   | { type: "arrive" }
   | { type: "restart" };
 
 const START: State = { phase: "ask", answers: {}, stop: 0 };
+
+/** Name the bikes that are left once they are few enough to read. */
+const NAMED = 6;
+
+function canTalk(answers: Partial<Answers>): answers is TalkFirstAnswers {
+  return Boolean(answers.route && answers.rider);
+}
 
 function step(answers: Partial<Answers>): number {
   return QUESTIONS.filter((q) => answers[q.key]).length;
@@ -108,16 +120,18 @@ function reduce(state: State, action: Action): State {
   switch (action.type) {
     case "answer": {
       const answers = { ...state.answers, ...action.answer };
+      // Every bike has left: straight to "talk to us", with no more questions.
+      if (!bikesLeft(answers).length) return { phase: "result", answers, stop: 0 };
       if (!complete(answers)) return { ...state, answers };
-      // Nobody to ride with yet: straight to "talk to us".
-      const ride = action.ride && matchBikes(answers) !== null;
-      return { phase: ride ? "ride" : "result", answers, stop: 0 };
+      return { phase: action.ride ? "picked" : "result", answers, stop: 0 };
     }
     case "back": {
       const answers = { ...state.answers };
       delete answers[QUESTIONS[Math.max(0, step(answers) - 1)].key];
       return { phase: "ask", answers, stop: 0 };
     }
+    case "set-off":
+      return { ...state, phase: "ride" };
     case "stop":
       return { ...state, stop: action.stop };
     case "arrive":
@@ -132,6 +146,7 @@ export function BikeGame({ bikes }: { bikes: Record<BikeSlug, GameBike> }) {
   const { phase, answers } = state;
   const at = step(answers);
   const picks = useMemo(() => (complete(answers) ? matchBikes(answers) : null), [answers]);
+  const left = useMemo(() => bikesLeft(answers), [answers]);
 
   // After each answer, move the reader to the new question or result.
   const game = useRef<HTMLDivElement>(null);
@@ -153,19 +168,31 @@ export function BikeGame({ bikes }: { bikes: Record<BikeSlug, GameBike> }) {
       ref={game}
       className={phase === "result" && picks ? `${styles.game} ${styles.wide}` : styles.game}
     >
-      <GameScreen
-        phase={phase}
-        answers={answers}
-        picks={picks}
-        onStop={(stop) => dispatch({ type: "stop", stop })}
-        onArrive={() => go({ type: "arrive" })}
-      />
+      <div className={styles.picture}>
+        <GameScreen
+          phase={phase}
+          answers={answers}
+          picks={picks}
+          onSetOff={() => go({ type: "set-off" })}
+          onStop={(stop) => dispatch({ type: "stop", stop })}
+          onArrive={() => go({ type: "arrive" })}
+        />
+        {(phase === "ask" || phase === "picked") && (
+          <p className={styles.left} role="status">
+            <span key={left.length} className={styles.count}>
+              {left.length}
+            </span>{" "}
+            {at === 0 ? "bikes" : "bikes left"}
+          </p>
+        )}
+      </div>
       <div className={styles.panel}>
         {phase === "ask" && (
           <Ask
             key={at}
             question={QUESTIONS[at]}
             at={at}
+            left={left}
             heading={heading}
             onAnswer={(answer) =>
               go({
@@ -177,6 +204,24 @@ export function BikeGame({ bikes }: { bikes: Record<BikeSlug, GameBike> }) {
             onBack={() => go({ type: "back" })}
           />
         )}
+        {phase === "picked" && picks && (
+          <>
+            <div className={styles.progress}>
+              <span>Ready to go</span>
+              <button type="button" className={styles.quiet} onClick={() => go({ type: "arrive" })}>
+                Skip the ride
+              </button>
+            </div>
+            <h2 ref={heading} tabIndex={-1} className={styles.question}>
+              {picks.length === 3 ? "These three stay!" : "These two stay!"}
+            </h2>
+            <ul className={styles.names}>
+              {picks.map((slug) => (
+                <li key={slug}>{GAME_BIKES[slug]}</li>
+              ))}
+            </ul>
+          </>
+        )}
         {phase === "ride" && complete(answers) && (
           <Ride
             answers={answers}
@@ -185,12 +230,12 @@ export function BikeGame({ bikes }: { bikes: Record<BikeSlug, GameBike> }) {
             onSkip={() => go({ type: "arrive" })}
           />
         )}
-        {phase === "result" && complete(answers) && (
+        {phase === "result" && (
           <>
-            {picks ? (
+            {picks && complete(answers) ? (
               <Result picks={picks} answers={answers} bikes={bikes} heading={heading} />
             ) : (
-              <TalkFirst answers={answers} heading={heading} />
+              canTalk(answers) && <TalkFirst answers={answers} heading={heading} />
             )}
             <div className={styles.again}>
               <button type="button" className={styles.quiet} onClick={() => go({ type: "back" })}>
@@ -216,12 +261,14 @@ type HeadingRef = React.RefObject<HTMLHeadingElement | null>;
 function Ask({
   question,
   at,
+  left,
   heading,
   onAnswer,
   onBack,
 }: {
   question: Question;
   at: number;
+  left: BikeSlug[];
   heading: HeadingRef;
   onAnswer: (answer: Partial<Answers>) => void;
   onBack: () => void;
@@ -256,6 +303,17 @@ function Ask({
           </li>
         ))}
       </ul>
+      {left.length <= NAMED && (
+        <p className={styles.still}>
+          Still here:{" "}
+          {left.map((slug, i) => (
+            <Fragment key={slug}>
+              {i > 0 && ", "}
+              <span className={styles.name}>{GAME_BIKES[slug]}</span>
+            </Fragment>
+          ))}
+        </p>
+      )}
     </>
   );
 }
@@ -354,14 +412,14 @@ function Result({
   );
 }
 
-function talkReason({ route, rider }: Answers): string {
+function talkReason({ route, rider }: TalkFirstAnswers): string {
   if (rider === "scooter") return "Our enduro bikes all have gears and a clutch.";
   if (route === "enduro") return "Enduro is a hard way to start riding.";
   if (route === "saigon") return "Taking a passenger is a lot for your first time on a motorbike.";
   return "That's a big trip for your first time on a motorbike.";
 }
 
-function TalkFirst({ answers, heading }: { answers: Answers; heading: HeadingRef }) {
+function TalkFirst({ answers, heading }: { answers: TalkFirstAnswers; heading: HeadingRef }) {
   return (
     <div className={styles.card}>
       <h2 ref={heading} tabIndex={-1} className={styles.talkTitle}>

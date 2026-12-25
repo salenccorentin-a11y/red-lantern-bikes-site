@@ -67,8 +67,8 @@ export function drawBike(
 }
 
 /** The bike on its own, parked. */
-export function drawParkedBike(slug: BikeSlug): Pixels {
-  return paintBike(slug, null, 0);
+export function drawParkedBike(slug: BikeSlug, turn = 0): Pixels {
+  return paintBike(slug, null, turn);
 }
 
 function paintBike(
@@ -270,7 +270,7 @@ function head(p: Pixels, x: number, y: number, [colour, shade]: [Colour, Colour]
 
 export const PERSON_SPRITE = { width: 20, height: 40, ground: 38 };
 
-/** Someone waiting at the shop. The helmet goes on once we know how they ride. */
+/** Someone waiting at the shop. */
 export function drawPerson(
   who: "rider" | "friend",
   rider: RiderId | null,
@@ -300,32 +300,6 @@ export function drawPerson(
     p.rect(11, g - 30, 4, 5, SKIN);
     p.rect(13, g - 28, 1, 1, INK);
   }
-  p.outline(INK);
-  return p;
-}
-
-/** The bike nobody has seen yet, under its cover. */
-export function drawCoveredBike(): Pixels {
-  const p = new Pixels(56, 36);
-  p.disc(13, 28, 6, TYRE);
-  p.disc(42, 28, 6, TYRE);
-  p.disc(13, 28, 3, RIM);
-  p.disc(42, 28, 3, RIM);
-  p.shape(
-    [3, 28, 5, 15, 14, 11, 28, 12, 36, 4, 42, 4, 47, 14, 52, 28, 40, 24, 28, 29, 16, 24],
-    0x2f52c2,
-  );
-  p.shape([3, 28, 5, 15, 9, 13, 8, 27], 0x1f3a94);
-  p.shape([36, 4, 40, 4, 34, 25, 28, 28], 0x4b6fe0);
-  // "?"
-  for (const [x, y, w, h] of [
-    [21, 13, 6, 2],
-    [26, 14, 2, 4],
-    [23, 17, 4, 2],
-    [23, 18, 2, 3],
-    [23, 23, 2, 2],
-  ])
-    p.rect(x, y, w, h, 0xffcc00);
   p.outline(INK);
   return p;
 }

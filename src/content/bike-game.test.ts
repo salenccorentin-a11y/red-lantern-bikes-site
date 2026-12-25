@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  bikesLeft,
   bookingHref,
   GAME_BIKES,
   matchBikes,
@@ -85,6 +86,44 @@ describe("choose your bike: matching", () => {
 
   it("offers every model at least once", () => {
     expect(new Set(MATCHED.map((m) => m.slug))).toEqual(new Set(Object.keys(GAME_BIKES)));
+  });
+});
+
+describe("choose your bike: bikes still in", () => {
+  it("starts with every bike", () => {
+    expect(bikesLeft({})).toHaveLength(Object.keys(GAME_BIKES).length);
+  });
+
+  it("ends with exactly the bikes in the result", () => {
+    for (const a of ALL)
+      expect([...bikesLeft(a)].sort(), label(a)).toEqual([...(matchBikes(a) ?? [])].sort());
+  });
+
+  it("never brings a bike back after another answer", () => {
+    for (const { route, rider, people, bags } of ALL) {
+      const steps = [
+        {},
+        { route },
+        { route, rider },
+        { route, rider, people },
+        { route, rider, people, bags },
+      ].map(bikesLeft);
+      steps.slice(1).forEach((left, i) => {
+        for (const slug of left) expect(steps[i]).toContain(slug);
+      });
+    }
+  });
+
+  it("goes from 13 to 8, 5 and 3 bikes for two people to Hanoi", () => {
+    expect(bikesLeft({ route: "hanoi" })).toHaveLength(8);
+    expect(bikesLeft({ route: "hanoi", rider: "gears" })).toHaveLength(5);
+    expect(bikesLeft({ route: "hanoi", rider: "gears", people: "two" })).toHaveLength(3);
+  });
+
+  it("has none left as soon as the rider should talk to the shop", () => {
+    expect(bikesLeft({ route: "hanoi", rider: "never" })).toEqual([]);
+    expect(bikesLeft({ route: "enduro", rider: "scooter" })).toEqual([]);
+    expect(bikesLeft({ route: "saigon", rider: "never", people: "two" })).toEqual([]);
   });
 });
 
