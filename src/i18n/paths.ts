@@ -22,6 +22,15 @@ export const GUIDE_TRANSLATIONS: Record<string, { fr: string }> = {
   "/blog/news-2/ho-chi-minh-city-to-hanoi-by-motorbike-the-complete-route-guide-2026-3": {
     fr: "/fr/blog/saigon-hanoi-a-moto",
   },
+  "/blog/news-2/best-time-to-ride-vietnam-by-motorbike": {
+    fr: "/fr/blog/quand-partir-vietnam-moto",
+  },
+  "/blog/news-2/riding-a-motorbike-in-vietnam-tips": {
+    fr: "/fr/blog/conduire-moto-vietnam-conseils",
+  },
+  "/blog/news-2/best-motorbikes-to-rent-in-vietnam-2026-4": {
+    fr: "/fr/blog/quelle-moto-louer-vietnam",
+  },
 };
 
 /** Whether a page (by its English address) exists in a language. */

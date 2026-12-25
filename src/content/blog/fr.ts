@@ -1,4 +1,4 @@
-// French versions of route guides, shown under /fr/blog. Each one names the
+// French versions of the guides, shown under /fr/blog. Each one names the
 // English guide it goes with (src/i18n/paths.ts holds the same pairs for links
 // and hreflang; fr.test.ts checks they agree).
 //
@@ -25,6 +25,9 @@ export type FrenchGuide = {
 
 const ITINERARY = "/blog/news-2/vietnam-motorbike-itinerary";
 const HANOI = "/blog/news-2/ho-chi-minh-city-to-hanoi-by-motorbike-the-complete-route-guide-2026-3";
+const SEASONS = "/blog/news-2/best-time-to-ride-vietnam-by-motorbike";
+const TIPS = "/blog/news-2/riding-a-motorbike-in-vietnam-tips";
+const BIKES = "/blog/news-2/best-motorbikes-to-rent-in-vietnam-2026-4";
 
 const guide = (g: Omit<FrenchGuide, "path" | "slug">): FrenchGuide => {
   const path = GUIDE_TRANSLATIONS[g.english].fr;
@@ -50,6 +53,212 @@ function frenchSpaces(text: string): string {
 
 /** Newest first. */
 export const FRENCH_GUIDES: FrenchGuide[] = [
+  guide({
+    english: SEASONS,
+    title: "Quand partir au Vietnam à moto : la météo région par région",
+    date: "2026-12-25",
+    metaTitle: "Quand partir au Vietnam à moto ? | Red Lantern Bikes",
+    metaDescription:
+      "La meilleure période pour rouler au Vietnam à moto : le Sud, la côte du Centre et le Nord mois par mois, les vacances scolaires, et quand quitter Saïgon pour Hanoï.",
+    cover: "/photos/versys-dirt-road.webp",
+    trip: { href: "/fr/one-way", label: "Voir les allers simples" },
+    html: `<p class="lead">En janvier, on transpire à Saïgon pendant que les motards de Ha Giang enfilent tout ce qu'ils ont dans leur sac. Le Vietnam est très étiré, et chacune de ses trois régions a ses propres saisons. Aucun mois n'est idéal pour tout le pays, mais il y en a de bons pour chaque région.</p>
+<div class="answer">
+<p><strong>En bref</strong></p>
+<ul>
+<li>Le Sud : de décembre à avril</li>
+<li>La côte du Centre : de février à août</li>
+<li>Le Nord : mars, avril, octobre et novembre</li>
+<li>De Saïgon à Hanoï en un seul voyage : quittez Saïgon entre fin décembre et février</li>
+</ul>
+</div>
+<ul class="chips">
+<li><a href="#calendrier">Mois par mois</a></li>
+<li><a href="#sud">Le Sud</a></li>
+<li><a href="#centre">Le Centre</a></li>
+<li><a href="#nord">Le Nord</a></li>
+<li><a href="#vacances">Vacances scolaires</a></li>
+<li><a href="#hanoi">Saïgon – Hanoï</a></li>
+</ul>
+<h2 id="calendrier">Le calendrier des saisons</h2>
+<div class="seasons">
+<table>
+<thead><tr><th></th><th>J</th><th>F</th><th>M</th><th>A</th><th>M</th><th>J</th><th>J</th><th>A</th><th>S</th><th>O</th><th>N</th><th>D</th></tr></thead>
+<tbody>
+<tr><th>Sud</th><td class="b">Idéal</td><td class="b">Idéal</td><td class="b">Idéal</td><td class="b">Idéal</td><td class="o">Variable</td><td class="r">Pluie</td><td class="r">Pluie</td><td class="r">Pluie</td><td class="r">Pluie</td><td class="r">Pluie</td><td class="o">Variable</td><td class="b">Idéal</td></tr>
+<tr><th>Centre</th><td class="o">Variable</td><td class="b">Idéal</td><td class="b">Idéal</td><td class="b">Idéal</td><td class="b">Idéal</td><td class="o">Très chaud</td><td class="o">Très chaud</td><td class="o">Très chaud</td><td class="o">Variable</td><td class="r">Pluie</td><td class="r">Pluie</td><td class="r">Pluie</td></tr>
+<tr><th>Nord</th><td class="c">Froid</td><td class="c">Froid</td><td class="b">Idéal</td><td class="b">Idéal</td><td class="o">Variable</td><td class="r">Pluie</td><td class="r">Pluie</td><td class="r">Pluie</td><td class="o">Variable</td><td class="b">Idéal</td><td class="b">Idéal</td><td class="c">Froid</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="legend"><li class="b">Idéal</li><li class="o">Variable ou très chaud</li><li class="r">Pluie</li><li class="c">Froid</li></ul>
+<p class="small">À titre indicatif : la météo change d'une année à l'autre.</p>
+<h2 id="sud">Le Sud : Saïgon, le delta du Mékong, Da Lat</h2>
+<p>De décembre à avril, c'est la saison sèche. Il fait beau tous les jours, et c'est en mars et avril qu'il fait le plus chaud. La saison des pluies va de mai à novembre : presque chaque après-midi, une grosse averse tombe, puis le ciel se dégage.</p>
+<p>Da Lat est en altitude. Il y fait frais toute l'année et froid la nuit, alors prenez une couche chaude même en saison sèche. Pour une courte sortie depuis Saïgon, regardez notre <a href="/blog/news-2/mekong-delta-by-motorbike">boucle du delta du Mékong</a> (en anglais).</p>
+<h2 id="centre">La côte du Centre : Nha Trang, Hội An, Huế</h2>
+<p>Ici, la pluie arrive plus tard que dans le reste du pays, de septembre à décembre environ. Octobre et novembre sont les mois les plus arrosés. C'est aussi la période des tempêtes et des inondations sur la côte : regardez la météo avant de vous engager dans un col.</p>
+<p>De février à août, le temps est plutôt sec, et très chaud en été. En hiver, le col de Hai Van, entre Da Nang et Huế, est souvent dans les nuages.</p>
+<figure>
+<img src="/photos/mountain-sunset.webp" alt="Un motard sur une moto chargée de bagages, au-dessus d'une vallée au coucher du soleil" width="1500" height="2000" loading="lazy" decoding="async">
+<figcaption>Un soir de saison sèche, sur les hauteurs.</figcaption>
+</figure>
+<h2 id="nord">Le Nord : Hanoï, Ninh Bình, Ha Giang</h2>
+<p>Octobre et novembre sont les mois préférés des motards, avec un ciel dégagé et les récoltes en montagne. De décembre à février, il fait froid et il bruine à Hanoï. Plus haut, il fait encore plus froid et il y a du brouillard dans les cols.</p>
+<p>Le printemps s'installe en mars et avril. C'est le meilleur moment pour arriver du Sud. De mai à septembre, il fait chaud et humide, et les fortes pluies provoquent des glissements de terrain en montagne.</p>
+<p>Pour l'extrême nord, lisez notre <a href="/blog/news-2/ha-giang-loop-by-motorbike">guide de la boucle de Ha Giang</a> (en anglais).</p>
+<figure>
+<img src="/photos/river-crossing.webp" alt="Un homme installe une moto trail sur un petit bac, au bord d'une rivière un peu brumeuse" width="1200" height="1600" loading="lazy" decoding="async">
+<figcaption>Un matin frais et brumeux en montagne.</figcaption>
+</figure>
+<h2 id="vacances">Et pendant les vacances scolaires ?</h2>
+<ul>
+<li>Noël : le Sud est au sec. La pluie n'est pas toujours finie sur la côte du Centre et le Nord est froid.</li>
+<li>Vacances d'hiver : très bien pour le Sud et la côte du Centre. Vérifiez la date du Tết avant de réserver.</li>
+<li>Vacances de printemps : avril est bon dans les trois régions.</li>
+<li>Juillet et août : la côte du Centre est la région la plus sèche, mais il y fait très chaud. Dans le Sud, prévoyez de vous abriter l'après-midi.</li>
+<li>Toussaint : c'est le Nord qui a le meilleur temps. Dans le Centre, c'est le plus fort de la saison des pluies.</li>
+</ul>
+<h2 id="hanoi">Quand quitter Saïgon pour Hanoï ?</h2>
+<p>La plupart des voyageurs mettent 21 à 30 jours. En quittant Saïgon entre fin décembre et février, on arrive en général sur la côte du Centre après les pluies, et dans le Nord au début du printemps.</p>
+<p>En partant en novembre, vous aurez sans doute de la pluie sur la côte du Centre, et il commencera à faire froid dans le Nord à votre arrivée. Emportez une veste chaude et gardez quelques jours de marge.</p>
+<blockquote><p>« Au total, j'ai parcouru 3 100 km sur d'incroyables routes côtières et à travers les montagnes de l'intérieur. »</p><cite>Антон Старовойтов, avis Google (traduit)</cite></blockquote>
+<div class="tip"><p>Attention au Tết, le Nouvel An lunaire, fin janvier ou en février. Beaucoup de commerces et de pensions ferment quelques jours, les bus et les trains sont pleins et les prix montent. Prévoyez de passer ces jours-là au même endroit, là où vous êtes bien.</p></div>
+<p>Le trajet et nos points de dépôt à Da Nang et Hanoï sont sur la page des <a href="/fr/one-way">allers simples</a>. Pour la route elle-même, lisez notre guide <a href="/fr/blog/saigon-hanoi-a-moto">de Saïgon à Hanoï à moto</a>.</p>
+<h2 id="sac">À mettre dans le sac, quel que soit le mois</h2>
+<ul class="chips"><li>Un poncho qui couvre aussi le sac à dos</li><li>Une couche chaude pour Da Lat, les cols et le Nord</li><li>De la crème solaire</li><li>Un tour de cou contre la poussière</li></ul>
+<p>Chaque location comprend un casque, un support de téléphone, un porte-bagages avec des tendeurs et notre carte en ligne des meilleures routes du Vietnam. Envoyez-nous vos dates sur WhatsApp et nous vous aiderons à <a href="/fr/blog/quelle-moto-louer-vietnam">choisir la moto</a>.</p>`,
+  }),
+  guide({
+    english: TIPS,
+    title: "Conduire une moto au Vietnam : nos conseils pour une première fois",
+    date: "2026-12-25",
+    metaTitle: "Conduire une moto au Vietnam : conseils | Red Lantern Bikes",
+    metaDescription:
+      "Première fois à moto au Vietnam ? La circulation à Saïgon, l'essence, le parking, la pluie, les crevaisons et les mots vietnamiens utiles sur la route.",
+    cover: "/photos/covers/riding-tips-saigon.webp",
+    trip: { href: "/fr/bikes", label: "Choisir une moto" },
+    html: `<p class="lead">Vue du trottoir, la circulation de Saïgon est un mur de scooters sans un seul trou. C'est plus facile d'y rouler que ça en a l'air, une fois qu'on a compris comment ça avance. Voici nos conseils pour vos premiers mètres en sortant de la boutique, puis pour les petits soucis qu'on rencontre plus loin sur la route.</p>
+<div class="answer">
+<p><strong>En bref</strong></p>
+<ul>
+<li>Roulez doucement, à allure régulière : les autres passent autour de vous</li>
+<li>Klaxonnez pour dire « je suis là »</li>
+<li>Quittez la ville vers 9 h, après l'heure de pointe</li>
+<li>Garez-vous là où il y a un gardien, et gardez le ticket</li>
+<li>Si la moto a un problème, écrivez-nous avant que quelqu'un y touche</li>
+</ul>
+</div>
+<ul class="chips">
+<li><a href="#circulation">Circulation</a></li>
+<li><a href="#essence">Essence</a></li>
+<li><a href="#parking">Parking</a></li>
+<li><a href="#pluie">Pluie</a></li>
+<li><a href="#panne">Crevaison et panne</a></li>
+<li><a href="#mots">Mots utiles</a></li>
+</ul>
+<h2 id="circulation">Comment ça roule à Saïgon</h2>
+<p>La circulation est lente et dense, et elle contourne tout ce qui avance régulièrement. Les autres s'attendent à ce que vous continuiez à la même vitesse. Ce qui les surprend, c'est un gros coup de frein ou un écart. Gardez donc votre allure, mettez le clignotant tôt et tournez doucement. Regardez les motos devant vous et à côté de vous plus que vos rétroviseurs.</p>
+<p>Les scooters restent à droite, les voitures et les camions prennent le milieu. Attendez-vous à voir des motos à contresens le long du trottoir, et des gens qui sortent d'une ruelle sans regarder.</p>
+<p>Ici, klaxonner n'a rien d'impoli. Un petit coup veut dire « je suis là », et vous en entendrez beaucoup. Klaxonnez avant un virage sans visibilité et quand vous doublez.</p>
+<figure>
+<img src="/photos/riders/rider-9.webp" style="object-position:50% 66%" alt="Un motard casqué et une autre personne à l'entrée de la ruelle de notre boutique, 235B Nguyễn Văn Cừ" width="720" height="720" loading="lazy" decoding="async">
+<figcaption>La ruelle de notre boutique. Vos premiers mètres se font au calme.</figcaption>
+</figure>
+<p>Pour votre première sortie, évitez les heures de pointe, en gros de 6 h à 8 h&nbsp;30 et de 17 h à 20 h. Pour un long voyage, quittez Saïgon vers 9 h.</p>
+<h2 id="essence">Faire le plein</h2>
+<p>Il y a des stations partout sur les grands axes. Quelqu'un vous sert : dites « đầy bình » pour un plein et payez à la pompe. Gardez des petites coupures sur vous. Au départ, nous vous dirons quelle essence prend votre moto.</p>
+<p>En montagne, les stations sont plus espacées. Faites le plein dès que vous arrivez à la moitié du réservoir. En dépannage, des petites boutiques de village vendent de l'essence dans des bouteilles en plastique.</p>
+<h2 id="parking">Se garer</h2>
+<p>En ville, garez-vous là où il y a un gardien (cherchez « gửi xe »). On vous donne un ticket, souvent une carte numérotée, et vous payez une petite somme en repartant. Ne perdez pas le ticket : sans lui, vous ne récupérez pas la moto.</p>
+<p>Quand vous réservez un hôtel ou une chambre chez l'habitant, dites que vous êtes à moto. La plupart rentrent les motos à l'intérieur ou ont un gardien la nuit. Bloquez la direction, et prenez votre casque avec vous ou attachez-le à la moto.</p>
+<h2 id="pluie">Quand il pleut</h2>
+<p>Dans le Sud, de mai à novembre, une averse courte et forte tombe presque tous les après-midi. Attendez 20 minutes sous un toit, comme tout le monde. Sinon, enfilez votre poncho et roulez doucement : la route glisse et l'eau cache les nids-de-poule. Pour les saisons de chaque région, lisez <a href="/fr/blog/quand-partir-vietnam-moto">quand partir au Vietnam à moto</a>.</p>
+<h2 id="panne">Crevaisons et pannes</h2>
+<p>Cherchez un panneau « sửa xe » (réparation de motos) ou « vá xe » (réparation de pneus). En ville, il y en a un tous les quelques centaines de mètres, et la plupart des villages en ont un aussi. Une crevaison se répare en quelques minutes.</p>
+<p>Pour un problème plus sérieux, écrivez-nous sur WhatsApp avant que quelqu'un touche à la moto. Envoyez une photo ou une courte vidéo et nous vous aiderons. Vous trouverez des phrases en vietnamien à montrer au mécanicien dans <a href="/blog/news-2/what-to-say-to-a-mechanic-in-vietnam">ce guide</a> (en anglais).</p>
+<blockquote><p>« Le porte-bagages a fini par casser une fois, simplement à cause de l'usure, mais il a suffi de 10 minutes de soudure dans un petit atelier et tout s'est bien passé pour le reste du voyage. »</p><cite>James Norris, qui a roulé de Saïgon à Hanoï avec nous (avis Google, traduit de l'anglais)</cite></blockquote>
+<h2 id="route">Trouver son chemin</h2>
+<p>Installez votre téléphone sur le support et ouvrez Google Maps. Activez « Éviter les autoroutes » et « Éviter les péages », sinon il vous envoie sur les voies rapides. Téléchargez la carte de la région avant de partir, parce que le réseau disparaît en montagne. Et ouvrez notre carte en ligne des meilleures routes, fournie avec chaque location : elle montre où rouler et où s'arrêter.</p>
+<h2 id="mots">Les mots vietnamiens utiles</h2>
+<div class="card">
+<dl>
+<dt>Sửa xe</dt><dd>Réparation de motos</dd>
+<dt>Vá xe</dt><dd>Réparation de pneus</dd>
+<dt>Bơm bánh xe</dt><dd>Gonfler le pneu</dd>
+<dt>Đổ xăng</dt><dd>Prendre de l'essence</dd>
+<dt>Đầy bình</dt><dd>Le plein</dd>
+<dt>Gửi xe</dt><dd>Parking</dd>
+<dt>Bao nhiêu tiền?</dt><dd>Combien ça coûte ?</dd>
+<dt>Cảm ơn</dt><dd>Merci</dd>
+</dl>
+</div>
+<h2 id="inclus">Ce qui est fourni avec la moto</h2>
+<ul class="chips"><li>Un casque</li><li>Un support de téléphone</li><li>Un porte-bagages et des tendeurs</li><li>Notre carte en ligne des meilleures routes</li></ul>
+<h2 id="questions">Les questions qu'on nous pose</h2>
+<h3>Est-ce dangereux de rouler à moto au Vietnam ?</h3>
+<p>Moins vous roulez vite, moins c'est dangereux. Portez votre casque, arrêtez-vous avant la nuit, ne roulez pas fatigué et prenez des jours de repos sur un long voyage. Vous pouvez ajouter une assurance pour la moto, à partir de 80 000 ₫ par jour (environ 3 $ US). La <a href="/fr/faq">FAQ</a> explique ce qu'elle couvre.</p>
+<h3>J'ai très peu conduit. Quelle moto prendre ?</h3>
+<p>Commencez par une Honda Wave Alpha 110 cc, légère et facile dans la circulation. Nous expliquons pourquoi dans <a href="/fr/blog/quelle-moto-louer-vietnam">quelle moto louer au Vietnam</a>.</p>
+<h3>De quel côté roule-t-on ?</h3>
+<p>À droite, comme en France.</p>
+<p>Vous préparez un voyage plus long ? Notre <a href="/fr/blog/itineraire-moto-vietnam">itinéraire moto au Vietnam</a> va de quatre jours à un mois. Vous pouvez aussi nous écrire sur WhatsApp, et nous vous aiderons à choisir la moto.</p>`,
+  }),
+  guide({
+    english: BIKES,
+    title: "Quelle moto louer au Vietnam selon votre expérience",
+    date: "2026-12-25",
+    metaTitle: "Quelle moto louer au Vietnam ? | Red Lantern Bikes",
+    metaDescription:
+      "Honda Wave Alpha, XR150, CB150X ou Kawasaki Versys X300 : quelle moto louer au Vietnam selon votre expérience et votre itinéraire, avec les prix par jour et au mois.",
+    cover: "/blog/best-motorbikes-to-rent-in-vietnam-2026-4.webp",
+    trip: { href: "/fr/bikes", label: "Voir toutes les motos" },
+    html: `<p class="lead">« Quelle moto je prends ? » C'est l'une des premières questions qu'on nous pose. La réponse dépend de votre expérience, de votre itinéraire et de vos bagages. Voici quatre motos de notre flotte, de la plus facile à la plus puissante, avec leurs prix.</p>
+<div class="answer">
+<p><strong>En bref</strong></p>
+<ul>
+<li>Vous débutez : Honda Wave Alpha 110 cc</li>
+<li>Vous avez un peu d'expérience et vous voulez aussi rouler sur des pistes : Honda XR150</li>
+<li>Vous partez plusieurs semaines et vous voulez du confort : Honda CB150X</li>
+<li>Vous roulez souvent et vous allez jusqu'à Hanoï : Kawasaki Versys X300</li>
+</ul>
+</div>
+<h2 id="prix">Les prix par jour</h2>
+<table>
+<thead><tr><th>Moto</th><th>1 à 6 jours</th><th>Dès 30 jours</th></tr></thead>
+<tbody>
+<tr><td><a href="#wave">Wave Alpha</a><br>Débutant</td><td>240 000 ₫ (9 $ US)</td><td>185 000 ₫ (7 $ US)</td></tr>
+<tr><td><a href="#xr150">XR150</a><br>Intermédiaire</td><td>420 000 ₫ (16 $ US)</td><td>320 000 ₫ (12 $ US)</td></tr>
+<tr><td><a href="#cb150x">CB150X</a><br>Expérimenté</td><td>650 000 ₫ (25 $ US)</td><td>400 000 ₫ (15 $ US)</td></tr>
+<tr><td><a href="#versys">Versys X300</a><br>Expérimenté</td><td>1 200 000 ₫ (46 $ US)</td><td>900 000 ₫ (35 $ US)</td></tr>
+</tbody>
+</table>
+<p class="small">Les montants en dollars sont arrondis. Il y a aussi des prix dès 7, 21 et 45 jours : ils sont sur la page de chaque moto.</p>
+<h2 id="wave">Pour débuter : Honda Wave Alpha 110 cc</h2>
+<ul class="chips"><li>Semi-automatique, 4 vitesses</li><li>Ville et long voyage en solo</li></ul>
+<p>C'est la moto de tous les jours au Vietnam. Marchez dans n'importe quelle rue de Saïgon et vous en verrez des centaines. On passe les vitesses au pied, sans levier d'embrayage, et on prend vite le coup. Elle est légère, elle consomme peu, elle est très solide et tous les mécaniciens du pays savent la réparer.</p>
+<p>Avec 110 cc, elle ne va pas vite, mais au Vietnam on n'a pas besoin de vitesse. Pour découvrir Saïgon ou traverser tout le pays seul avec un sac à dos, la <a href="/fr/bikes/wave-alpha-110">Wave Alpha</a> suffit.</p>
+<h2 id="xr150">Pour la route et les pistes : Honda XR150</h2>
+<ul class="chips"><li>Manuelle, 5 vitesses</li><li>Ville, campagne et montagne</li></ul>
+<p>La <a href="/fr/bikes/honda-xr150">XR150</a> est notre moto la plus louée. Elle a un embrayage, mais elle reste facile à reprendre en main si vous savez conduire une moto et que vous n'avez pas beaucoup roulé ces derniers temps. Son moteur de 150 cc suffit pour la côte et pour toutes les routes de montagne.</p>
+<p>Elle passe bien sur la terre et le gravier, donc vous pouvez quitter les grands axes pour les petites routes de campagne. Elle est assez confortable pour des journées de 200 km, et assez maniable pour la circulation de Saïgon.</p>
+<h2 id="cb150x">Pour le confort : Honda CB150X</h2>
+<ul class="chips"><li>Manuelle, 6 vitesses</li><li>Côte et voyage de plusieurs semaines</li></ul>
+<p>Sur la <a href="/fr/bikes/honda-cb150x">CB150X</a>, on est assis bien droit derrière un pare-brise, et ça compte quand on passe la journée en selle. Son moteur 150 cc à injection est souple et régulier. Elle est stable sur les routes de la côte et à l'aise dans les cols du Centre.</p>
+<p>Si vous partez deux semaines ou plus, elle vaut la différence de prix avec la XR150 : 190 000 ₫ de plus par jour pour deux semaines, 80 000 ₫ de plus par jour dès 30 jours.</p>
+<h2 id="versys">Pour les longues distances : Kawasaki Versys X300</h2>
+<ul class="chips"><li>Manuelle, 6 vitesses</li><li>300 cc, ABS et top-case</li></ul>
+<p>La <a href="/fr/bikes/kawasaki-versys-x300">Versys X300</a> est notre plus grosse moto. C'est celle que nous conseillons pour faire Saïgon – Hanoï avec de la puissance. Elle monte sans forcer le col de Hai Van et les routes des hauts plateaux, elle reste confortable sur des journées de 300 km et elle emporte les bagages de deux semaines.</p>
+<p>Prenez-la si vous roulez régulièrement depuis au moins un an.</p>
+<h2 id="autres">Un scooter automatique, ou une moto pour deux</h2>
+<div class="compare">
+<div class="card"><h3>Vous ne voulez pas passer de vitesses</h3><p>La <a href="/fr/bikes/honda-vision-110cc">Honda Vision 110 cc</a> est légère et facile à garer, à 260 000 ₫ par jour. Les <a href="/fr/bikes/yamaha-nvx125">Yamaha NVX</a> sont à 300 000 ₫ en 125 cc et 360 000 ₫ en 155 cc.</p></div>
+<div class="card"><h3>Vous partez à deux</h3><p>Prenez au moins une 125 cc. Avec des bagages, vous serez mieux sur une 150 cc, par exemple la <a href="/fr/bikes/honda-winner-x-150">Honda Winner X</a> à 360 000 ₫ par jour.</p></div>
+</div>
+<h2 id="reserver">Comment réserver</h2>
+<p>Choisissez vos dates sur la <a href="/fr/book">page de réservation</a> : vous voyez le prix total avant d'envoyer votre demande, et la demande est gratuite. Nous confirmons par e-mail. Vous nous versez ensuite un acompte de 1 500 000 ₫ par moto (environ 58 $ US), non remboursable et déduit du prix, et vous payez le reste au départ.</p>
+<p>Vous hésitez encore ? Dites-nous sur WhatsApp ce que vous avez déjà conduit, où vous voulez aller et votre budget, et nous vous dirons quelle moto prendre. La boutique est dans le 1er arrondissement de Saïgon, ouverte tous les jours. Pour vos premiers jours sur la route, lisez aussi <a href="/fr/blog/conduire-moto-vietnam-conseils">nos conseils pour une première fois</a>.</p>`,
+  }),
   guide({
     english: HANOI,
     title: "De Saïgon à Hanoï à moto : l'itinéraire étape par étape",
@@ -225,7 +434,7 @@ export const FRENCH_GUIDES: FrenchGuide[] = [
 <h3>Deux semaines suffisent-elles ?</h3>
 <p>Oui, pour la moitié du pays. Roulez de Saïgon à Da Nang, laissez-nous la moto là-bas et gardez le Nord pour une autre fois, ou faites-le en train.</p>
 <h3>Quand partir de Saïgon ?</h3>
-<p>Pour aller jusqu'à Hanoï, partez entre fin décembre et février : vous aurez la saison sèche sur la côte du Centre et le printemps dans le Nord. Le détail mois par mois est dans notre <a href="/blog/news-2/best-time-to-ride-vietnam-by-motorbike">guide des saisons</a> (en anglais).</p>
+<p>Pour aller jusqu'à Hanoï, partez entre fin décembre et février : vous aurez la saison sèche sur la côte du Centre et le printemps dans le Nord. Le détail mois par mois est dans notre <a href="/fr/blog/quand-partir-vietnam-moto">guide des saisons</a>.</p>
 <h3>Puis-je changer mes plans en route ?</h3>
 <p>Oui. Écrivez-nous sur WhatsApp et nous changeons vos dates si la moto est libre.</p>
 <h3>Quelle moto prendre ?</h3>

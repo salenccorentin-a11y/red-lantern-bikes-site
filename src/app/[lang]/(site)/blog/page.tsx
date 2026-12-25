@@ -30,7 +30,7 @@ export default async function FrenchBlogPage(props: PageProps<"/[lang]/blog">) {
     <>
       <PageHeader
         title="Guides de voyage à moto"
-        intro="Des itinéraires au départ de Saïgon, avec les étapes, les distances et les prix."
+        intro="Des itinéraires au départ de Saïgon et nos conseils pour choisir la moto, la saison et prendre la route."
       />
       <main className={styles.page}>
         <BlogList posts={FRENCH_GUIDES} lang="fr" />
