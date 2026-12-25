@@ -8,7 +8,7 @@ import styles from "@/app/(en)/(public)/content.module.css";
 import { BikeCard } from "@/components/BikeCard";
 import cardStyles from "@/components/BikeCard.module.css";
 import { PageHeader } from "@/components/PageHeader";
-import { PriceTable } from "@/components/PriceTable";
+import { FoldingPrices } from "@/components/PriceTable";
 import ui from "@/components/ui.module.css";
 import { rentingFor } from "@/content/renting";
 import { getMessages } from "@/i18n";
@@ -109,16 +109,13 @@ async function AllBikes({ lang }: { lang: Locale }) {
           </section>
         ))}
       {renting && (
-        <section id="prices" className={cardStyles.group}>
-          <h2>{renting.prices.allTitle}</h2>
-          <p className={cardStyles.groupNote}>{renting.prices.note}</p>
-          <PriceTable
-            models={models}
-            usdRate={settings.usdToVndRate}
-            lang={lang}
-            title={renting.prices.allTitle}
-          />
-        </section>
+        <FoldingPrices
+          title={renting.prices.allTitle}
+          note={renting.prices.note}
+          models={models}
+          usdRate={settings.usdToVndRate}
+          lang={lang}
+        />
       )}
     </>
   );

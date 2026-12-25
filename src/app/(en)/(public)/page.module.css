@@ -297,18 +297,8 @@
   margin: 32px 0 0;
 }
 
-/* Every bike's price, under the four popular ones. */
-.prices {
-  margin-top: 56px;
-}
-
 .wideTitle {
   max-width: 24ch;
-}
-
-/* Room for the bikes and the price table while they load. */
-.pricesPlaceholder {
-  min-height: 1300px;
 }
 
 .questionsPlaceholder {

@@ -8,12 +8,41 @@ import type { PublicModel } from "@/server/fleet";
 import styles from "./PriceTable.module.css";
 
 /**
+ * The price table folded under its title (owner, 26 December 2026). A link to
+ * #prices opens it: the anchor is inside, and browsers unfold what they jump to.
+ */
+export function FoldingPrices({
+  title,
+  note,
+  ...table
+}: {
+  title: string;
+  note: string;
+  models: PublicModel[];
+  usdRate: number;
+  lang: Locale;
+  short?: boolean;
+}) {
+  return (
+    <details className={styles.fold}>
+      <summary>
+        <h2>{title}</h2>
+      </summary>
+      <div id="prices" className={styles.inside}>
+        <p>{note}</p>
+        <PriceTable title={title} {...table} />
+      </div>
+    </details>
+  );
+}
+
+/**
  * Every bike's price per day, by length of rental. `short` keeps the three
  * lengths people ask for (a day, a week, a month); otherwise the other two
  * show from tablet width up. A model without a price for a length carries on
  * with the shorter one, as in the booking price.
  */
-export function PriceTable({
+function PriceTable({
   models,
   usdRate,
   lang,

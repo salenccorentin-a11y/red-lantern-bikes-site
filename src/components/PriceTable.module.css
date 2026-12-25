@@ -1,3 +1,64 @@
+.fold {
+  margin-top: 40px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+.fold summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 16px 18px 16px 10px;
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.fold summary::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-right: 2.5px solid var(--slate);
+  border-bottom: 2.5px solid var(--slate);
+  transform: rotate(45deg) translate(-3px, -3px);
+  transition: transform 150ms ease;
+}
+
+.fold[open] summary::after {
+  transform: rotate(-135deg) translate(-3px, -3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold summary::after {
+    transition: none;
+  }
+}
+
+/* A jump to #prices stops here: leave the title bar and the site header in view. */
+.inside {
+  scroll-margin-top: 170px;
+}
+
+.inside > p {
+  margin: 0;
+  padding: 0 10px 12px;
+  max-width: 68ch;
+  color: var(--slate);
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -75,7 +136,26 @@
   display: none;
 }
 
+/* With the 45 days hidden, the 30 days are at the edge of the card. */
+@media (max-width: 699.98px) {
+  .table tr > :has(+ .extra:last-child) {
+    padding-right: 10px;
+  }
+}
+
 @media (min-width: 700px) {
+  .fold summary {
+    padding: 18px 28px 18px 24px;
+  }
+
+  .fold summary h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .inside > p {
+    padding: 0 24px 16px;
+  }
+
   .table {
     font-size: var(--text-base);
   }

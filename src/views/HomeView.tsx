@@ -15,7 +15,7 @@ import { BlurHeading } from "@/components/motion/BlurHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import { OneWayTrips } from "@/components/oneway/OneWayTrips";
 import { PhoneBookButton } from "@/components/PhoneBookButton";
-import { PriceTable } from "@/components/PriceTable";
+import { FoldingPrices } from "@/components/PriceTable";
 import { RentingQuestions } from "@/components/RentingQuestions";
 import { RiderWall } from "@/components/RiderWall";
 import { ShopMap } from "@/components/ShopMap";
@@ -143,11 +143,7 @@ export function HomeView({ lang }: { lang: Locale }) {
             <h2 className={ui.sectionTitle}>{t.popularTitle}</h2>
             <p className={ui.sectionIntro}>{t.popularIntro}</p>
           </Reveal>
-          <Suspense
-            fallback={
-              <div className={renting ? styles.pricesPlaceholder : styles.bikesPlaceholder} />
-            }
-          >
+          <Suspense fallback={<div className={styles.bikesPlaceholder} />}>
             <FeaturedBikes lang={lang} />
           </Suspense>
           <p className={styles.after}>
@@ -381,17 +377,14 @@ async function FeaturedBikes({ lang }: { lang: Locale }) {
         ))}
       </Reveal>
       {renting && (
-        <div id="prices" className={styles.prices}>
-          <h2 className={`${ui.sectionTitle} ${styles.wideTitle}`}>{renting.prices.title}</h2>
-          <p className={ui.sectionIntro}>{renting.prices.note}</p>
-          <PriceTable
-            short
-            models={models}
-            usdRate={settings.usdToVndRate}
-            lang={lang}
-            title={renting.prices.title}
-          />
-        </div>
+        <FoldingPrices
+          short
+          title={renting.prices.title}
+          note={renting.prices.note}
+          models={models}
+          usdRate={settings.usdToVndRate}
+          lang={lang}
+        />
       )}
     </>
   );
