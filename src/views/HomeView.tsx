@@ -15,6 +15,8 @@ import { BlurHeading } from "@/components/motion/BlurHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import { OneWayTrips } from "@/components/oneway/OneWayTrips";
 import { PhoneBookButton } from "@/components/PhoneBookButton";
+import { PriceTable } from "@/components/PriceTable";
+import { RentingQuestions } from "@/components/RentingQuestions";
 import { RiderWall } from "@/components/RiderWall";
 import { ShopMap } from "@/components/ShopMap";
 import { WebSiteData } from "@/components/StructuredData";
@@ -22,6 +24,7 @@ import ui from "@/components/ui.module.css";
 import { POSTS } from "@/content/blog";
 import { FRENCH_GUIDES } from "@/content/blog/fr";
 import { ADDRESS_LINE, BUSINESS } from "@/content/business";
+import { rentingFor } from "@/content/renting";
 import { getMessages, includedFor } from "@/i18n";
 import { fill, type Locale } from "@/i18n/config";
 import { languageAlternates, localize } from "@/i18n/paths";
@@ -66,6 +69,7 @@ function homeGuides(lang: Locale) {
 export function HomeView({ lang }: { lang: Locale }) {
   const m = getMessages(lang);
   const t = m.home;
+  const renting = rentingFor(lang);
   const to = (href: string) => localize(lang, href);
 
   return (
@@ -139,7 +143,11 @@ export function HomeView({ lang }: { lang: Locale }) {
             <h2 className={ui.sectionTitle}>{t.popularTitle}</h2>
             <p className={ui.sectionIntro}>{t.popularIntro}</p>
           </Reveal>
-          <Suspense fallback={<div className={styles.bikesPlaceholder} />}>
+          <Suspense
+            fallback={
+              <div className={renting ? styles.pricesPlaceholder : styles.bikesPlaceholder} />
+            }
+          >
             <FeaturedBikes lang={lang} />
           </Suspense>
           <p className={styles.after}>
@@ -224,7 +232,24 @@ export function HomeView({ lang }: { lang: Locale }) {
         </div>
       </section>
 
-      <section className={ui.section}>
+      {/* What people ask before renting in the city; the FAQ has the rest. */}
+      {renting && (
+        <section className={ui.section}>
+          <div className={ui.container}>
+            <h2 className={`${ui.sectionTitle} ${styles.wideTitle}`}>{renting.title}</h2>
+            <Suspense fallback={<div className={styles.questionsPlaceholder} />}>
+              <HomeQuestions lang={lang} />
+            </Suspense>
+            <p className={styles.after}>
+              <Link href={to("/faq")} className={ui.ghostLight}>
+                {renting.moreAnswers}
+              </Link>
+            </p>
+          </div>
+        </section>
+      )}
+
+      <section className={renting ? `${ui.section} ${ui.sectionMist}` : ui.section}>
         {/* Where the shop is: just the map, and the way to meet the team. */}
         <div className={`${ui.container} ${styles.visit}`}>
           <h2 className={styles.splitTitle}>{t.teamTitle}</h2>
@@ -347,11 +372,35 @@ async function FeaturedBikes({ lang }: { lang: Locale }) {
   await connection();
   const [models, settings] = await Promise.all([listModels(db), getSettings(db)]);
   const featured = FEATURED.flatMap((slug) => onePerPage(models).filter((m) => m.slug === slug));
+  const renting = rentingFor(lang);
   return (
-    <Reveal className={cardStyles.grid} stagger={0.08}>
-      {featured.map((m) => (
-        <BikeCard key={m.slug} model={m} usdRate={settings.usdToVndRate} lang={lang} />
-      ))}
-    </Reveal>
+    <>
+      <Reveal className={cardStyles.grid} stagger={0.08}>
+        {featured.map((m) => (
+          <BikeCard key={m.slug} model={m} usdRate={settings.usdToVndRate} lang={lang} />
+        ))}
+      </Reveal>
+      {renting && (
+        <div id="prices" className={styles.prices}>
+          <h2 className={`${ui.sectionTitle} ${styles.wideTitle}`}>{renting.prices.title}</h2>
+          <p className={ui.sectionIntro}>{renting.prices.note}</p>
+          <PriceTable
+            short
+            models={models}
+            usdRate={settings.usdToVndRate}
+            lang={lang}
+            title={renting.prices.title}
+          />
+        </div>
+      )}
+    </>
   );
+}
+
+async function HomeQuestions({ lang }: { lang: Locale }) {
+  const text = rentingFor(lang);
+  if (!text) return null;
+  await connection();
+  const [models, settings] = await Promise.all([listModels(db), getSettings(db)]);
+  return <RentingQuestions text={text} models={models} settings={settings} lang={lang} />;
 }

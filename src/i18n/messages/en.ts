@@ -123,8 +123,8 @@ export const en = {
   bikes: {
     metaTitle: "Rent a Motorbike in Ho Chi Minh City (Saigon) | Red Lantern Bikes",
     metaDescription:
-      "Twelve models to rent in Saigon, from the Honda Wave to the Kawasaki Versys X300. Daily, weekly and monthly prices, one-way to Hanoi or Da Nang.",
-    title: "Our bikes",
+      "13 models to rent in Saigon, from the Honda Wave to the Kawasaki Versys X300. Daily, weekly and monthly prices, one-way to Hanoi or Da Nang.",
+    title: "Motorbikes to rent in Ho Chi Minh City",
     intro:
       "From easy semi-automatics for the city to adventure bikes for the length of Vietnam. Every bike is serviced in our own shop.",
     photoAlt: "A bike loaded with luggage, ready for a long ride",

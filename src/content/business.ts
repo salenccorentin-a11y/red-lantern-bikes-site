@@ -11,12 +11,14 @@ export const BUSINESS = {
   district: "District 1",
   city: "Ho Chi Minh City",
   country: "Vietnam",
-  postalCode: null as string | null,
+  postalCode: "700000" as string | null,
   /** For the "Open in Google Maps" link. */
   mapsQuery: "235B/A11/9 Nguyen Van Cu, District 1, Ho Chi Minh City",
   /** The shop's own Google Maps listing. Without it, a search for the address
    *  shows the neighbours (25 December 2026). */
   mapsPlaceId: "ChIJw_XOcwAvdTERn4o_2qKgBg0",
+  /** Where that listing puts the pin. */
+  geo: { latitude: 10.7622573, longitude: 106.6835189 },
   /** Opening hours, shown on the site. */
   hours: "Open every day, 8am to 8pm",
   /** The same hours for search engines (24-hour clock, every day). */

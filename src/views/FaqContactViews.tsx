@@ -7,8 +7,10 @@ import styles from "@/app/(en)/(public)/content.module.css";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { LocalBusinessData } from "@/components/LocalBusinessData";
 import { PageHeader } from "@/components/PageHeader";
+import { ShopMap } from "@/components/ShopMap";
 import ui from "@/components/ui.module.css";
 import { ADDRESS_LINE, BUSINESS, mapsLink, whatsappLink } from "@/content/business";
+import { rentingFor } from "@/content/renting";
 import { faqFor, getMessages, hoursFor } from "@/i18n";
 import { fill, type Locale } from "@/i18n/config";
 import { languageAlternates, localize } from "@/i18n/paths";
@@ -88,6 +90,7 @@ export function ContactView({
 }) {
   const m = getMessages(lang);
   const t = m.contact;
+  const renting = rentingFor(lang);
   const whatsapp = whatsappLink(t.whatsappMessage);
   return (
     <>
@@ -107,11 +110,13 @@ export function ContactView({
               <br />
               {hoursFor(lang)}
             </p>
+            {renting && <p>{renting.gettingHere}</p>}
             <p>
               <a href={mapsLink()} target="_blank" rel="noopener">
                 {m.common.openMaps}
               </a>
             </p>
+            {renting && <p>{renting.delivery}</p>}
             {(whatsapp || BUSINESS.phone || BUSINESS.email) && <h2>{t.otherWays}</h2>}
             {whatsapp && (
               <p>
@@ -132,6 +137,10 @@ export function ContactView({
             )}
           </section>
         </div>
+        <ShopMap
+          title={fill(m.common.shopMap, { address: ADDRESS_LINE })}
+          className={styles.contactMap}
+        />
       </main>
     </>
   );

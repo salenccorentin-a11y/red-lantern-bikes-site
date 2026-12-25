@@ -119,7 +119,7 @@ export const vi: Messages = {
   bikes: {
     metaTitle: "Thuê xe máy ở TP. Hồ Chí Minh (Sài Gòn) | Red Lantern Bikes",
     metaDescription:
-      "Mười hai mẫu xe cho thuê ở Sài Gòn, từ Honda Wave đến Kawasaki Versys X300. Giá theo ngày, tuần và tháng, đi một chiều đến Hà Nội hoặc Đà Nẵng.",
+      "13 mẫu xe cho thuê ở Sài Gòn, từ Honda Wave đến Kawasaki Versys X300. Giá theo ngày, tuần và tháng, đi một chiều đến Hà Nội hoặc Đà Nẵng.",
     title: "Xe của chúng tôi",
     intro:
       "Từ xe số dễ đi trong phố đến xe địa hình cho cả chiều dài Việt Nam. Mỗi chiếc xe đều được bảo dưỡng tại tiệm của chúng tôi.",

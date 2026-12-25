@@ -121,8 +121,8 @@ export const fr: Messages = {
   bikes: {
     metaTitle: "Louer une moto à Hô Chi Minh-Ville (Saïgon) | Red Lantern Bikes",
     metaDescription:
-      "Douze modèles à louer à Saïgon, de la Honda Wave à la Kawasaki Versys X300. Prix à la journée, à la semaine et au mois, aller simple vers Hanoï ou Da Nang.",
-    title: "Nos motos",
+      "13 modèles à louer à Saïgon, de la Honda Wave à la Kawasaki Versys X300. Prix à la journée, à la semaine et au mois, aller simple vers Hanoï ou Da Nang.",
+    title: "Motos à louer à Hô Chi Minh-Ville",
     intro:
       "Des semi-automatiques faciles pour la ville aux motos trail pour traverser le Vietnam. Chaque moto est entretenue dans notre propre atelier.",
     photoAlt: "Une moto chargée de bagages, prête pour un long voyage",

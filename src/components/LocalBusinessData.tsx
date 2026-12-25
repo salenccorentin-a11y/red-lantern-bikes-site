@@ -1,6 +1,6 @@
 // Structured data that tells search engines (Google Maps and local results)
 // who we are, where to find us and when we're open. Only facts we know go in;
-// anything null in src/content/business.ts (postcode, public email) is left out.
+// anything null in src/content/business.ts (public email) is left out.
 // No star rating: search engines ignore ratings a business publishes about itself.
 
 import { BUSINESS, mapsLink } from "@/content/business";
@@ -29,6 +29,7 @@ export function LocalBusinessData() {
           ...(BUSINESS.postalCode && { postalCode: BUSINESS.postalCode }),
           addressCountry: "VN",
         },
+        geo: { "@type": "GeoCoordinates", ...BUSINESS.geo },
         hasMap: mapsLink(),
         areaServed: "Vietnam",
         priceRange: "₫₫",

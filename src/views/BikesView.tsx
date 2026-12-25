@@ -8,7 +8,9 @@ import styles from "@/app/(en)/(public)/content.module.css";
 import { BikeCard } from "@/components/BikeCard";
 import cardStyles from "@/components/BikeCard.module.css";
 import { PageHeader } from "@/components/PageHeader";
+import { PriceTable } from "@/components/PriceTable";
 import ui from "@/components/ui.module.css";
+import { rentingFor } from "@/content/renting";
 import { getMessages } from "@/i18n";
 import { type Locale } from "@/i18n/config";
 import { languageAlternates } from "@/i18n/paths";
@@ -32,6 +34,7 @@ export function bikesMetadata(lang: Locale): Metadata {
 
 export function BikesView({ lang }: { lang: Locale }) {
   const t = getMessages(lang).bikes;
+  const renting = rentingFor(lang);
   return (
     <>
       <PageHeader
@@ -42,7 +45,18 @@ export function BikesView({ lang }: { lang: Locale }) {
       <main className={ui.sectionMist}>
         <div className={styles.page}>
           {/* No licence link here (owner, 2026-11-21): the FAQ and each bike page cover it. */}
-          <p className={styles.prose}>{t.pricesNote}</p>
+          <p className={styles.prose}>
+            {t.pricesNote}
+            {renting && (
+              <>
+                {" "}
+                <a href="#prices" className={ui.link}>
+                  {renting.prices.jump}
+                </a>
+                .
+              </>
+            )}
+          </p>
           {/* The game is in English only for now (owner, 2026-12-23). */}
           {lang === "en" && (
             <p className={styles.prose}>
@@ -78,17 +92,34 @@ async function AllBikes({ lang }: { lang: Locale }) {
       models: models.filter((m) => !hasNoClutch(m.kind)),
     },
   ];
-  return groups
-    .filter((g) => g.models.length > 0)
-    .map((g) => (
-      <section key={g.title} className={cardStyles.group}>
-        <h2>{g.title}</h2>
-        <p className={cardStyles.groupNote}>{g.note}</p>
-        <div className={cardStyles.grid}>
-          {g.models.map((m) => (
-            <BikeCard key={m.slug} model={m} usdRate={settings.usdToVndRate} lang={lang} />
-          ))}
-        </div>
-      </section>
-    ));
+  const renting = rentingFor(lang);
+  return (
+    <>
+      {groups
+        .filter((g) => g.models.length > 0)
+        .map((g) => (
+          <section key={g.title} className={cardStyles.group}>
+            <h2>{g.title}</h2>
+            <p className={cardStyles.groupNote}>{g.note}</p>
+            <div className={cardStyles.grid}>
+              {g.models.map((m) => (
+                <BikeCard key={m.slug} model={m} usdRate={settings.usdToVndRate} lang={lang} />
+              ))}
+            </div>
+          </section>
+        ))}
+      {renting && (
+        <section id="prices" className={cardStyles.group}>
+          <h2>{renting.prices.allTitle}</h2>
+          <p className={cardStyles.groupNote}>{renting.prices.note}</p>
+          <PriceTable
+            models={models}
+            usdRate={settings.usdToVndRate}
+            lang={lang}
+            title={renting.prices.allTitle}
+          />
+        </section>
+      )}
+    </>
+  );
 }

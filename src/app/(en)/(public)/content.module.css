@@ -329,3 +329,13 @@
   height: auto;
   border-radius: var(--radius-photo);
 }
+
+/* The shop on the contact page. */
+.contactMap {
+  aspect-ratio: auto;
+  height: 315px;
+  max-height: 70vh;
+  margin-top: 40px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-photo);
+}
