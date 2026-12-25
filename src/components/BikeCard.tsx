@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getMessages, kindLabel, modelContent } from "@/i18n";
-import type { Locale } from "@/i18n/config";
-import { localize } from "@/i18n/paths";
+import { pageSlug } from "@/content/bikes";
+import { bikeFacts, getMessages, kindLabel, modelContent } from "@/i18n";
+import { fill, type Locale } from "@/i18n/config";
+import { bikeHref } from "@/i18n/bike-href";
 import { formatUsdApprox, formatVnd } from "@/lib/money";
 import type { PublicModel } from "@/server/fleet";
 import { HoverLift } from "./motion/HoverLift";
@@ -23,9 +24,12 @@ export function BikeCard({
 }) {
   const content = modelContent(lang, model);
   const t = getMessages(lang).common;
+  // The second engine of a shared page (NVX155) has no text of its own.
+  const cc = pageSlug(model.slug) === model.slug ? undefined : bikeFacts(model.slug).engineCc;
+  const summary = cc ? fill(getMessages(lang).bikes.scooterEngine, { cc }) : content?.summary;
   return (
     <HoverLift className={rowOnPhones ? `${styles.lift} ${styles.row}` : styles.lift}>
-      <Link href={localize(lang, `/bikes/${model.slug}`)} className={styles.card}>
+      <Link href={bikeHref(lang, model.slug)} className={styles.card}>
         {/* Grows into the photo on the bike's page (same name there). */}
         <SharedElement name={`bike-${model.slug}`}>
           <Image
@@ -40,7 +44,7 @@ export function BikeCard({
         <span className={styles.body}>
           <span className={styles.kind}>{kindLabel(lang, model.kind)}</span>
           <span className={styles.name}>{model.name}</span>
-          {content && <span className={styles.summary}>{content.summary}</span>}
+          {summary && <span className={styles.summary}>{summary}</span>}
           <span className={styles.price}>
             {formatVnd(model.dailyRate)}
             <small> {t.aDay}</small>

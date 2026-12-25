@@ -3,6 +3,7 @@
 
 import { OTHER_BIKES, SHARED_PAGES, pageSlug } from "@/content/bikes";
 import type { PrismaClient } from "@/generated/prisma/client";
+import { inBikeOrder } from "@/lib/bike-order";
 import { studioPhoto } from "./bike-photo";
 
 export async function listModels(db: PrismaClient) {
@@ -15,7 +16,7 @@ export async function listModels(db: PrismaClient) {
       _count: { select: { bikes: { where: { status: "ACTIVE", partner: false } } } },
     },
   });
-  return models.map((m) => ({
+  return inBikeOrder(models).map((m) => ({
     slug: m.slug,
     name: m.name,
     kind: m.kind,
@@ -39,7 +40,8 @@ export async function listModels(db: PrismaClient) {
 export type PublicModel = Awaited<ReturnType<typeof listModels>>[number];
 
 /**
- * One card per bike page: the models of a shared page (NVX125 and NVX155)
+ * One card per bike page, for the bikes at the bottom of a page (the bike list
+ * has a card for every model): the models of a shared page (NVX125 and NVX155)
  * become one card with the page's name ("Yamaha NVX125/155") and the first
  * model's photo and price, counting the bikes of both.
  */

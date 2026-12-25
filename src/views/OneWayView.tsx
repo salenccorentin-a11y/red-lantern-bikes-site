@@ -11,9 +11,9 @@ import { OneWayTrips } from "@/components/oneway/OneWayTrips";
 import { PageHeader } from "@/components/PageHeader";
 import { PhoneBookButton } from "@/components/PhoneBookButton";
 import ui from "@/components/ui.module.css";
-import { pageSlug } from "@/content/bikes";
 import { cityName, getMessages, includedFor } from "@/i18n";
 import { fill, type Locale } from "@/i18n/config";
+import { bikeHref } from "@/i18n/bike-href";
 import { languageAlternates, localize } from "@/i18n/paths";
 import { db } from "@/lib/db";
 import { formatUsdApprox, formatVnd } from "@/lib/money";
@@ -197,10 +197,4 @@ async function Fees({ lang }: { lang: Locale }) {
       </div>
     </>
   );
-}
-
-/** A bike's page; the NVX155 is on the NVX125/155 page, opened on the 155. */
-function bikeHref(lang: Locale, slug: string): string {
-  const page = pageSlug(slug);
-  return localize(lang, `/bikes/${page}`) + (page === slug ? "" : `#${slug}`);
 }

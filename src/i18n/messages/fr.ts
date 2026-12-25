@@ -30,6 +30,8 @@ export const fr: Messages = {
     privacy: "Confidentialité (en anglais)",
   },
   common: {
+    noClutch: "Sans embrayage",
+    withClutch: "Avec embrayage",
     aDay: "par jour",
     included: "Inclus avec chaque moto",
     bookABike: "Réserver une moto",
@@ -126,6 +128,9 @@ export const fr: Messages = {
     photoAlt: "Une moto chargée de bagages, prête pour un long voyage",
     pricesNote:
       "Les prix sont par jour. Plus vous roulez longtemps, plus le prix par jour baisse, et il s'applique à chaque jour de la location. La page de chaque moto donne ses prix.",
+    noClutchNote: "Scooters automatiques et semi-automatiques.",
+    withClutchNote: "Motos à vitesses, avec le levier d'embrayage à gauche.",
+    scooterEngine: "Un scooter automatique de {cc} cc : on tourne la poignée et on part.",
   },
   bike: {
     allBikes: "Toutes les motos",

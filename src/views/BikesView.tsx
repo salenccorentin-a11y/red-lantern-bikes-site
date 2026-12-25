@@ -12,9 +12,10 @@ import ui from "@/components/ui.module.css";
 import { getMessages } from "@/i18n";
 import { type Locale } from "@/i18n/config";
 import { languageAlternates } from "@/i18n/paths";
+import { hasNoClutch } from "@/lib/bike-order";
 import { db } from "@/lib/db";
 import { getSettings } from "@/server/availability";
-import { listModels, onePerPage } from "@/server/fleet";
+import { listModels } from "@/server/fleet";
 import luggageReady from "../../public/photos/luggage-ready.webp";
 import { shareMetadata } from "@/seo/share";
 
@@ -64,11 +65,30 @@ export function BikesView({ lang }: { lang: Locale }) {
 async function AllBikes({ lang }: { lang: Locale }) {
   await connection();
   const [models, settings] = await Promise.all([listModels(db), getSettings(db)]);
-  return (
-    <div className={cardStyles.grid}>
-      {onePerPage(models).map((m) => (
-        <BikeCard key={m.slug} model={m} usdRate={settings.usdToVndRate} lang={lang} />
-      ))}
-    </div>
-  );
+  const { bikes: t, common } = getMessages(lang);
+  const groups = [
+    {
+      title: common.noClutch,
+      note: t.noClutchNote,
+      models: models.filter((m) => hasNoClutch(m.kind)),
+    },
+    {
+      title: common.withClutch,
+      note: t.withClutchNote,
+      models: models.filter((m) => !hasNoClutch(m.kind)),
+    },
+  ];
+  return groups
+    .filter((g) => g.models.length > 0)
+    .map((g) => (
+      <section key={g.title} className={cardStyles.group}>
+        <h2>{g.title}</h2>
+        <p className={cardStyles.groupNote}>{g.note}</p>
+        <div className={cardStyles.grid}>
+          {g.models.map((m) => (
+            <BikeCard key={m.slug} model={m} usdRate={settings.usdToVndRate} lang={lang} />
+          ))}
+        </div>
+      </section>
+    ));
 }

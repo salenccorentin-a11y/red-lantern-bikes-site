@@ -174,3 +174,11 @@ Owner, the same day: "The payment and rental record should merge. The only we ne
 - **Profit** = rental + insurance, minus repairs, for bikes that have gone out. Transfers are shown as a total under the table and not counted. The security deposit stays in words ("300$", "Passport") and is never counted. A booking deposit kept from a cancelled booking isn't counted.
 - **Customers table**: just the price, one line per bike, without the plates. **Older words from Notion** (Paid, Transfer, Insurance) show there only when a bike has no amount; on the booking they stay under the amounts. They can't be edited any more.
 - The `Payment` table is still in the database, unused, for online payments later.
+
+## Order of the bikes (25 December 2026, test version)
+
+Owner: "The bikes are not well organised on the main website (I'm talking about the vision and NVX125)".
+
+- **Two groups**: "No clutch" (scooters and semi-automatics), then "With a clutch", cheapest first. Bikes used to show in the order they were added, so the Vision came after the Versys X300. The groups only say whether there is a clutch: every bike is easy and can do the long ride (22 November).
+- **Same order everywhere**: bike list, booking page, one-way fees, walk-in form (`src/lib/bike-order.ts`). It comes from the type and the price, so a new model goes to the right place by itself.
+- **NVX125 and NVX155 have a card each** on the bike list; both open the shared page, on the right engine. "Other bikes" at the bottom of a bike's page still shows one card for both.

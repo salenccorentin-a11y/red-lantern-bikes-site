@@ -4,6 +4,24 @@
   gap: 20px;
 }
 
+/* The two groups of the bike list. */
+.group {
+  margin-top: 40px;
+}
+
+.group + .group {
+  margin-top: 56px;
+}
+
+.group h2 {
+  margin-bottom: 4px;
+}
+
+.groupNote {
+  margin-bottom: 18px;
+  color: var(--slate);
+}
+
 /* The motion wrapper (HoverLift) carries the lift and the glow. */
 .lift {
   display: flex;

@@ -5,6 +5,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { studioPhoto } from "./bike-photo";
 import { getSettings } from "@/server/availability";
+import { hasNoClutch, inBikeOrder } from "@/lib/bike-order";
 
 export type OneWayCity = "HANOI" | "DA_NANG";
 
@@ -13,6 +14,8 @@ export type CatalogModel = {
   slug: string;
   name: string;
   kind: string;
+  /** Automatic or semi-automatic: its group in the list. */
+  noClutch: boolean;
   dailyRate: number;
   weeklyRate: number;
   threeWeekRate: number | null;
@@ -68,7 +71,7 @@ export async function loadCatalog(db: PrismaClient): Promise<Catalog> {
   const onlineRouteIds = new Set(routes.map((r) => r.id));
 
   return {
-    models: models.map((m) => {
+    models: inBikeOrder(models).map((m) => {
       const oneWayFees: CatalogModel["oneWayFees"] = {};
       for (const fee of m.routeFees) {
         if (onlineRouteIds.has(fee.routeId) && fee.route.toCity !== "SAIGON") {
@@ -80,6 +83,7 @@ export async function loadCatalog(db: PrismaClient): Promise<Catalog> {
         slug: m.slug,
         name: m.name,
         kind: m.kind,
+        noClutch: hasNoClutch(m.kind),
         dailyRate: m.dailyRate,
         weeklyRate: m.weeklyRate,
         threeWeekRate: m.threeWeekRate,

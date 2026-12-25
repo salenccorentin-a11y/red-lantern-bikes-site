@@ -7,7 +7,7 @@
 
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { fill, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import { MAX_BIKES_ONLINE, NOT_CHOSEN, bikeList, parseAlso } from "@/lib/bike-list";
@@ -523,92 +523,107 @@ export function BookingForm(props: {
             onPointerDown={() => (pointerUsed.current = true)}
             onKeyDown={() => (pointerUsed.current = false)}
           >
-            {catalog.models.map((m) => {
-              const free = freeCount(m);
-              const price = priceFor(m);
-              const noRoute =
-                route !== null && route !== undefined && m.oneWayFees[route.toCity] === undefined;
-              // Left for this bike of the request, after the others.
-              const left = free === null ? null : free - takenByOthers(m);
-              const soldOut = left !== null && left <= 0;
-              const on = m.id === activeModel?.id;
-              const chosenFor = several
-                ? models.flatMap((other, i) => (other?.id === m.id ? [bikeN(i)] : []))
-                : [];
-              const disabled = soldOut || noRoute;
+            {[true, false].map((noClutch) => {
+              const group = catalog.models.filter((m) => m.noClutch === noClutch);
+              if (group.length === 0) return null;
               return (
-                <label
-                  key={m.id}
-                  className={`${styles.bike} ${on ? styles.bikeOn : ""} ${disabled ? styles.bikeOff : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name="bike"
-                    className={styles.visuallyHidden}
-                    checked={on}
-                    disabled={disabled}
-                    onChange={() => chooseModel(m)}
-                  />
-                  <Image
-                    src={m.image}
-                    alt=""
-                    width={1200}
-                    height={800}
-                    sizes="(max-width: 859px) 72px, 200px"
-                    className={styles.bikeImage}
-                  />
-                  <span className={styles.bikeName}>
-                    {m.name}{" "}
-                    {chosenFor.length > 0 && (
-                      <span className={styles.chosenFor}>{chosenFor.join(", ")}</span>
-                    )}
-                  </span>
-                  {/* The type and, if any, the availability note: one line in the
+                <Fragment key={String(noClutch)}>
+                  <h3 className={styles.bikeGroup}>
+                    {noClutch ? common.noClutch : common.withClutch}
+                  </h3>
+                  {group.map((m) => {
+                    const free = freeCount(m);
+                    const price = priceFor(m);
+                    const noRoute =
+                      route !== null &&
+                      route !== undefined &&
+                      m.oneWayFees[route.toCity] === undefined;
+                    // Left for this bike of the request, after the others.
+                    const left = free === null ? null : free - takenByOthers(m);
+                    const soldOut = left !== null && left <= 0;
+                    const on = m.id === activeModel?.id;
+                    const chosenFor = several
+                      ? models.flatMap((other, i) => (other?.id === m.id ? [bikeN(i)] : []))
+                      : [];
+                    const disabled = soldOut || noRoute;
+                    return (
+                      <label
+                        key={m.id}
+                        className={`${styles.bike} ${on ? styles.bikeOn : ""} ${disabled ? styles.bikeOff : ""}`}
+                      >
+                        <input
+                          type="radio"
+                          name="bike"
+                          className={styles.visuallyHidden}
+                          checked={on}
+                          disabled={disabled}
+                          onChange={() => chooseModel(m)}
+                        />
+                        <Image
+                          src={m.image}
+                          alt=""
+                          width={1200}
+                          height={800}
+                          sizes="(max-width: 859px) 72px, 200px"
+                          className={styles.bikeImage}
+                        />
+                        <span className={styles.bikeName}>
+                          {m.name}{" "}
+                          {chosenFor.length > 0 && (
+                            <span className={styles.chosenFor}>{chosenFor.join(", ")}</span>
+                          )}
+                        </span>
+                        {/* The type and, if any, the availability note: one line in the
                       phone rows; on laptop cards the note stays at the bottom. */}
-                  <span className={styles.bikeMeta}>
-                    <span className={styles.small}>{m.kind}</span>
-                    {noRoute && <span className={styles.status}>{t.notForTrip}</span>}
-                    {!noRoute && soldOut && (
-                      <span className={styles.status}>
-                        {free === 0 ? t.bookedOut : t.noMoreFree}
-                      </span>
-                    )}
-                    {!noRoute && left !== null && left > 0 && left <= 2 && (
-                      <span className={styles.statusLow}>{fill(t.onlyLeft, { n: left })}</span>
-                    )}
-                  </span>
-                  {price?.ok ? (
-                    <span className={styles.price}>
-                      {formatVnd(price.quote.rentalVnd + price.quote.oneWayFeeVnd)}
-                      <span>
-                        {" "}
-                        {usd(price.quote.rentalVnd + price.quote.oneWayFeeVnd)}{" "}
-                        {fill(t.forDays, { days: daysLabel(price.quote.days) })}
-                      </span>
-                    </span>
-                  ) : (
-                    <span className={styles.price}>
-                      {formatVnd(m.dailyRate)}
-                      <span>
-                        {" "}
-                        {usd(m.dailyRate)} {t.perDay}
-                      </span>
-                    </span>
-                  )}
-                  {route && m.oneWayFees[route.toCity] !== undefined && (
-                    <span className={`${styles.small} ${styles.bikeNote}`}>
-                      {/* Only the price of a whole trip has the fee in it, not the price per day. */}
-                      {fill(price?.ok ? t.inclFee : t.plusFee, {
-                        fee: formatVnd(m.oneWayFees[route.toCity]!),
-                      })}
-                    </span>
-                  )}
-                  {!price?.ok && !route && (
-                    <span className={`${styles.small} ${styles.bikeNote}`}>
-                      {fill(t.fromLongest, { price: formatVnd(lowestRate(m)) })}
-                    </span>
-                  )}
-                </label>
+                        <span className={styles.bikeMeta}>
+                          <span className={styles.small}>{m.kind}</span>
+                          {noRoute && <span className={styles.status}>{t.notForTrip}</span>}
+                          {!noRoute && soldOut && (
+                            <span className={styles.status}>
+                              {free === 0 ? t.bookedOut : t.noMoreFree}
+                            </span>
+                          )}
+                          {!noRoute && left !== null && left > 0 && left <= 2 && (
+                            <span className={styles.statusLow}>
+                              {fill(t.onlyLeft, { n: left })}
+                            </span>
+                          )}
+                        </span>
+                        {price?.ok ? (
+                          <span className={styles.price}>
+                            {formatVnd(price.quote.rentalVnd + price.quote.oneWayFeeVnd)}
+                            <span>
+                              {" "}
+                              {usd(price.quote.rentalVnd + price.quote.oneWayFeeVnd)}{" "}
+                              {fill(t.forDays, { days: daysLabel(price.quote.days) })}
+                            </span>
+                          </span>
+                        ) : (
+                          <span className={styles.price}>
+                            {formatVnd(m.dailyRate)}
+                            <span>
+                              {" "}
+                              {usd(m.dailyRate)} {t.perDay}
+                            </span>
+                          </span>
+                        )}
+                        {route && m.oneWayFees[route.toCity] !== undefined && (
+                          <span className={`${styles.small} ${styles.bikeNote}`}>
+                            {/* Only the price of a whole trip has the fee in it, not the price per day. */}
+                            {fill(price?.ok ? t.inclFee : t.plusFee, {
+                              fee: formatVnd(m.oneWayFees[route.toCity]!),
+                            })}
+                          </span>
+                        )}
+                        {!price?.ok && !route && (
+                          <span className={`${styles.small} ${styles.bikeNote}`}>
+                            {fill(t.fromLongest, { price: formatVnd(lowestRate(m)) })}
+                          </span>
+                        )}
+                      </label>
+                    );
+                  })}
+                </Fragment>
               );
             })}
           </div>

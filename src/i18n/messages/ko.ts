@@ -31,6 +31,8 @@ export const ko: Messages = {
     privacy: "개인정보 처리방침 (영어)",
   },
   common: {
+    noClutch: "클러치 없음",
+    withClutch: "클러치 있음",
     aDay: "1일",
     included: "모든 오토바이에 포함",
     bookABike: "오토바이 예약",
@@ -124,6 +126,9 @@ export const ko: Messages = {
     photoAlt: "긴 여행을 위해 짐을 실은 오토바이",
     pricesNote:
       "가격은 1일 기준입니다. 오래 탈수록 1일 요금이 낮아지며, 그 요금이 대여 기간 모든 날에 적용됩니다. 각 오토바이 페이지에서 요금을 확인하세요.",
+    noClutchNote: "자동 스쿠터와 반자동 오토바이입니다.",
+    withClutchNote: "왼쪽에 클러치 레버가 있는 수동 오토바이입니다.",
+    scooterEngine: "{cc}cc 자동 스쿠터: 스로틀만 돌리면 출발.",
   },
   bike: {
     allBikes: "모든 오토바이",

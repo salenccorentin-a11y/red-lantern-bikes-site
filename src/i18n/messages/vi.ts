@@ -31,6 +31,8 @@ export const vi: Messages = {
     privacy: "Quyền riêng tư",
   },
   common: {
+    noClutch: "Không có côn tay",
+    withClutch: "Có côn tay",
     aDay: "một ngày",
     included: "Đi kèm mỗi xe",
     bookABike: "Đặt xe",
@@ -124,6 +126,9 @@ export const vi: Messages = {
     photoAlt: "Một chiếc xe chở đầy hành lý, sẵn sàng cho chuyến đi dài",
     pricesNote:
       "Giá tính theo ngày. Thuê càng lâu, giá mỗi ngày càng rẻ, và áp dụng cho mọi ngày của chuyến thuê. Trang của từng xe có bảng giá riêng.",
+    noClutchNote: "Xe tay ga và xe số.",
+    withClutchNote: "Xe có cần côn ở bên trái.",
+    scooterEngine: "Xe tay ga {cc}cc: vặn ga là đi.",
   },
   bike: {
     allBikes: "Tất cả xe",

@@ -33,6 +33,8 @@ export const en = {
     privacy: "Privacy",
   },
   common: {
+    noClutch: "No clutch",
+    withClutch: "With a clutch",
     aDay: "a day",
     included: "Included with every bike",
     bookABike: "Book a bike",
@@ -128,6 +130,9 @@ export const en = {
     photoAlt: "A bike loaded with luggage, ready for a long ride",
     pricesNote:
       "Prices are per day. The longer you ride, the lower the price per day, and it applies to every day of the rental. Each bike's page shows its prices.",
+    noClutchNote: "Automatic scooters and semi-automatics.",
+    withClutchNote: "Manual bikes, with a clutch lever on the left.",
+    scooterEngine: "An automatic scooter with a {cc}cc engine: twist and go.",
   },
   bike: {
     allBikes: "All bikes",

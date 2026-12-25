@@ -206,6 +206,17 @@
   margin-top: 10px;
 }
 
+/* "No clutch" and "With a clutch", across the whole width. */
+.bikeGroup {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+  font-size: var(--text-base);
+}
+
+.bikeGroup:not(:first-child) {
+  margin-top: 16px;
+}
+
 .bike {
   position: relative;
   display: flex;

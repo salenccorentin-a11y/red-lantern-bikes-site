@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BIKE_CONTENT, OTHER_BIKES, pageSlug } from "@/content/bikes";
+import { bikeHref } from "@/i18n/bike-href";
 import { onePerPage, otherBikes, type PublicModel } from "./fleet";
 
 const model = (slug: string, name: string, dailyRate: number, units = 1): PublicModel => ({
@@ -28,6 +29,14 @@ describe("pageSlug", () => {
     expect(pageSlug("yamaha-nvx155")).toBe("yamaha-nvx125");
     expect(pageSlug("yamaha-nvx125")).toBe("yamaha-nvx125");
     expect(pageSlug("honda-xr150")).toBe("honda-xr150");
+  });
+});
+
+describe("bikeHref", () => {
+  it("opens the shared page on the NVX155, in the visitor's language", () => {
+    expect(bikeHref("en", "yamaha-nvx155")).toBe("/bikes/yamaha-nvx125#yamaha-nvx155");
+    expect(bikeHref("fr", "yamaha-nvx155")).toBe("/fr/bikes/yamaha-nvx125#yamaha-nvx155");
+    expect(bikeHref("en", "yamaha-nvx125")).toBe("/bikes/yamaha-nvx125");
   });
 });
 
