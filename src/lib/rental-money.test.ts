@@ -1,33 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { parseVnd, rentalMoney, splitVnd, type PricedBooking } from "@/lib/rental-money";
+import { isPaid, parseVnd, rentalAmounts, splitVnd } from "@/lib/rental-money";
 
-const booking = (over: Partial<PricedBooking> = {}): PricedBooking => ({
-  status: "CONFIRMED",
-  oneWayFeeVnd: 1_600_000,
-  totalVnd: 5_000_000,
-  addOns: [
-    { totalVnd: 400_000, addOn: { slug: "insurance" } },
-    { totalVnd: 100_000, addOn: { slug: "full-face-helmet" } },
-  ],
-  ...over,
-});
-
-describe("rentalMoney", () => {
+describe("rentalAmounts", () => {
   it("splits a price into rental (extras included), insurance and transfer", () => {
-    expect(rentalMoney([booking()])).toEqual({
+    expect(
+      rentalAmounts({
+        oneWayFeeVnd: 1_600_000,
+        totalVnd: 5_000_000,
+        addOns: [
+          { totalVnd: 400_000, addOn: { slug: "insurance" } },
+          { totalVnd: 100_000, addOn: { slug: "full-face-helmet" } },
+        ],
+      }),
+    ).toEqual({
       rentalVnd: 3_000_000,
       insuranceVnd: 400_000,
       transferVnd: 1_600_000,
       totalVnd: 5_000_000,
-      paid: false,
     });
   });
-  it("adds up the bikes, and is paid once every bike has gone out", () => {
-    const plain = { oneWayFeeVnd: 0, addOns: [], totalVnd: 1_000_000 };
-    const out = booking({ ...plain, status: "CHECKED_OUT" });
-    expect(rentalMoney([out, booking(plain)])).toMatchObject({ totalVnd: 2_000_000, paid: false });
-    expect(rentalMoney([out, booking({ ...plain, status: "COMPLETED" })]).paid).toBe(true);
-    expect(rentalMoney([]).paid).toBe(false);
+  it("is paid once the bike has gone out", () => {
+    const paid = ["PENDING_PAYMENT", "CONFIRMED", "CHECKED_OUT", "COMPLETED", "CANCELLED"];
+    expect(paid.filter((status) => isPaid({ status }))).toEqual(["CHECKED_OUT", "COMPLETED"]);
   });
 });
 

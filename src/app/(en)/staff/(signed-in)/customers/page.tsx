@@ -11,7 +11,6 @@ import { Suspense } from "react";
 import { formatDisplayDate, formatShortDate, toIsoDate, todayInSaigon } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { lateLabel } from "@/lib/late";
-import { formatVnd } from "@/lib/money";
 import { linkBookingsToCustomers, listCustomers } from "@/server/customers";
 import {
   archiveCount,
@@ -230,18 +229,6 @@ const STATUS_CLASS: Record<string, string> = {
   Returned: list.returned,
 };
 
-/** An amount of the rental record, then what was noted in words before. */
-function amountText(vnd: number, note: string | null): string | null {
-  return [vnd > 0 && formatVnd(vnd), note].filter(Boolean).join("\n") || null;
-}
-
-/** The rental amount; a bike that hasn't gone out isn't paid yet. */
-function rentalText(r: RentalRow): string | null {
-  const amount = amountText(r.money.rentalVnd, r.paid);
-  const waiting = r.status === "Upcoming" || r.status === "Request";
-  return waiting && r.money.totalVnd > 0 && !r.paid ? `${amount}\nNot paid yet` : amount;
-}
-
 function depositText(r: RentalRow): string | null {
   return r.depositHeld ? `${r.deposit}\nNot marked as given back` : r.deposit;
 }
@@ -315,10 +302,10 @@ function RentalLine({ r, tab, year }: { r: RentalRow; tab: RentalTab; year: numb
         </div>
       </td>
       {cell("Destination", r.destination)}
-      {cell("Rental", rentalText(r))}
-      {cell("Transfer", amountText(r.money.transferVnd, r.transfer))}
+      {cell("Rental", r.rental)}
+      {cell("Transfer", r.transfer)}
       {cell("Deposit", depositText(r))}
-      {cell("Insurance", amountText(r.money.insuranceVnd, r.insurance))}
+      {cell("Insurance", r.insurance)}
       {cell("Helmet", r.helmet)}
       {cell("Notes", r.notes, true)}
       {cell("Problems on the way", r.problems, true)}
@@ -447,10 +434,10 @@ function FitLine({ r, year }: { r: RentalRow; year: number }) {
         ))}
       </td>
       {cell(r.destination)}
-      {cell(rentalText(r))}
-      {cell(amountText(r.money.transferVnd, r.transfer))}
+      {cell(r.rental)}
+      {cell(r.transfer)}
       {cell(depositText(r))}
-      {cell(amountText(r.money.insuranceVnd, r.insurance))}
+      {cell(r.insurance)}
       {cell(r.helmet)}
       {cell(r.notes)}
       {cell(r.problems)}

@@ -52,7 +52,7 @@ describe("rental list", () => {
       status: "On the road",
       days: 16,
       destination: "Hanoi",
-      paid: "323$ x 2",
+      rental: "323$ x 2",
       deposit: "900e Coco",
       helmet: "2FF 20$",
     });
@@ -95,9 +95,14 @@ describe("rental list", () => {
     expect(before.deposit).toBe("900e Coco");
 
     const [one, two] = before.bikes;
-    await db.booking.update({ where: { id: two.id }, data: { depositNote: "Passport" } });
+    await db.booking.update({
+      where: { id: two.id },
+      data: { depositNote: "Passport", helmetNote: "No" },
+    });
     const [after] = await listRentals(db, "active");
-    expect(after.deposit).toBe(`${one.plate}: 900e Coco\n${two.plate}: Passport`);
+    expect(after.helmet).toBe(`${one.plate}: 2FF 20$\n${two.plate}: No`);
+    // Money columns: one line per bike, without the plates.
+    expect(after.deposit).toBe("900e Coco\nPassport");
   });
 
   it("says how many days late, and whether the deposit went back", async () => {
@@ -130,8 +135,7 @@ describe("rental list", () => {
     });
     const [after] = await listRentals(db, "active");
     expect(after).toMatchObject({
-      paid: "323$ x 2", // Notion's words stay next to the amount
-      money: { rentalVnd: 1_800_000, totalVnd: 1_800_000 },
+      rental: "1.800.000₫", // instead of Notion's words
       deposit: "Passport",
       notes: "Side box",
       problems: "80k spark plug",

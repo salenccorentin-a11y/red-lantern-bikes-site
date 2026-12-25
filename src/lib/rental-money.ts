@@ -9,7 +9,6 @@
 export const INSURANCE_SLUG = "insurance";
 
 export type PricedBooking = {
-  status: string;
   oneWayFeeVnd: number;
   totalVnd: number;
   addOns: { totalVnd: number; addOn: { slug: string } }[];
@@ -24,7 +23,7 @@ export type RentalAmounts = {
   totalVnd: number;
 };
 
-export function rentalAmounts(b: Omit<PricedBooking, "status">): RentalAmounts {
+export function rentalAmounts(b: PricedBooking): RentalAmounts {
   const insuranceVnd = b.addOns
     .filter((a) => a.addOn.slug === INSURANCE_SLUG)
     .reduce((sum, a) => sum + a.totalVnd, 0);
@@ -39,19 +38,6 @@ export function rentalAmounts(b: Omit<PricedBooking, "status">): RentalAmounts {
 /** Checked out (or already back) means the shop has the full payment. */
 export function isPaid(b: { status: string }): boolean {
   return b.status === "CHECKED_OUT" || b.status === "COMPLETED";
-}
-
-/** A whole rental: one booking per bike, added up. */
-export function rentalMoney(bookings: PricedBooking[]): RentalAmounts & { paid: boolean } {
-  const parts = bookings.map(rentalAmounts);
-  const sum = (of: (a: RentalAmounts) => number) => parts.reduce((t, a) => t + of(a), 0);
-  return {
-    rentalVnd: sum((a) => a.rentalVnd),
-    insuranceVnd: sum((a) => a.insuranceVnd),
-    transferVnd: sum((a) => a.transferVnd),
-    totalVnd: sum((a) => a.totalVnd),
-    paid: bookings.length > 0 && bookings.every(isPaid),
-  };
 }
 
 /**

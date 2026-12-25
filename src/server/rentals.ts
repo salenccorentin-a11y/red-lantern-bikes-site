@@ -9,8 +9,8 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { CITY_NAME } from "@/lib/cities";
 import { parseIsoDate, todayInSaigon } from "@/lib/dates";
 import { daysLate } from "@/lib/late";
-import { groupRentals, mergeNotes, rentalKey } from "@/lib/rental-group";
-import { rentalMoney } from "@/lib/rental-money";
+import { groupRentals, mergeNotes, pricePerBike, rentalKey } from "@/lib/rental-group";
+import { rentalAmounts } from "@/lib/rental-money";
 import { checkIn } from "@/server/booking-admin";
 
 export type RentalTab = "active" | "archive";
@@ -102,6 +102,11 @@ export async function listRentals(
     // Each bike has its own record: show them all, not only the first one's.
     const merged = (of: (b: (typeof list)[number], i: number) => string | null) =>
       mergeNotes(list.map((b, i) => ({ bike: b.bike?.plate ?? b.bikeModel.name, text: of(b, i) })));
+    const amounts = list.map(rentalAmounts);
+    const price = (
+      part: "rentalVnd" | "insuranceVnd" | "transferVnd",
+      note: (b: (typeof list)[number]) => string | null,
+    ) => pricePerBike(list.map((b, i) => ({ vnd: amounts[i][part], note: note(b) })));
     return {
       key: first.id,
       ids: list.map((b) => b.id),
@@ -118,17 +123,17 @@ export async function listRentals(
         0,
         ...list.filter((b) => b.status === "CHECKED_OUT").map((b) => daysLate(b.endDate, today)),
       ),
-      money: rentalMoney(list),
-      // Free text from Notion and before the amounts were recorded (Dec 2026).
-      paid: merged((b) => b.paidNote),
-      transfer: merged((b) => b.transferNote),
-      deposit: merged((b) => b.depositNote),
+      // The amounts of the rental record. The notes are free text from Notion
+      // and from before the amounts were recorded (Dec 2026).
+      rental: price("rentalVnd", (b) => b.paidNote),
+      transfer: price("transferVnd", (b) => b.transferNote),
+      deposit: pricePerBike(list.map((b) => ({ note: b.depositNote }))),
       /** Returned, but the deposit isn't marked as given back. */
       depositHeld:
         status === "Returned" &&
         !first.archivedAt &&
         list.some((b) => b.depositNote?.trim() && !b.depositReturnedAt),
-      insurance: merged((b) => b.insuranceNote),
+      insurance: price("insuranceVnd", (b) => b.insuranceNote),
       helmet: merged((b) => b.helmetNote),
       notes: merged((_, i) => split[i].notes),
       problems: merged((b) => b.problemsNote),

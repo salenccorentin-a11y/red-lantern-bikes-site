@@ -172,5 +172,5 @@ Owner, the same day: "The payment and rental record should merge. The only we ne
 - **One set of figures**: the amounts are the booking's own prices, already filled in. Changing one changes the price everywhere. Extras like helmets count in the rental amount. An emptied rental amount goes back to the usual price. VND only: "350$" is refused.
 - **Checked out = paid in full.** Nothing else marks a rental as paid. Extending a rental that's out adds the extra days to the amounts, so they count as paid too.
 - **Profit** = rental + insurance, minus repairs, for bikes that have gone out. Transfers are shown as a total under the table and not counted. The security deposit stays in words ("300$", "Passport") and is never counted. A booking deposit kept from a cancelled booking isn't counted.
-- **Older words from Notion** (Paid, Transfer, Insurance) still show next to the amounts; they can't be edited any more.
+- **Customers table**: just the price, one line per bike, without the plates. **Older words from Notion** (Paid, Transfer, Insurance) show there only when a bike has no amount; on the booking they stay under the amounts. They can't be edited any more.
 - The `Payment` table is still in the database, unused, for online payments later.
