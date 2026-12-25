@@ -452,60 +452,6 @@
 }
 
 /* Price, received, still to pay. */
-.sums {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 10px;
-  margin: 0 0 14px;
-}
-
-.sums div {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-
-.sums dt {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.sums dd {
-  margin: 2px 0 0;
-  font-size: 18px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.sums .owed dd {
-  color: var(--lantern-ink);
-}
-
-.payments {
-  list-style: none;
-  margin: 0 0 16px;
-  padding: 0;
-  font-size: 14px;
-}
-
-.payments li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.payments form {
-  margin-left: auto;
-}
-
-.crossedOut {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
 .more summary {
   min-height: 40px;
   padding: 8px 0;

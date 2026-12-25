@@ -1,49 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { parseVnd, rentalMoney, splitVnd, type PaymentLine } from "@/lib/rental-money";
+import { parseVnd, rentalMoney, splitVnd, type PricedBooking } from "@/lib/rental-money";
 
-const pay = (
-  amountVnd: number,
-  purpose: PaymentLine["purpose"] = "BALANCE",
-  status: PaymentLine["status"] = "PAID",
-): PaymentLine => ({ amountVnd, purpose, status });
+const booking = (over: Partial<PricedBooking> = {}): PricedBooking => ({
+  status: "CONFIRMED",
+  oneWayFeeVnd: 1_600_000,
+  totalVnd: 5_000_000,
+  addOns: [
+    { totalVnd: 400_000, addOn: { slug: "insurance" } },
+    { totalVnd: 100_000, addOn: { slug: "full-face-helmet" } },
+  ],
+  ...over,
+});
 
 describe("rentalMoney", () => {
-  it("takes the payments off the price of all the bikes together", () => {
-    expect(
-      rentalMoney([
-        { totalVnd: 3_000_000, payments: [pay(500_000, "DEPOSIT"), pay(2_000_000)] },
-        { totalVnd: 2_000_000, payments: [] },
-      ]),
-    ).toEqual({
+  it("splits a price into rental (extras included), insurance and transfer", () => {
+    expect(rentalMoney([booking()])).toEqual({
+      rentalVnd: 3_000_000,
+      insuranceVnd: 400_000,
+      transferVnd: 1_600_000,
       totalVnd: 5_000_000,
-      receivedVnd: 2_500_000,
-      dueVnd: 2_500_000,
-      hasPayments: true,
+      paid: false,
     });
   });
-  it("doesn't count late fees or damage as paying for the rental", () => {
-    const money = rentalMoney([
-      { totalVnd: 1_000_000, payments: [pay(300_000, "EXTRA"), pay(200_000, "DAMAGE")] },
-    ]);
-    expect(money).toMatchObject({ receivedVnd: 500_000, dueVnd: 1_000_000 });
-  });
-  it("puts refunds back and ignores crossed-out payments", () => {
-    const money = rentalMoney([
-      {
-        totalVnd: 1_000_000,
-        payments: [pay(1_000_000), pay(-200_000, "REFUND"), pay(900_000, "BALANCE", "CANCELLED")],
-      },
-    ]);
-    expect(money).toMatchObject({ receivedVnd: 800_000, dueVnd: 200_000 });
-  });
-  it("doesn't guess what's due while a bike has no price", () => {
-    expect(rentalMoney([{ totalVnd: 0, payments: [] }]).dueVnd).toBeNull();
-    expect(
-      rentalMoney([
-        { totalVnd: 1_000_000, payments: [] },
-        { totalVnd: 0, payments: [] },
-      ]).dueVnd,
-    ).toBeNull();
+  it("adds up the bikes, and is paid once every bike has gone out", () => {
+    const plain = { oneWayFeeVnd: 0, addOns: [], totalVnd: 1_000_000 };
+    const out = booking({ ...plain, status: "CHECKED_OUT" });
+    expect(rentalMoney([out, booking(plain)])).toMatchObject({ totalVnd: 2_000_000, paid: false });
+    expect(rentalMoney([out, booking({ ...plain, status: "COMPLETED" })]).paid).toBe(true);
+    expect(rentalMoney([]).paid).toBe(false);
   });
 });
 

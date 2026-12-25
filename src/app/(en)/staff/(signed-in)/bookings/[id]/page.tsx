@@ -13,7 +13,7 @@ import { db } from "@/lib/db";
 import { daysLate, lateLabel } from "@/lib/late";
 import { formatVnd } from "@/lib/money";
 import { daysSinceOilChange, nextOilReminder, oilReminderDue, whatsappDigits } from "@/lib/oil";
-import { rentalMoney } from "@/lib/rental-money";
+import { isPaid } from "@/lib/rental-money";
 import { messagesFor, whatsappTo } from "@/lib/staff-messages";
 import { bikesToSwapTo, swapFrom } from "@/server/bike-swap";
 import { linkBookingsToCustomers } from "@/server/customers";
@@ -26,14 +26,13 @@ import {
   changeDatesAction,
   archiveBookingAction,
   declineRequestAction,
-  saveRecordAction,
   sendWorkshopAction,
   swapBikeAction,
   unarchiveBookingAction,
   undoCheckInAction,
 } from "./actions";
-import { CheckInForm, CheckOutForm, HandoverNotes } from "./handover";
-import { RentalMoneyPanel } from "./money";
+import { CheckInForm, HandoverNotes } from "./handover";
+import { RentalRecord } from "./record";
 import styles from "../../../staff.module.css";
 
 const STATUS: Record<string, string> = {
@@ -65,8 +64,7 @@ async function BookingAdmin(props: {
     include: {
       bike: true,
       bikeModel: true,
-      addOns: true,
-      payments: true,
+      addOns: { include: { addOn: { select: { slug: true } } } },
       createdBy: { select: { name: true } },
       customer: { select: { id: true, phone: true } },
     },
@@ -110,7 +108,6 @@ async function BookingAdmin(props: {
 
   // One message covers all the bikes of the rental still in the same state.
   const together = [booking, ...siblings.filter((b) => b.status === booking.status)];
-  const money = rentalMoney([booking, ...siblings]);
   const phone = booking.customer?.phone ?? booking.customerPhone;
   const messages = messagesFor(booking.status, late > 0, {
     name: booking.customerName,
@@ -120,9 +117,6 @@ async function BookingAdmin(props: {
     endDate: toIsoDate(booking.endDate),
     dropoffCity: booking.dropoffCity,
     depositVnd: together.reduce((sum, b) => sum + b.depositVnd, 0),
-    // Without a recorded payment, a deposit may have been paid and not noted:
-    // better no amount than a wrong one.
-    dueVnd: money.hasPayments ? money.dueVnd : null,
     siteUrl: process.env.SITE_URL ?? "http://localhost:3000",
   }).filter((m) => m.id !== "deposit" || booking.depositVnd > 0);
 
@@ -288,20 +282,28 @@ async function BookingAdmin(props: {
                 <th>Total</th>
                 <th className={styles.num}>{formatVnd(booking.totalVnd)}</th>
               </tr>
-              <tr>
-                <td>Deposit (non-refundable)</td>
-                <td className={styles.num}>{formatVnd(booking.depositVnd)}</td>
-              </tr>
-              <tr>
-                <td>Balance at pick-up</td>
-                <td className={styles.num}>{formatVnd(booking.balanceVnd)}</td>
-              </tr>
+              {isPaid(booking) ? (
+                <tr>
+                  <td colSpan={2}>Paid in full</td>
+                </tr>
+              ) : (
+                <>
+                  <tr>
+                    <td>Deposit (non-refundable)</td>
+                    <td className={styles.num}>{formatVnd(booking.depositVnd)}</td>
+                  </tr>
+                  <tr>
+                    <td>Balance at pick-up</td>
+                    <td className={styles.num}>{formatVnd(booking.balanceVnd)}</td>
+                  </tr>
+                </>
+              )}
             </tbody>
           </table>
-          {booking.source === "ONLINE" && (
+          {booking.source === "ONLINE" && !isPaid(booking) && (
             <p className={styles.muted}>
               There is no online payment: after accepting, arrange the deposit with the customer
-              directly and record it under Payments.
+              directly.
             </p>
           )}
         </section>
@@ -396,9 +398,12 @@ async function BookingAdmin(props: {
         </section>
       )}
 
+      <RentalRecord booking={booking} siblings={siblings} canCheckOut={canCheckOut} />
+
       <section className={styles.panel}>
-        <h2>{canCheckOut ? "Pick-up" : canCheckIn ? "Return" : "Pick-up and return"}</h2>
-        {canCheckOut && <CheckOutForm b={booking} />}
+        <h2>
+          {canCheckOut ? "Damage or cancellation" : canCheckIn ? "Return" : "Pick-up and return"}
+        </h2>
         {canCheckIn && <CheckInForm b={booking} />}
         {(canCheckIn || booking.status === "COMPLETED") && <HandoverNotes b={booking} />}
         {booking.status === "COMPLETED" && !booking.archivedAt && booking.bike && (
@@ -428,8 +433,6 @@ async function BookingAdmin(props: {
         )}
       </section>
 
-      <RentalMoneyPanel booking={booking} others={siblings} />
-
       {canChangeDates && (
         <section className={styles.panel} id="dates">
           <h2>Change dates or extend</h2>
@@ -439,9 +442,9 @@ async function BookingAdmin(props: {
             <p className={styles.muted}>
               The bike&apos;s days move with the dates, after checking nobody else has it booked.
               {booking.priceAgreed
-                ? " The agreed price goes up or down by the usual price of the days added or removed."
+                ? " The amount you set goes up or down by the usual price of the days added or removed."
                 : booking.source === "IMPORT"
-                  ? " The money stays in the rental record below."
+                  ? " The amounts stay as they are in the rental record."
                   : " The price is worked out again for the new number of days."}
               {onTheRoad ? " The bike is out, so only the return date can change." : ""}
             </p>
@@ -581,68 +584,6 @@ async function BookingAdmin(props: {
           />
         </section>
       )}
-
-      <section className={styles.panel}>
-        <h2>Rental record</h2>
-        {siblings.length > 0 && (
-          <p className={styles.muted}>
-            Rented with {siblings.length === 1 ? "another bike" : `${siblings.length} other bikes`}:{" "}
-            {siblings.map((b, i) => (
-              <span key={b.id}>
-                {i > 0 ? ", " : ""}
-                <Link href={`/staff/bookings/${b.id}`}>{b.bike?.plate ?? "bike"}</Link>
-              </span>
-            ))}
-            . Each bike keeps its own record.
-          </p>
-        )}
-        <form action={saveRecordAction} className={styles.form}>
-          <input type="hidden" name="id" value={booking.id} />
-          <div className={styles.inlineForm}>
-            {(
-              [
-                ["paid", "Paid", booking.paidNote, "e.g. 350$ or 1.8ml VND"],
-                ["transfer", "Transfer", booking.transferNote, "e.g. 60$"],
-                ["deposit", "Deposit", booking.depositNote, "e.g. 450e Coco, Passport"],
-                ["insurance", "Insurance", booking.insuranceNote, "e.g. No, Yes 5$/day"],
-                ["helmet", "Helmet", booking.helmetNote, "e.g. FF 20$"],
-              ] as const
-            ).map(([name, label, value, placeholder]) => (
-              <label key={name} className={styles.field}>
-                <span>{label}</span>
-                <input
-                  name={name}
-                  defaultValue={value ?? ""}
-                  placeholder={placeholder}
-                  maxLength={500}
-                />
-              </label>
-            ))}
-          </div>
-          <label className={styles.field}>
-            <span>Notes (only staff see these)</span>
-            <textarea
-              name="notes"
-              rows={3}
-              defaultValue={booking.staffNote ?? ""}
-              maxLength={2000}
-            />
-          </label>
-          <label className={styles.field}>
-            <span>Problems on the way</span>
-            <textarea
-              name="problems"
-              rows={2}
-              defaultValue={booking.problemsNote ?? ""}
-              maxLength={2000}
-              placeholder="e.g. 80k spark plug"
-            />
-          </label>
-          <div>
-            <button className={styles.secondary}>Save rental record</button>
-          </div>
-        </form>
-      </section>
 
       {booking.status === "COMPLETED" && (
         <section className={styles.panel}>

@@ -340,8 +340,12 @@ export async function changeDates(
             }
             let addOnsVnd = 0;
             for (const a of b.addOns) {
+              // Moves by the days added or removed, so an amount staff corrected
+              // in the rental record keeps its difference.
               const lineVnd =
-                a.pricing === "PER_DAY" ? a.unitPrice * days * a.quantity : a.totalVnd;
+                a.pricing === "PER_DAY"
+                  ? Math.max(0, a.totalVnd + a.unitPrice * (days - b.days) * a.quantity)
+                  : a.totalVnd;
               addOnsVnd += lineVnd;
               if (lineVnd !== a.totalVnd) {
                 await tx.bookingAddOn.update({ where: { id: a.id }, data: { totalVnd: lineVnd } });

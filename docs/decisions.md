@@ -82,7 +82,7 @@ Not in use yet: see "Booking requests" above.
 - **Two roles.** Owners see profit and can change prices and settings; staff handle bookings, bikes, maintenance and the incident log. There is always at least one active owner, and nobody can remove their own owner access.
 - **Requests can be checked out** without being accepted first (handing over the bike is the answer): the customer pays at the counter.
 - **Early returns.** Checking in a Saigon round trip before its end date frees the remaining days (after the cleaning gap) so the bike can be rented again. The price doesn't change. One-way trips keep their train-back days.
-- **Profit per bike** = revenue from rentals where the bike actually went out (counted in the period the rental started) minus the incident and repair log's parts, labour and other costs, plus anything recovered from the customer or insurer. Changed on 25 December 2026: see "Staff area: late bikes, swaps, payments".
+- **Profit per bike** = revenue from rentals where the bike actually went out (counted in the period the rental started) minus the incident and repair log's parts, labour and other costs, plus anything recovered from the customer or insurer. Changed on 25 December 2026: see "One rental record".
 
 ## Fleet and prices from the staff area (18 November 2026)
 
@@ -159,9 +159,18 @@ Ten improvements the owner picked from a review of the staff area.
 - **A bike can't be checked out twice**: the previous rental has to be marked returned first, or the booking gets another bike.
 - **Undo a return** (`undoCheckIn`): the rental gets its days back, unless the bike was booked or blocked meanwhile. Not once it's in the archive.
 - **Swap the bike** (`src/server/bike-swap.ts`): before pick-up all the days move; on the road the first bike keeps its days up to today. Any free bike can be chosen, the price stays, and the change is written in the staff note. The first bike can be blocked for repair in the same step.
-- **WhatsApp buttons** (`src/lib/staff-messages.ts`) only open WhatsApp with a text ready; staff send it. The amount left to pay is mentioned only when a payment is recorded, so a deposit nobody noted can't give a wrong amount.
-- **Pick-up and return checklist**: security deposit, odometer, helmets, Workshop link. All optional. No fuel level: the shop doesn't check it. Never a passport number.
-- **Payments** are typed in by staff, in VND, on the booking; a mistake is crossed out, never deleted. The money of a rental of several bikes is added up together. Late fees and damage don't count towards the rental price. The pick-up reminder email uses the recorded payments once there are any.
-- **Agreed price**: one total for the whole rental, shared between the bikes by their usual price. It changes the rental line, so every price list still adds up. Extending adds the usual price of the extra days.
-- **Profit** uses the money received; a rental with no payment recorded counts at its booked price, in its own column. Kept deposits count. Damage payments don't, because the repair log already takes them off the costs.
+- **WhatsApp buttons** (`src/lib/staff-messages.ts`) only open WhatsApp with a text ready; staff send it.
+- **Pick-up and return checklist**: odometer, helmets, Workshop link. All optional. No fuel level: the shop doesn't check it. Never a passport number.
+- **Agreed price** (walk-in form): one total for the whole rental, shared between the bikes by their usual price. It changes the rental line, so every price list still adds up. Extending adds the usual price of the extra days.
 - **Search** shows the whole rental when one of its bikes matches, so Returned and Archive never split a group.
+
+## One rental record (25 December 2026)
+
+Owner, the same day: "The payment and rental record should merge. The only we need to record for benefits is how much was paid for rental, insurance, transfer (which we don't make profit on) and security deposit (same). When the bike is marked as checked out, it means we got the full payment."
+
+- **One form per bike** (`src/server/rental-record.ts`): rental, insurance, transfer, security deposit, helmet, notes, problems, and the check-out button. The list of payments and the separate agreed price are gone from the booking page.
+- **One set of figures**: the amounts are the booking's own prices, already filled in. Changing one changes the price everywhere. Extras like helmets count in the rental amount. An emptied rental amount goes back to the usual price. VND only: "350$" is refused.
+- **Checked out = paid in full.** Nothing else marks a rental as paid. Extending a rental that's out adds the extra days to the amounts, so they count as paid too.
+- **Profit** = rental + insurance, minus repairs, for bikes that have gone out. Transfers are shown as a total under the table and not counted. The security deposit stays in words ("300$", "Passport") and is never counted. A booking deposit kept from a cancelled booking isn't counted.
+- **Older words from Notion** (Paid, Transfer, Insurance) still show next to the amounts; they can't be edited any more.
+- The `Payment` table is still in the database, unused, for online payments later.

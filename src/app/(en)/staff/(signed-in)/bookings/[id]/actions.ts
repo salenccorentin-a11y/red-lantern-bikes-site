@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { addDays, formatDisplayDate, toIsoDate } from "@/lib/dates";
 import { formatVnd } from "@/lib/money";
-import { parseVnd, VND_HINT } from "@/lib/rental-money";
 import { staffMessage, whatsappTo } from "@/lib/staff-messages";
 import { swapBike } from "@/server/bike-swap";
 import { changeDates, checkIn, checkOut, undoCheckIn } from "@/server/booking-admin";
@@ -16,8 +15,8 @@ import {
 } from "@/server/booking-requests";
 import { cancelBooking } from "@/server/bookings";
 import { savePickup, saveReturn } from "@/server/handover";
-import { cancelPayment, recordPayment, setAgreedPrice } from "@/server/payments";
-import { archiveRental, saveRentalRecord, unarchiveRental } from "@/server/rentals";
+import { saveRentalRecord, type RecordInput } from "@/server/rental-record";
+import { archiveRental, unarchiveRental } from "@/server/rentals";
 import { requireStaff } from "@/server/staff-session";
 
 function back(id: string, message: { done?: string; error?: string; undo?: "return" }): never {
@@ -60,7 +59,6 @@ const text = (form: FormData, name: string) => String(form.get(name) ?? "");
 const pickupInput = (form: FormData) => ({
   odometer: text(form, "odometer"),
   helmets: text(form, "helmets"),
-  deposit: text(form, "deposit"),
   workshopSent: form.get("workshop") === "yes",
 });
 
@@ -70,14 +68,43 @@ const returnInput = (form: FormData) => ({
   depositReturned: form.get("depositReturned") === "yes",
 });
 
-/** Saves the pick-up checklist, then checks the bike out. */
+function recordInput(form: FormData): RecordInput {
+  const amount = (name: string) => ({ typed: text(form, name), was: text(form, `${name}Was`) });
+  return {
+    money: form.has("rental")
+      ? {
+          rental: amount("rental"),
+          insurance: amount("insurance"),
+          transfer: amount("transfer"),
+        }
+      : null,
+    deposit: text(form, "deposit"),
+    helmet: text(form, "helmet"),
+    notes: text(form, "notes"),
+    problems: text(form, "problems"),
+  };
+}
+
+/** Before pick-up, the record and the pick-up checklist are one form. */
+async function saveRecordForm(id: string, form: FormData) {
+  if (form.has("odometer")) {
+    const pickup = await savePickup(db, id, pickupInput(form));
+    if (!pickup.ok) return pickup;
+  }
+  return saveRentalRecord(db, id, recordInput(form));
+}
+
+/** Saves the record and the checklist, then checks the bike out: all paid. */
 export async function checkOutAction(form: FormData) {
   await requireStaff();
   const id = String(form.get("id"));
-  const saved = await savePickup(db, id, pickupInput(form));
+  const saved = await saveRecordForm(id, form);
   if (!saved.ok) back(id, { error: `${saved.error} The bike isn't checked out yet.` });
   const result = await checkOut(db, id);
-  back(id, result.ok ? { done: "Checked out. Have a good ride!" } : { error: result.error });
+  back(
+    id,
+    result.ok ? { done: "Checked out and paid. Have a good ride!" } : { error: result.error },
+  );
 }
 
 /** Saves the return checklist, then checks the bike in. */
@@ -126,51 +153,6 @@ export async function swapBikeAction(form: FormData) {
   );
 }
 
-export async function recordPaymentAction(form: FormData) {
-  const staff = await requireStaff();
-  const id = String(form.get("id"));
-  const result = await recordPayment(
-    db,
-    id,
-    {
-      amount: text(form, "amount"),
-      method: text(form, "method"),
-      purpose: text(form, "purpose"),
-      paidOn: text(form, "paidOn"),
-      note: text(form, "note"),
-    },
-    staff.id,
-  );
-  back(
-    id,
-    result.ok
-      ? { done: `Payment recorded: ${formatVnd(result.amountVnd!)}.` }
-      : { error: result.error },
-  );
-}
-
-export async function cancelPaymentAction(form: FormData) {
-  await requireStaff();
-  const id = String(form.get("id"));
-  const result = await cancelPayment(db, text(form, "paymentId"));
-  back(id, result.ok ? { done: "Payment crossed out." } : { error: result.error });
-}
-
-/** The agreed price of the whole rental; empty goes back to the usual price. */
-export async function setPriceAction(form: FormData) {
-  await requireStaff();
-  const id = String(form.get("id"));
-  const typed = text(form, "price").trim();
-  const amount = typed ? parseVnd(typed) : null;
-  if (typed && amount === null) back(id, { error: VND_HINT });
-  const ids = text(form, "ids").split(",").filter(Boolean).slice(0, 20);
-  const result = await setAgreedPrice(db, ids, amount);
-  if (!result.ok) back(id, { error: result.error });
-  back(id, {
-    done: amount === null ? "Agreed price removed." : `Agreed price saved: ${formatVnd(amount)}.`,
-  });
-}
-
 /** Notes that the Workshop link was sent, then opens WhatsApp with it. */
 export async function sendWorkshopAction(form: FormData) {
   await requireStaff();
@@ -188,7 +170,6 @@ export async function sendWorkshopAction(form: FormData) {
     endDate: toIsoDate(booking.endDate),
     dropoffCity: booking.dropoffCity,
     depositVnd: booking.depositVnd,
-    dueVnd: null,
     siteUrl: process.env.SITE_URL ?? "http://localhost:3000",
   });
   const link = whatsappTo(booking.customer?.phone ?? booking.customerPhone, message.text);
@@ -214,21 +195,11 @@ export async function cancelAction(form: FormData) {
   );
 }
 
-/** The rental record: the Notion-like columns and the notes. */
 export async function saveRecordAction(form: FormData) {
   await requireStaff();
   const id = String(form.get("id"));
-  const field = (name: string) => String(form.get(name) ?? "");
-  await saveRentalRecord(db, id, {
-    paid: field("paid"),
-    transfer: field("transfer"),
-    deposit: field("deposit"),
-    insurance: field("insurance"),
-    helmet: field("helmet"),
-    notes: field("notes"),
-    problems: field("problems"),
-  });
-  back(id, { done: "Rental record saved." });
+  const result = await saveRecordForm(id, form);
+  back(id, result.ok ? { done: "Rental record saved." } : { error: result.error });
 }
 
 /** Archives this booking (and the other bikes of the same rental, if any). */

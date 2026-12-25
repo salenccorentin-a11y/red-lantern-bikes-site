@@ -201,7 +201,7 @@ function RentalTable({ rows, tab, cards }: { rows: RentalRow[]; tab: RentalTab; 
             <th>Dates</th>
             <th>Bike</th>
             <th>Destination</th>
-            <th>Paid</th>
+            <th>Rental</th>
             <th>Transfer</th>
             <th>Deposit</th>
             <th>Insurance</th>
@@ -230,21 +230,16 @@ const STATUS_CLASS: Record<string, string> = {
   Returned: list.returned,
 };
 
-/** What was paid: the recorded payments first, then the old free-text note. */
-function paidText(r: RentalRow): string | null {
-  const { money } = r;
-  const lines: string[] = [];
-  if (money.hasPayments) {
-    lines.push(`Received ${formatVnd(money.receivedVnd)}`);
-    if (money.dueVnd !== null) {
-      lines.push(money.dueVnd > 0 ? `Still to pay ${formatVnd(money.dueVnd)}` : "All paid");
-    }
-  } else if (!r.paid && money.dueVnd) {
-    // With a note but no recorded payment, the note is what counts.
-    lines.push(`To pay ${formatVnd(money.dueVnd)}`);
-  }
-  if (r.paid) lines.push(r.paid);
-  return lines.join("\n") || null;
+/** An amount of the rental record, then what was noted in words before. */
+function amountText(vnd: number, note: string | null): string | null {
+  return [vnd > 0 && formatVnd(vnd), note].filter(Boolean).join("\n") || null;
+}
+
+/** The rental amount; a bike that hasn't gone out isn't paid yet. */
+function rentalText(r: RentalRow): string | null {
+  const amount = amountText(r.money.rentalVnd, r.paid);
+  const waiting = r.status === "Upcoming" || r.status === "Request";
+  return waiting && r.money.totalVnd > 0 && !r.paid ? `${amount}\nNot paid yet` : amount;
 }
 
 function depositText(r: RentalRow): string | null {
@@ -320,10 +315,10 @@ function RentalLine({ r, tab, year }: { r: RentalRow; tab: RentalTab; year: numb
         </div>
       </td>
       {cell("Destination", r.destination)}
-      {cell("Paid", paidText(r))}
-      {cell("Transfer", r.transfer)}
+      {cell("Rental", rentalText(r))}
+      {cell("Transfer", amountText(r.money.transferVnd, r.transfer))}
       {cell("Deposit", depositText(r))}
-      {cell("Insurance", r.insurance)}
+      {cell("Insurance", amountText(r.money.insuranceVnd, r.insurance))}
       {cell("Helmet", r.helmet)}
       {cell("Notes", r.notes, true)}
       {cell("Problems on the way", r.problems, true)}
@@ -411,7 +406,7 @@ async function FitTable({ search }: { search: string }) {
               <th>Dates</th>
               <th>Bike</th>
               <th>Destination</th>
-              <th>Paid</th>
+              <th>Rental</th>
               <th>Transfer</th>
               <th>Deposit</th>
               <th>Insurance</th>
@@ -452,10 +447,10 @@ function FitLine({ r, year }: { r: RentalRow; year: number }) {
         ))}
       </td>
       {cell(r.destination)}
-      {cell(paidText(r))}
-      {cell(r.transfer)}
+      {cell(rentalText(r))}
+      {cell(amountText(r.money.transferVnd, r.transfer))}
       {cell(depositText(r))}
-      {cell(r.insurance)}
+      {cell(amountText(r.money.insuranceVnd, r.insurance))}
       {cell(r.helmet)}
       {cell(r.notes)}
       {cell(r.problems)}

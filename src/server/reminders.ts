@@ -13,7 +13,6 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { dropoffLabel } from "@/lib/cities";
 import { formatDisplayDate, toIsoDate, todayInSaigon, addDays, parseIsoDate } from "@/lib/dates";
-import { rentalMoney, type PaidBooking } from "@/lib/rental-money";
 import { ADDRESS_LINE, BUSINESS, mapsLink, whatsappLink } from "@/content/business";
 import { getSettings } from "@/server/availability";
 import {
@@ -163,16 +162,6 @@ function saigonHour(now: Date): number {
     }).format(now),
   );
 }
-/**
- * What the customer still has to pay at pick-up. Once staff have recorded a
- * payment, that decides; before, the booking deposit counts as paid.
- */
-function balanceToPay(bookings: (PaidBooking & { balanceVnd: number })[]): number {
-  const money = rentalMoney(bookings);
-  return money.hasPayments && money.dueVnd !== null
-    ? Math.max(0, money.dueVnd)
-    : bookings.reduce((total, one) => total + one.balanceVnd, 0);
-}
 
 export async function sendPickupReminders(
   db: PrismaClient,
@@ -189,7 +178,7 @@ export async function sendPickupReminders(
       customerEmail: { not: null },
       startDate: tomorrow,
     },
-    include: { bikeModel: true, payments: true },
+    include: { bikeModel: true },
     orderBy: { createdAt: "asc" },
   });
 
@@ -215,7 +204,7 @@ export async function sendPickupReminders(
             startDate: formatDisplayDate(toIsoDate(b.startDate)),
             endDate: formatDisplayDate(toIsoDate(b.endDate)),
             dropoffLabel: dropoffLabel(b.dropoffCity),
-            balanceVnd: balanceToPay(bookings),
+            balanceVnd: bookings.reduce((total, one) => total + one.balanceVnd, 0),
             address: ADDRESS_LINE,
             hours: BUSINESS.hours,
             mapsUrl: mapsLink(),

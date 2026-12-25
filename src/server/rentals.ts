@@ -86,7 +86,7 @@ export async function listRentals(
     include: {
       bike: { select: { plate: true } },
       bikeModel: { select: { name: true } },
-      payments: { select: { amountVnd: true, purpose: true, status: true } },
+      addOns: { select: { totalVnd: true, addOn: { select: { slug: true } } } },
     },
     orderBy: [{ startDate: "desc" }, { createdAt: "asc" }],
     take,
@@ -119,6 +119,7 @@ export async function listRentals(
         ...list.filter((b) => b.status === "CHECKED_OUT").map((b) => daysLate(b.endDate, today)),
       ),
       money: rentalMoney(list),
+      // Free text from Notion and before the amounts were recorded (Dec 2026).
       paid: merged((b) => b.paidNote),
       transfer: merged((b) => b.transferNote),
       deposit: merged((b) => b.depositNote),
@@ -204,33 +205,6 @@ export async function unarchiveRental(db: PrismaClient, ids: string[]): Promise<
   return { ok: true };
 }
 
-export type RecordInput = {
-  paid: string;
-  transfer: string;
-  deposit: string;
-  insurance: string;
-  helmet: string;
-  notes: string;
-  problems: string;
-};
-
-/** Staff edit a booking's rental record (the Notion-like columns). */
-export async function saveRentalRecord(db: PrismaClient, bookingId: string, input: RecordInput) {
-  const text = (v: string, max = 500) => v.trim().slice(0, max) || null;
-  await db.booking.update({
-    where: { id: bookingId },
-    data: {
-      paidNote: text(input.paid),
-      transferNote: text(input.transfer),
-      depositNote: text(input.deposit),
-      insuranceNote: text(input.insurance),
-      helmetNote: text(input.helmet),
-      staffNote: text(input.notes, 2000),
-      problemsNote: text(input.problems, 2000),
-    },
-  });
-}
-
 /**
  * The other bikes of the same rental. A request still waiting for an answer
  * goes with the bikes of that same request only.
@@ -250,7 +224,6 @@ export async function rentedWith(
   const include = {
     bike: { select: { id: true, plate: true } },
     bikeModel: { select: { name: true } },
-    payments: true,
   } as const;
   const orderBy = [{ createdAt: "asc" }, { id: "asc" }] as const;
   if (b.status === "PENDING_PAYMENT") {

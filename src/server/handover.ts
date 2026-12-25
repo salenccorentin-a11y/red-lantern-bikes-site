@@ -1,5 +1,6 @@
 // The pick-up and return checklist on a booking. Everything is optional: a
 // busy counter can still check a bike out with one tap and fill it in later.
+// What the customer left as security deposit is in the rental record.
 // No fuel level: the shop doesn't check it (owner, 21 October 2026). Never a
 // passport number or photo: "Passport" is enough.
 
@@ -21,8 +22,6 @@ function wholeNumber(text: string, max: number): number | null | undefined {
 export type PickupInput = {
   odometer: string;
   helmets: string;
-  /** What the customer left, e.g. "300$" or "Passport". */
-  deposit: string;
   workshopSent: boolean;
 };
 
@@ -48,7 +47,6 @@ export async function savePickup(
     data: {
       odometerOutKm: km,
       helmetsOut: helmets,
-      depositNote: input.deposit.trim().slice(0, 500) || null,
       workshopSentAt: input.workshopSent ? (booking.workshopSentAt ?? now) : null,
     },
   });

@@ -39,8 +39,6 @@ export type MessageData = {
   endDate: string;
   dropoffCity: City;
   depositVnd: number;
-  /** What's left to pay; null when it isn't known for sure. */
-  dueVnd: number | null;
   siteUrl: string;
 };
 
@@ -65,7 +63,6 @@ const TEXT: Record<StaffMessage["id"], { label: string; text: (d: MessageData) =
         `The shop: ${ADDRESS_LINE}. ${BUSINESS.hours}.`,
         `Map: ${mapsLink()}`,
         `Please bring the security deposit: your passport, or cash (US$300 for a scooter, US$500 for a motorcycle). You get it back with the bike.`,
-        ...(d.dueVnd && d.dueVnd > 0 ? [`Left to pay: ${formatVnd(d.dueVnd)}.`] : []),
         `What time are you coming?`,
       ].join("\n"),
   },

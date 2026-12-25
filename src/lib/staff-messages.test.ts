@@ -9,7 +9,6 @@ const data: MessageData = {
   endDate: "2027-01-10",
   dropoffCity: "SAIGON",
   depositVnd: 1_000_000,
-  dueVnd: 4_000_000,
   siteUrl: "https://example.com",
 };
 const text = (status: string, late: boolean, id: string, over: Partial<MessageData> = {}) =>
@@ -33,13 +32,10 @@ describe("messagesFor", () => {
     expect(ids("CHECKED_OUT", true)).toEqual(["workshop", "late"]);
     expect(ids("COMPLETED")).toEqual([]);
   });
-  it("fills in the bikes, the date and what's left to pay", () => {
+  it("fills in the bikes and the date", () => {
     const pickup = text("CONFIRMED", false, "pickup");
     expect(pickup).toContain("Hi Anna!");
     expect(pickup).toContain("2 × Honda XR150");
-    expect(pickup).toContain("Left to pay: ");
-    expect(text("CONFIRMED", false, "pickup", { dueVnd: null })).not.toContain("Left to pay");
-    expect(text("CONFIRMED", false, "pickup", { dueVnd: 0 })).not.toContain("Left to pay");
   });
   it("gives the drop-off hours for a one-way trip only", () => {
     expect(text("CHECKED_OUT", false, "return")).not.toContain("4pm");

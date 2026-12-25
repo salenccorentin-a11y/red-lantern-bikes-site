@@ -1,8 +1,8 @@
-// The pick-up and return checklist, with the check-out and check-in buttons.
-// Every field is optional.
+// The pick-up and return checklist. Every field is optional. The pick-up side
+// is filled in with the rental record, next to the check-out button (record.tsx).
 
 import { formatSaigonDateTime } from "@/lib/dates";
-import { checkInAction, checkOutAction, savePickupAction, saveReturnAction } from "./actions";
+import { checkInAction, savePickupAction, saveReturnAction } from "./actions";
 import styles from "../../../staff.module.css";
 
 export type HandoverBooking = {
@@ -20,19 +20,10 @@ export type HandoverBooking = {
 
 const km = (n: number) => `${n.toLocaleString("en-US")} km`;
 
-function PickupFields({ b }: { b: HandoverBooking }) {
+export function PickupFields({ b }: { b: HandoverBooking }) {
   return (
     <>
       <div className={styles.inlineForm}>
-        <label className={styles.field}>
-          <span>Security deposit</span>
-          <input
-            name="deposit"
-            defaultValue={b.depositNote ?? ""}
-            placeholder="e.g. 300$ or Passport"
-            maxLength={500}
-          />
-        </label>
         <label className={styles.field}>
           <span>Odometer (km)</span>
           <input
@@ -90,7 +81,6 @@ function ReturnFields({ b }: { b: HandoverBooking }) {
 
 function pickupSummary(b: HandoverBooking) {
   return [
-    b.depositNote && `deposit ${b.depositNote}`,
     b.odometerOutKm != null && km(b.odometerOutKm),
     b.helmetsOut != null && `${b.helmetsOut} ${b.helmetsOut === 1 ? "helmet" : "helmets"}`,
     b.workshopSentAt && "Workshop link sent",
@@ -106,18 +96,6 @@ function returnSummary(b: HandoverBooking) {
     b.helmetsBack != null && `${b.helmetsBack} of ${b.helmetsOut ?? "?"} helmets back`,
     b.depositReturnedAt && `deposit given back ${formatSaigonDateTime(b.depositReturnedAt)}`,
   ].filter(Boolean);
-}
-
-export function CheckOutForm({ b }: { b: HandoverBooking }) {
-  return (
-    <form action={checkOutAction} className={styles.form}>
-      <input type="hidden" name="id" value={b.id} />
-      <PickupFields b={b} />
-      <div>
-        <button className={styles.primary}>Check out: customer takes the bike</button>
-      </div>
-    </form>
-  );
 }
 
 export function CheckInForm({ b }: { b: HandoverBooking }) {

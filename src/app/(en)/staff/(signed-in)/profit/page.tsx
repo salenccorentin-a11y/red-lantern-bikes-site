@@ -37,21 +37,21 @@ async function Profit({
   const from = (typeof query.from === "string" && parseIsoDate(query.from)) || thisMonth.start;
   const to = (typeof query.to === "string" && parseIsoDate(query.to)) || thisMonth.end;
 
-  const { bikes: rows, unpriced, withoutBikeVnd } = await profitReport(db, from, to);
+  const { bikes: rows, unpriced, withoutBikeVnd, transferVnd } = await profitReport(db, from, to);
   const total = rows.reduce(
     (t, r) => ({
       rentals: t.rentals + r.rentals,
       rentalDays: t.rentalDays + r.rentalDays,
-      receivedVnd: t.receivedVnd + r.receivedVnd,
-      unconfirmedVnd: t.unconfirmedVnd + r.unconfirmedVnd,
+      rentalVnd: t.rentalVnd + r.rentalVnd,
+      insuranceVnd: t.insuranceVnd + r.insuranceVnd,
       costVnd: t.costVnd + r.costVnd,
       profitVnd: t.profitVnd + r.profitVnd,
     }),
     {
       rentals: 0,
       rentalDays: 0,
-      receivedVnd: 0,
-      unconfirmedVnd: 0,
+      rentalVnd: 0,
+      insuranceVnd: 0,
       costVnd: 0,
       profitVnd: 0,
     },
@@ -90,8 +90,8 @@ async function Profit({
               <th>Model</th>
               <th className={styles.num}>Rentals</th>
               <th className={styles.num}>Days out</th>
-              <th className={styles.num}>Received</th>
-              <th className={styles.num}>Booked, not confirmed</th>
+              <th className={styles.num}>Rental</th>
+              <th className={styles.num}>Insurance</th>
               <th className={styles.num}>Repairs and incidents</th>
               <th className={styles.num}>Profit</th>
             </tr>
@@ -106,8 +106,8 @@ async function Profit({
                 <td>{r.modelName}</td>
                 <td className={styles.num}>{r.rentals}</td>
                 <td className={styles.num}>{r.rentalDays}</td>
-                <td className={styles.num}>{formatVnd(r.receivedVnd)}</td>
-                <td className={styles.num}>{formatVnd(r.unconfirmedVnd)}</td>
+                <td className={styles.num}>{formatVnd(r.rentalVnd)}</td>
+                <td className={styles.num}>{formatVnd(r.insuranceVnd)}</td>
                 <td className={styles.num}>{formatVnd(r.costVnd)}</td>
                 <td
                   className={styles.num}
@@ -123,8 +123,8 @@ async function Profit({
               <th colSpan={2}>All bikes</th>
               <th className={styles.num}>{total.rentals}</th>
               <th className={styles.num}>{total.rentalDays}</th>
-              <th className={styles.num}>{formatVnd(total.receivedVnd)}</th>
-              <th className={styles.num}>{formatVnd(total.unconfirmedVnd)}</th>
+              <th className={styles.num}>{formatVnd(total.rentalVnd)}</th>
+              <th className={styles.num}>{formatVnd(total.insuranceVnd)}</th>
               <th className={styles.num}>{formatVnd(total.costVnd)}</th>
               <th className={styles.num}>{formatVnd(total.profitVnd)}</th>
             </tr>
@@ -138,12 +138,12 @@ async function Profit({
         <details className={`${styles.panel} ${styles.more}`}>
           <summary>
             {unpriced.length} {unpriced.length === 1 ? "rental counts" : "rentals count"} as 0₫: no
-            payment and no price recorded
+            rental amount recorded
           </summary>
           <ul className={styles.list}>
             {unpriced.map((b) => (
               <li key={b.id}>
-                <Link href={`/staff/bookings/${b.id}#payments`}>
+                <Link href={`/staff/bookings/${b.id}#record`}>
                   {b.customerName} · {formatDisplayDate(toIsoDate(b.startDate))}
                 </Link>
               </li>
@@ -152,11 +152,10 @@ async function Profit({
         </details>
       )}
       <p className={styles.muted}>
-        <b>Received</b> is the payments recorded on the bookings, refunds taken off. A rental with
-        no payment recorded counts at its booked price, under <b>Booked, not confirmed</b>. Rentals
-        count in the period they started, once the bike has gone out; deposits kept from cancelled
-        bookings count too. Damage paid by a customer isn&apos;t in Received: log it in the
-        bike&apos;s repair log, where it lowers the cost.
+        <b>Rental</b> and <b>Insurance</b> are the amounts in the rental records. A rental counts in
+        the period it started, once the bike is checked out, because it&apos;s paid by then. Left
+        out: transfers ({formatVnd(transferVnd)} in this period) and security deposits. Damage paid
+        by a customer goes in the bike&apos;s repair log, where it lowers the cost.
       </p>
     </>
   );

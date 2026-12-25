@@ -1,40 +1,56 @@
-// What a rental costs, what was received, and what's still to pay. Pure.
+// The money of a rental, in the parts the shop records: rental, insurance and
+// transfer (the one-way fee). Pure.
+//
+// The amounts are the booking's own. A bike that has gone out is paid in full
+// (owner, 25 December 2026), so there are no separate payments to record. The
+// security deposit isn't here: it goes back to the customer (depositNote).
 
-export type PaymentLine = {
-  amountVnd: number;
-  purpose: "DEPOSIT" | "BALANCE" | "EXTRA" | "DAMAGE" | "REFUND";
-  status: "PENDING" | "PAID" | "CANCELLED";
-};
+/** The extra that is recorded on its own line. */
+export const INSURANCE_SLUG = "insurance";
 
-export type PaidBooking = { totalVnd: number; payments: PaymentLine[] };
-
-export type RentalMoney = {
+export type PricedBooking = {
+  status: string;
+  oneWayFeeVnd: number;
   totalVnd: number;
-  /** Everything received, minus refunds. */
-  receivedVnd: number;
-  /**
-   * Still to pay for the rental; negative when more was paid than the price.
-   * Null when a bike has no price yet (rentals imported from Notion).
-   */
-  dueVnd: number | null;
-  hasPayments: boolean;
+  addOns: { totalVnd: number; addOn: { slug: string } }[];
 };
 
-const paid = (p: PaymentLine) => p.status === "PAID";
-/** Late fees and damage come on top of the price: they don't pay for the rental. */
-const onTop = (p: PaymentLine) => p.purpose === "EXTRA" || p.purpose === "DAMAGE";
-const sum = (lines: PaymentLine[]) => lines.reduce((total, p) => total + p.amountVnd, 0);
+export type RentalAmounts = {
+  /** The bike and any extra that isn't insurance (helmets…). */
+  rentalVnd: number;
+  insuranceVnd: number;
+  /** Passed on for the train back: no profit on it. */
+  transferVnd: number;
+  totalVnd: number;
+};
 
-/** Money for a whole rental: one booking per bike, paid together or apart. */
-export function rentalMoney(bookings: PaidBooking[]): RentalMoney {
-  const lines = bookings.flatMap((b) => b.payments).filter(paid);
-  const totalVnd = bookings.reduce((total, b) => total + b.totalVnd, 0);
-  const priced = bookings.length > 0 && bookings.every((b) => b.totalVnd > 0);
+export function rentalAmounts(b: Omit<PricedBooking, "status">): RentalAmounts {
+  const insuranceVnd = b.addOns
+    .filter((a) => a.addOn.slug === INSURANCE_SLUG)
+    .reduce((sum, a) => sum + a.totalVnd, 0);
   return {
-    totalVnd,
-    receivedVnd: sum(lines),
-    dueVnd: priced ? totalVnd - sum(lines.filter((p) => !onTop(p))) : null,
-    hasPayments: lines.length > 0,
+    rentalVnd: b.totalVnd - insuranceVnd - b.oneWayFeeVnd,
+    insuranceVnd,
+    transferVnd: b.oneWayFeeVnd,
+    totalVnd: b.totalVnd,
+  };
+}
+
+/** Checked out (or already back) means the shop has the full payment. */
+export function isPaid(b: { status: string }): boolean {
+  return b.status === "CHECKED_OUT" || b.status === "COMPLETED";
+}
+
+/** A whole rental: one booking per bike, added up. */
+export function rentalMoney(bookings: PricedBooking[]): RentalAmounts & { paid: boolean } {
+  const parts = bookings.map(rentalAmounts);
+  const sum = (of: (a: RentalAmounts) => number) => parts.reduce((t, a) => t + of(a), 0);
+  return {
+    rentalVnd: sum((a) => a.rentalVnd),
+    insuranceVnd: sum((a) => a.insuranceVnd),
+    transferVnd: sum((a) => a.transferVnd),
+    totalVnd: sum((a) => a.totalVnd),
+    paid: bookings.length > 0 && bookings.every(isPaid),
   };
 }
 

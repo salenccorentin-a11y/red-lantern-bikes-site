@@ -2,8 +2,8 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { checkIn, checkOut } from "@/server/booking-admin";
 import { reserveBike } from "@/server/bookings";
 import { logIncident } from "@/server/incidents";
-import { recordPayment } from "@/server/payments";
 import { profitReport } from "@/server/profit";
+import { saveRentalRecord } from "@/server/rental-record";
 import { createTestClient, day, resetDatabase } from "@/test/db";
 import { onlineBooking, seededFleet } from "@/test/fixtures";
 
@@ -131,49 +131,43 @@ describe("profitByBike", () => {
     expect((await profitReport(db, day("2026-11-01"), day("2026-11-30"))).bikes).toHaveLength(28);
   });
 
-  it("counts the money received once a payment is recorded, not the booked price", async () => {
+  it("counts rental and insurance, but not the transfer or the security deposit", async () => {
     const booking = await rentVersys("2026-11-10", "2026-11-12");
-    const before = await versysRow("2026-11-01", "2026-11-30");
-    expect(before).toMatchObject({ receivedVnd: 0, unconfirmedVnd: booking.totalVnd });
-
-    const pay = (amount: string, purpose: string) =>
-      recordPayment(
-        db,
-        booking.id,
-        { amount, purpose, method: "CASH", paidOn: "", note: "" },
-        undefined,
-        new Date("2026-11-12T03:00:00Z"),
-      );
-    await pay("1,000,000", "BALANCE");
-    await pay("200,000", "REFUND");
-    await pay("500,000", "DAMAGE"); // counted in the repair log instead
+    const saved = await saveRentalRecord(db, booking.id, {
+      money: {
+        rental: { typed: "3.000.000", was: "" },
+        insurance: { typed: "780.000", was: "" },
+        transfer: { typed: "2.100.000", was: "" },
+      },
+      deposit: "500$",
+      helmet: "",
+      notes: "",
+      problems: "",
+    });
+    expect(saved).toEqual({ ok: true });
     expect(await versysRow("2026-11-01", "2026-11-30")).toMatchObject({
-      receivedVnd: 800_000,
-      unconfirmedVnd: 0,
-      revenueVnd: 800_000,
+      rentalVnd: 3_000_000,
+      insuranceVnd: 780_000,
+      revenueVnd: 3_780_000,
+      profitVnd: 3_780_000,
+    });
+    const report = await profitReport(db, day("2026-11-01"), day("2026-11-30"));
+    expect(report.transferVnd).toBe(2_100_000);
+  });
+
+  it("counts a rental as soon as it's checked out, and never a cancelled one", async () => {
+    const booking = await rentVersys("2026-11-10", "2026-11-12", false);
+    expect(await versysRow("2026-11-01", "2026-11-30")).toMatchObject({ revenueVnd: 0 });
+    await checkOut(db, booking.id, new Date("2026-11-10T03:00:00Z"));
+    expect(await versysRow("2026-11-01", "2026-11-30")).toMatchObject({
+      revenueVnd: booking.totalVnd,
       rentals: 1,
     });
-  });
-
-  it("counts a kept deposit, but not a payment before the bike goes out", async () => {
-    const booking = await rentVersys("2026-11-10", "2026-11-12", false);
-    await recordPayment(
-      db,
-      booking.id,
-      { amount: "500000", purpose: "DEPOSIT", method: "MOMO", paidOn: "", note: "" },
-      undefined,
-      new Date("2026-11-05T03:00:00Z"),
-    );
-    await db.booking.update({ where: { id: booking.id }, data: { status: "CONFIRMED" } });
-    expect(await versysRow("2026-11-01", "2026-11-30")).toMatchObject({ revenueVnd: 0 });
     await db.booking.update({ where: { id: booking.id }, data: { status: "CANCELLED" } });
-    expect(await versysRow("2026-11-01", "2026-11-30")).toMatchObject({
-      revenueVnd: 500_000,
-      rentals: 0,
-    });
+    expect(await versysRow("2026-11-01", "2026-11-30")).toMatchObject({ revenueVnd: 0 });
   });
 
-  it("lists rentals with no price and no payment", async () => {
+  it("lists rentals with no rental amount", async () => {
     const booking = await rentVersys("2026-11-10", "2026-11-12");
     await db.booking.update({
       where: { id: booking.id },

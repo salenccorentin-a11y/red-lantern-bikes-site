@@ -2,13 +2,8 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import type { NotionRental } from "@/lib/notion-import";
 import { importNotionRentals } from "@/server/notion-import";
 import { syncNotionRentals } from "@/server/notion-sync";
-import {
-  archiveRental,
-  listRentals,
-  markRentalReturned,
-  saveRentalRecord,
-  unarchiveRental,
-} from "@/server/rentals";
+import { archiveRental, listRentals, markRentalReturned, unarchiveRental } from "@/server/rentals";
+import { saveRentalRecord } from "@/server/rental-record";
 import { createTestClient, resetDatabase } from "@/test/db";
 import { seededFleet } from "@/test/fixtures";
 
@@ -123,18 +118,20 @@ describe("rental list", () => {
     await importNotionRentals(db, [row({ bike: "XR150" })]);
     const [r] = await listRentals(db, "active");
     await saveRentalRecord(db, r.firstId, {
-      paid: " 350$ ",
-      transfer: "",
+      money: {
+        rental: { typed: "1.800.000", was: "" },
+        insurance: { typed: "", was: "" },
+        transfer: { typed: "", was: "" },
+      },
       deposit: "Passport",
-      insurance: "No",
       helmet: "",
       notes: "Side box",
       problems: "80k spark plug",
     });
     const [after] = await listRentals(db, "active");
     expect(after).toMatchObject({
-      paid: "350$",
-      transfer: null,
+      paid: "323$ x 2", // Notion's words stay next to the amount
+      money: { rentalVnd: 1_800_000, totalVnd: 1_800_000 },
       deposit: "Passport",
       notes: "Side box",
       problems: "80k spark plug",

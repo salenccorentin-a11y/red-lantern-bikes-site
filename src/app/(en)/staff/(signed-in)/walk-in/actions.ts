@@ -8,7 +8,7 @@ import { bookingErrorMessage } from "@/lib/booking-messages";
 import { VND_HINT, parseVnd } from "@/lib/rental-money";
 import { reserveBikes } from "@/server/bookings";
 import { markEnquiryHandled } from "@/server/enquiries";
-import { setAgreedPrice } from "@/server/payments";
+import { setAgreedPrice } from "@/server/agreed-price";
 import { requireStaff } from "@/server/staff-session";
 
 /** Most bikes one walk-in can take at once. */
